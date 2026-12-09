@@ -169,7 +169,7 @@ const TALLA_ANZUELO = /\b\d{1,2}\/0\b/g
 /** Cada material, con la forma en que lo pueden dar los títulos de origen (a veces en inglés). */
 const MATERIALES: [string, RegExp][] = [
   ['inoxidable', /inoxidable|stainless/i],
-  ['carbono', /carbono|carbon\b/i],
+  ['carbono', /(?<!fluoro)carbono|(?<!fluoro)carbon\b/i],
   ['titanio', /titanio|titanium/i],
   ['tungsteno', /tungsteno|tungsten/i],
   ['aluminio', /aluminio|alumin(?:i)?um/i],

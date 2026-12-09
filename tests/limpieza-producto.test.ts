@@ -144,6 +144,8 @@ describe('datosInventados', () => {
     ])
     expect(datosInventados('Anzuelo de acero inoxidable', 'Anzuelos stainless steel')).toEqual([])
     expect(datosInventados('Caña de fibra de carbono', 'Caña de pescar carbon telescópica')).toEqual([])
+    // «Corta el fluorocarbono» no dice de qué está hecha la tijera (falso positivo del 2026-12-09).
+    expect(datosInventados('Corta trenzado, nailon y fluorocarbono', 'Tijeras de titanio')).toEqual([])
   })
 
   it('incluye las medidas', () => {
