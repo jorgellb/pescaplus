@@ -79,6 +79,31 @@ describe('polishProductSeo', () => {
     expect(prompt).toMatch(/PROHIBIDAS las frases hechas de catálogo: "mejora tus jornadas"/)
   })
 
+  it('no le da al modelo cifras que pueda copiar como si fueran del producto', async () => {
+    responderCon(buena)
+    await pulir(await cargar())
+    const prompt = peticiones[0].body.messages?.find((m) => m.role === 'user')?.content ?? ''
+    // Los rangos de referencia de la orientación («2500-3000 es el spinning de
+    // uso general») acababan en la ficha como medidas del producto.
+    const orientacion = prompt.split('ORIENTACIÓN DE USO')[1]?.split('\n\n')[0] ?? ''
+    expect(orientacion).toMatch(/freno a un tercio/)
+    expect(orientacion).not.toMatch(/\d/)
+    // Ni ejemplos con medidas: el «3 m» del ejemplo salía en las cañas.
+    expect(prompt).not.toMatch(/"3 m"|carbono 3 m/)
+  })
+
+  it('acepta una meta larga: la ficha la recorta por frases al pintarse', async () => {
+    const larga = {
+      ...buena,
+      seoDescription: `${buena.seoDescription} Compara su precio, sus medidas y su valoración con los demás carretes de su tipo.`,
+    }
+    expect(larga.seoDescription.length).toBeGreaterThan(200)
+    responderCon(larga)
+    const r = await pulir(await cargar())
+    expect(r.generatedBy).toBe('ai')
+    expect(peticiones).toHaveLength(1)
+  })
+
   it('acepta una buena sin añadirle la frase de la categoría', async () => {
     responderCon(buena)
     const r = await pulir(await cargar())

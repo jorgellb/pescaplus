@@ -910,6 +910,21 @@ const asString = (v: unknown, fallback: string) => (typeof v === 'string' && v.t
  * razonablemente cerca del final se corta ahí y se limpia la puntuación
  * huérfana.
  */
+/**
+ * La orientación de uso, sin las frases con cifras. Sus rangos de referencia
+ * («PE 1-1,5 (0,16-0,20 mm) es el de spinning de mar», «de 7 a 12 cm es la
+ * talla más usada») acababan en la ficha como si fueran medidas del producto
+ * (visto el 2026-12-09). Las medidas de verdad le llegan aparte, leídas del
+ * título; de la orientación solo hace falta el uso, las especies y los nudos.
+ */
+function sinCifras(texto: string): string {
+  return texto
+    .split(/(?<=[.;:])\s+/)
+    .filter((trozo) => !/\d/.test(trozo) && !/^como referencia:?$/i.test(trozo.trim()))
+    .join(' ')
+    .trim()
+}
+
 function recorteLimpio(text: string, max: number): string {
   if (text.length <= max) return text
   const cortado = text.slice(0, max)
@@ -1144,7 +1159,10 @@ function seoProblems(
   // Por arriba, 100: `recorteLimpio` lo deja en 60 por una pausa. Con 75 se
   // rechazaban metas buenas de 80 y la ficha se quedaba sin pulir.
   if (p.seoTitle.length < 25 || p.seoTitle.length > 100) malos.push(`meta título de ${p.seoTitle.length} car.`)
-  if (p.seoDescription.length < 100 || p.seoDescription.length > 200)
+  // Por arriba, 260: la meta se rehace al pintar la ficha (descripcionSeo, en
+  // lib/seo-producto.ts) con las frases enteras que caben en 160. Con 200 se
+  // rechazaban 69 fichas buenas de 201-308 car. en una sola noche de lote.
+  if (p.seoDescription.length < 100 || p.seoDescription.length > 260)
     malos.push(`meta descripción de ${p.seoDescription.length} car.`)
   if (p.description.length < 180) malos.push(`descripción de ${p.description.length} car.`)
 
@@ -1210,7 +1228,9 @@ export async function polishProductSeo(input: {
     typeof medidasDelProducto
   >[0]
   const medidas = catId ? medidasDelProducto(datosProducto) : []
-  const orientacion = catId ? guiaDeEleccion(datosProducto, medidas).map(textoPlanoDeConsejo) : []
+  const orientacion = catId
+    ? guiaDeEleccion(datosProducto, medidas).map(textoPlanoDeConsejo).map(sinCifras).filter(Boolean)
+    : []
 
   const prompt = `Eres el redactor SEO de PescaPlus, una tienda de pesca española. Pule esta ficha para que posicione en Google.es y la lea un pescador español.
 
@@ -1223,7 +1243,7 @@ ${orientacion.length ? `\nORIENTACIÓN DE USO (solo para que sepas en qué pesca
 ${SPANISH_RULE}
 
 TAREAS:
-1. "title" (40-65 caracteres): quita marcas de vendedor de marketplace (DEUKIO, Sougayilang, Zukibo, Lixada, Noeby, DNDYUJU, Rooblinos, SEASIR, JOSBY, Proberos, Hirisi, Anatono…) y códigos raros, pero CONSERVA los datos que el comprador busca: medida, material, ratio, capacidad, uso (p. ej. "3 m", "fibra de carbono", "5.2:1", "agua salada"), y lo que distingue a ESTE producto de otros parecidos: tipo concreto, modelo y formato (unidades, gramajes). Un título genérico como "Carrete de pesca giratorio" vale para cien productos y no posiciona ninguno; las marcas de pesca reconocidas (Shimano, Daiwa, Penn, Rapala, KastKing…) se conservan. MAYÚSCULAS A LA ESPAÑOLA: solo la primera palabra y los nombres propios. Se escribe "Caña telescópica de fibra de carbono 3 m", NO "Caña Telescópica De Fibra De Carbono" (eso es el estilo inglés y en castellano está mal).
+1. "title" (40-65 caracteres): quita marcas de vendedor de marketplace (DEUKIO, Sougayilang, Zukibo, Lixada, Noeby, DNDYUJU, Rooblinos, SEASIR, JOSBY, Proberos, Hirisi, Anatono…) y códigos raros, pero CONSERVA los datos que el comprador busca: medida, material, ratio, capacidad, uso (la longitud, el material, la relación de recogida, la capacidad o el uso, tal como los diga el título), y lo que distingue a ESTE producto de otros parecidos: tipo concreto, modelo y formato (unidades, gramajes). Un título genérico como "Carrete de pesca giratorio" vale para cien productos y no posiciona ninguno; las marcas de pesca reconocidas (Shimano, Daiwa, Penn, Rapala, KastKing…) se conservan. MAYÚSCULAS A LA ESPAÑOLA: solo la primera palabra y los nombres propios. Se escribe "Caña telescópica de fibra de carbono", NO "Caña Telescópica De Fibra De Carbono" (eso es el estilo inglés y en castellano está mal).
 2. "description" (3-5 frases, mínimo 200 caracteres): qué es exactamente (con las medidas de arriba), en qué pesca y para qué especies se usa. NO des consejos de elección (qué número, talla, grosor, peso o longitud elegir): la ficha los explica aparte en «Cómo elegirlo», y aquí solo se equivocan. No remitas a tablas, guías ni secciones. No afirmes formas, materiales, montajes ni prestaciones que el título no diga. Cada frase tiene que decir algo concreto de ESTE producto o de su uso: si una frase valdría igual para cualquier otro producto, sóbrala. Empieza por lo que es el producto, NUNCA por "Descubre", "Presentamos" o "Si buscas". PROHIBIDAS las frases hechas de catálogo: "mejora tus jornadas", "lleva tu pesca al siguiente nivel", "relación calidad-precio inigualable", "ideal para todo tipo de pesca", "no te lo pierdas". La categoría no es un uso: no escribas "ideal para la minutería"; di en qué montaje o pesca se usa. Marca 2-3 conceptos clave con **negrita**. Sin enlaces: la página ya enlaza a su categoría, a las especies y a los nudos.
 3. "seoTitle" (50-60 caracteres, APROVÉCHALOS): la palabra clave principal al principio y " | PescaPlus" al final si cabe. Un meta título de 20 caracteres desperdicia el espacio donde caben las palabras que la gente busca. Escríbelo como una frase con sentido, no encadenando palabras clave con barras.
 4. "seoDescription" (entre 140 y 160 caracteres, NUNCA más de 160): qué es y para qué pesca sirve, con una medida si la hay, y termina invitando a ver la ficha o compararlo, sin fórmulas vacías. Cuenta los caracteres y termina la frase — si te pasas de 160 se corta a media palabra en Google.${imageCount > 0 ? `\n5. "imageAlts": EXACTAMENTE ${imageCount} textos alternativos DISTINTOS entre sí, de 6 a 14 palabras, describiendo el producto y su uso; sin "imagen de", sin marcas de vendedor y sin comillas.` : ''}
