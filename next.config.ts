@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import fusion from "./lib/productos-fusionados.json";
+import retiro from "./lib/productos-retirados.json";
 
 // Content-Security-Policy tuned to what the storefront actually needs:
 // same-origin everything, inline styles/scripts (Next runtime + JSON-LD, no
@@ -121,10 +122,23 @@ const nextConfig: NextConfig = {
    * funcionando. La salida a la tienda (/go/) es temporal: no se cachea.
    */
   async redirects() {
-    return Object.entries(fusion.fusionados).flatMap(([de, a]) => [
-      { source: `/products/${de}`, destination: `/products/${a}`, permanent: true },
-      { source: `/go/${de}`, destination: `/go/${a}`, permanent: false },
+    const retirados: Record<string, string> = retiro.retirados;
+    /*
+     * Fichas retiradas (el artículo ya no existe en la tienda): llevan a su
+     * tipo. Es un 308 y no un 404 porque quien llega desde Google o desde sus
+     * favoritos busca ESO, y en su tipo están las alternativas; Google lo trata
+     * como una baja igualmente. Lo rellena scripts/productos-muertos.mjs.
+     */
+    const deRetirados = Object.entries(retirados).flatMap(([id, a]) => [
+      { source: `/products/${id}`, destination: a, permanent: true },
+      { source: `/go/${id}`, destination: a, permanent: false },
     ]);
+    // Una fusionada cuya ficha buena se ha retirado va directa al final, sin dos saltos.
+    const deFusionados = Object.entries(fusion.fusionados).flatMap(([de, a]) => [
+      { source: `/products/${de}`, destination: retirados[a] ?? `/products/${a}`, permanent: true },
+      { source: `/go/${de}`, destination: retirados[a] ?? `/go/${a}`, permanent: false },
+    ]);
+    return [...deRetirados, ...deFusionados];
   },
 };
 

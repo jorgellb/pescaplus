@@ -1,7 +1,10 @@
 import type { ChatMessage } from '@/types'
 import type { ProductInput } from '@/lib/products-store'
-import { fishingLabel, getFishingType, FISHING_TYPES } from '@/lib/fishing'
+import { fishingLabel, getFishingType, FISHING_TYPES, SUBCATEGORIES } from '@/lib/fishing'
 import { recortarPorPalabras } from '@/lib/seo-producto'
+import { guiaDeEleccion, medidasDelProducto, textoPlanoDeConsejo } from '@/lib/ficha-tecnica'
+import { limpiarDescripcion } from '@/lib/limpieza-producto'
+import { deducirSubcategoria } from '@/lib/subcategoria-auto'
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY
 const OPENROUTER_BASE_URL = process.env.OPENROUTER_BASE_URL ?? 'https://openrouter.ai/api/v1'
@@ -887,7 +890,7 @@ const BRAND_RULE =
  */
 const SPANISH_RULE = `IDIOMA (INNEGOCIABLE):
 - Castellano de España, correcto y natural. Nada de inglés ("rod", "reel", "lure" → caña, carrete, señuelo).
-- TUTEA al lector: "compra", "descubre", "mejora tus jornadas". NUNCA de usted ("compre", "visite", "adquiera").
+- TUTEA al lector ("si pescas desde playa", "te conviene"). NUNCA de usted ("compre", "visite", "adquiera").
 - Son PESCADORES, jamás "cazadores"; se habla de CAPTURAS y especies, jamás de "presas".
 - Acentúa siempre correctamente (señuelo, caña, línea, nítida), aunque el texto original venga mal escrito.
 - Mayúsculas a la española: solo la primera palabra y los nombres propios. "Caña telescópica de carbono", NO "Caña Telescópica De Carbono".`
@@ -1056,6 +1059,23 @@ const SEO_BANNED = /\b(cazador|cazadores|caza|presa|presas|hunter|angler|fisherm
 const SEO_PLACEHOLDER = /texto ancla|texto-ancla|\[nombre\]|\bstring\b|p\. ?ej\.|lorem/i
 
 /**
+ * Frases de catálogo que no dicen nada. Medido el 2026-12-09 en las 626 fichas:
+ * 300 empezaban por «Descubre…», y «mejora tus jornadas», «relación
+ * calidad-precio» o «ideal para la minutería» se repetían en decenas. Para
+ * Google, el mismo texto con otro nombre de producto es plantilla.
+ */
+const SEO_FORMULAS = /siguiente nivel|calidad[- ]precio (?:inigualable|imbatible|insuperable)|experiencia de pesca (?:única|inolvidable)|no te lo pierdas|todo tipo de pesca|ideal para (?:la |los |las )?\**(?:minuter[ií]a|herramientas|equipo de pesca|electr[oó]nica)\b/i
+const SEO_ARRANQUE = /^\W*(?:descubre|presentamos|te presentamos|si buscas|¿buscas)\b/i
+
+/**
+ * Remitir a lo que no existe («consulta la tabla de tamaños») o dar la regla de
+ * los números de anzuelo, que la IA invertía («números bajos para especies
+ * pequeñas»): la ficha la da bien, sin IA, en «Cómo elegirlo». Visto el
+ * 2026-12-09 en la primera prueba del prompt nuevo.
+ */
+const SEO_INVENTA = /tabla de (?:tallas|tamaños|medidas)|gu[ií]a de tallas|n[uú]meros? (?:m[aá]s )?(?:bajos?|altos?|peque[ñn]os?|grandes?) (?:para|son|es|indican|corresponden)/i
+
+/**
  * Qué se considera un pulido ACEPTABLE. Devuelve la lista de motivos por los
  * que no lo es (vacía = correcto).
  *
@@ -1064,20 +1084,22 @@ const SEO_PLACEHOLDER = /texto ancla|texto-ancla|\[nombre\]|\bstring\b|p\. ?ej\.
  * "¡Pescar ha nunca sido tan divertido!" y hasta el marcador `[texto ancla]`
  * del propio prompt. Se prefiere no tocar la ficha antes que empeorarla.
  */
-function seoProblems(
-  p: { title: string; seoTitle: string; description: string; seoDescription: string },
-  catLink: string,
-): string[] {
+function seoProblems(p: { title: string; seoTitle: string; description: string; seoDescription: string }): string[] {
   const malos: string[] = []
   const todo = `${p.title} ${p.seoTitle} ${p.description} ${p.seoDescription}`
 
   if (SEO_BANNED.test(todo)) malos.push('vocabulario impropio (caza/inglés)')
   if (SEO_PLACEHOLDER.test(todo)) malos.push('ha copiado un marcador del prompt')
+  if (SEO_ARRANQUE.test(p.description)) malos.push('la descripción empieza por una fórmula («Descubre…», «Si buscas…»): empieza por lo que es el producto')
+  if (SEO_FORMULAS.test(todo)) malos.push(`frase hecha de catálogo («${todo.match(SEO_FORMULAS)?.[0]}»): di algo concreto`)
+  if (SEO_INVENTA.test(todo)) malos.push(`consejo de talla o remisión a algo que no existe («${todo.match(SEO_INVENTA)?.[0]}»): quítalo, la ficha ya lo explica aparte`)
 
   // Solo se rechaza un título absurdo de corto: uno largo lo recorta el código
   // por una pausa (ver `recortar`), que es exacto y no falla.
   if (p.title.length < 15) malos.push(`título de ${p.title.length} car.`)
-  if (p.title === p.title.toLowerCase()) malos.push('título todo en minúsculas')
+  // «50 anzuelos de acero…» no tiene mayúsculas y está bien: lo que se mira es
+  // que empiece en minúscula (falso rechazo visto el 2026-12-09).
+  if (/^[\s"«¿¡(]*\p{Ll}/u.test(p.title)) malos.push('título en minúscula')
   if (p.title === p.title.toUpperCase()) malos.push('título todo en mayúsculas')
 
   // Mayúsculas a la inglesa ("Caña De Pescar Con Carrete"): en castellano los
@@ -1097,14 +1119,14 @@ function seoProblems(
    * Lo que sí se rechaza sin piedad es lo que el código NO puede arreglar: el
    * idioma, el vocabulario y el tono.
    */
-  if (p.seoTitle.length < 25 || p.seoTitle.length > 75) malos.push(`meta título de ${p.seoTitle.length} car.`)
+  // Por arriba, 100: `recorteLimpio` lo deja en 60 por una pausa. Con 75 se
+  // rechazaban metas buenas de 80 y la ficha se quedaba sin pulir.
+  if (p.seoTitle.length < 25 || p.seoTitle.length > 100) malos.push(`meta título de ${p.seoTitle.length} car.`)
   if (p.seoDescription.length < 100 || p.seoDescription.length > 200) malos.push(`meta descripción de ${p.seoDescription.length} car.`)
   if (p.description.length < 180) malos.push(`descripción de ${p.description.length} car.`)
 
   // Trato de usted: el resto del sitio tutea.
   if (/\b(compre|visite|descubra|adquiera|disfrute|elija|consulte)\b/i.test(todo)) malos.push('trata de usted')
-
-  if (catLink && !p.description.includes(`](${catLink})`)) malos.push('falta el enlace interno a la categoría')
 
   return malos
 }
@@ -1130,6 +1152,8 @@ export async function polishProductSeo(input: {
    * pequeño, que tiene cupo propio.
    */
   cadena?: 'normal' | 'lote'
+  /** El tipo dentro de la categoría; si falta se deduce del título. */
+  subcategory?: string
   /**
    * Del producto solo se sabe el título (alta nueva desde la tienda, que no da
    * descripción). Probado el 2026-11-11: sin esta regla el modelo rellenaba
@@ -1149,23 +1173,33 @@ export async function polishProductSeo(input: {
   const imageCount = Math.min(Math.max(input.imageCount ?? 0, 0), 12)
   const catId = input.typeFishing || ''
   const catLabel = catId ? fishingLabel(catId) : ''
-  const catLink = catId ? `/categories/${catId}` : ''
 
-  const ancla = catLabel ? catLabel.toLowerCase() : ''
+  /*
+   * Datos de verdad para que escriba sobre ESTE producto y no relleno: las
+   * medidas que dice el título y la orientación de uso de lib/ficha-tecnica.ts,
+   * la misma que enseña la ficha en «Cómo elegirlo».
+   */
+  const sub = input.subcategory || (catId ? deducirSubcategoria({ title: input.title, typeFishing: catId }) : '')
+  const subLabel = sub ? (SUBCATEGORIES[catId as keyof typeof SUBCATEGORIES] ?? []).find((x) => x.id === sub)?.name ?? '' : ''
+  const datosProducto = { title: input.title, typeFishing: catId, subcategory: sub } as Parameters<typeof medidasDelProducto>[0]
+  const medidas = catId ? medidasDelProducto(datosProducto) : []
+  const orientacion = catId ? guiaDeEleccion(datosProducto, medidas).map(textoPlanoDeConsejo) : []
+
   const prompt = `Eres el redactor SEO de PescaPlus, una tienda de pesca española. Pule esta ficha para que posicione en Google.es y la lea un pescador español.
 
 FICHA ACTUAL:
 - Título: ${input.title}
 - Descripción: ${input.description}
-${catLabel ? `- Categoría: ${catLabel} (página: ${catLink})` : ''}
-
+${catLabel ? `- Categoría: ${catLabel}${subLabel ? ` › ${subLabel}` : ''}` : ''}
+${medidas.length ? `- Medidas leídas del título: ${medidas.map((m) => `${m.etiqueta}: ${m.valor}`).join('; ')}` : ''}
+${orientacion.length ? `\nORIENTACIÓN DE USO (solo para que sepas en qué pesca y con qué especies encaja. NO la copies ni la resumas: la ficha ya la enseña aparte):\n${orientacion.map((o) => `- ${o}`).join('\n')}\n` : ''}
 ${SPANISH_RULE}
 
 TAREAS:
 1. "title" (40-65 caracteres): quita marcas de vendedor de marketplace (DEUKIO, Sougayilang, Zukibo, Lixada, Noeby, DNDYUJU, Rooblinos, SEASIR, JOSBY, Proberos, Hirisi, Anatono…) y códigos raros, pero CONSERVA los datos que el comprador busca: medida, material, ratio, capacidad, uso (p. ej. "3 m", "fibra de carbono", "5.2:1", "agua salada"), y lo que distingue a ESTE producto de otros parecidos: tipo concreto, modelo y formato (unidades, gramajes). Un título genérico como "Carrete de pesca giratorio" vale para cien productos y no posiciona ninguno; las marcas de pesca reconocidas (Shimano, Daiwa, Penn, Rapala, KastKing…) se conservan. MAYÚSCULAS A LA ESPAÑOLA: solo la primera palabra y los nombres propios. Se escribe "Caña telescópica de fibra de carbono 3 m", NO "Caña Telescópica De Fibra De Carbono" (eso es el estilo inglés y en castellano está mal).
-2. "description" (3-5 frases, mínimo 200 caracteres): beneficios y usos reales, con las palabras clave integradas con naturalidad. Marca 2-3 conceptos clave con **negrita**.${catLink ? ` Incluye UNA sola vez, dentro de una frase, un enlace markdown a su categoría con esta forma EXACTA: [${ancla}](${catLink}). El texto del enlace debe ser palabras de verdad como "${ancla}" — NUNCA escribas literalmente "texto ancla".` : ''}
+2. "description" (3-5 frases, mínimo 200 caracteres): qué es exactamente (con las medidas de arriba), en qué pesca y para qué especies se usa. NO des consejos de elección (qué número, talla, grosor, peso o longitud elegir): la ficha los explica aparte en «Cómo elegirlo», y aquí solo se equivocan. No remitas a tablas, guías ni secciones. No afirmes formas, materiales, montajes ni prestaciones que el título no diga. Cada frase tiene que decir algo concreto de ESTE producto o de su uso: si una frase valdría igual para cualquier otro producto, sóbrala. Empieza por lo que es el producto, NUNCA por "Descubre", "Presentamos" o "Si buscas". PROHIBIDAS las frases hechas de catálogo: "mejora tus jornadas", "lleva tu pesca al siguiente nivel", "relación calidad-precio inigualable", "ideal para todo tipo de pesca", "no te lo pierdas". La categoría no es un uso: no escribas "ideal para la minutería"; di en qué montaje o pesca se usa. Marca 2-3 conceptos clave con **negrita**. Sin enlaces: la página ya enlaza a su categoría, a las especies y a los nudos.
 3. "seoTitle" (50-60 caracteres, APROVÉCHALOS): la palabra clave principal al principio y " | PescaPlus" al final si cabe. Un meta título de 20 caracteres desperdicia el espacio donde caben las palabras que la gente busca. Escríbelo como una frase con sentido, no encadenando palabras clave con barras.
-4. "seoDescription" (entre 140 y 160 caracteres, NUNCA más de 160): resume el beneficio principal y termina con una llamada a la acción. Cuenta los caracteres y termina la frase — si te pasas de 160 se corta a media palabra en Google.${imageCount > 0 ? `\n5. "imageAlts": EXACTAMENTE ${imageCount} textos alternativos DISTINTOS entre sí, de 6 a 14 palabras, describiendo el producto y su uso; sin "imagen de", sin marcas de vendedor y sin comillas.` : ''}
+4. "seoDescription" (entre 140 y 160 caracteres, NUNCA más de 160): qué es y para qué pesca sirve, con una medida si la hay, y termina invitando a ver la ficha o compararlo, sin fórmulas vacías. Cuenta los caracteres y termina la frase — si te pasas de 160 se corta a media palabra en Google.${imageCount > 0 ? `\n5. "imageAlts": EXACTAMENTE ${imageCount} textos alternativos DISTINTOS entre sí, de 6 a 14 palabras, describiendo el producto y su uso; sin "imagen de", sin marcas de vendedor y sin comillas.` : ''}
 
 ${BRAND_RULE}${input.soloTitulo ? `
 SOLO SABES LO QUE DICE EL TÍTULO: no añadas materiales, medidas, pesos, capacidades, compatibilidades ni prestaciones que no aparezcan en él. Si un dato no está, no lo digas: explica para qué sirve este tipo de producto y en qué pesca se usa. En los textos alternativos describe solo lo que el título deja claro.` : ''}
@@ -1261,15 +1295,14 @@ Devuelve SOLO JSON válido: {"title": string, "seoTitle": string, "description":
 
     const cand = leer(parsed)
     /*
-     * El enlace a la categoría lo puede poner el código, así que no se rechaza
-     * una ficha buena solo por olvidarlo: se añade al final, dentro de una
-     * frase. Medido el 2026-11-11 con el modelo de NVIDIA: lo olvidaba en 3 de
-     * cada 5 fichas, y cada rechazo era una petición más de cupo.
+     * Hasta el 2026-12-09 aquí se AÑADÍA «Encuentra más opciones en nuestra
+     * sección de [categoría](…).» si la IA no enlazaba la categoría: acabó
+     * repetido en 360 fichas, y la ficha ya enlaza a su categoría en cuatro
+     * sitios. Ahora no se pide ni se añade, y las frases de relleno que cuelen
+     * se quitan aquí con la misma limpieza que se aplica al leer las fichas.
      */
-    if (catLink && ancla && !cand.description.includes(`](${catLink})`)) {
-      cand.description = `${cand.description.trim()} Encuentra más opciones en nuestra sección de [${ancla}](${catLink}).`
-    }
-    const fallos = seoProblems(cand, catLink)
+    cand.description = limpiarDescripcion(cand.description)
+    const fallos = seoProblems(cand)
     if (fallos.length === 0) return { ...recortar(cand), generatedBy: 'ai' }
 
     ultimo = cand

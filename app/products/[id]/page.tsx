@@ -46,6 +46,7 @@ import {
   zonasParaEnlazar,
 } from '@/lib/enlazado'
 import { compararProducto, MINIMO_GRUPO, precioUnitarioEnTexto, resumenComparativa } from '@/lib/comparativa-producto'
+import { guiaDeEleccion, medidasDelProducto, propiedadesJsonLd } from '@/lib/ficha-tecnica'
 import Icon, { type IconName } from '@/components/icons/Icon'
 import Stars from '@/components/Stars'
 
@@ -157,9 +158,14 @@ export default async function ProductPage({ params }: Params) {
   }
 
   const nombradas = especies.filter((e) => e.motivo === 'menciona')
+  // Las medidas que dice el título, con su nombre (lib/ficha-tecnica.ts), y qué
+  // significan para pescar: lo que una ficha de afiliado tiene de propio.
+  const medidas = medidasDelProducto(product)
+  const guia = guiaDeEleccion(product, medidas)
   const specs: { label: string; value: string; href?: string; enlaces?: { name: string; href: string }[] }[] = [
     { label: 'Categoría', value: modalityLabel, href: `/categories/${categoria}` },
     ...(sub ? [{ label: 'Tipo', value: sub.name, href: `/categories/${categoria}/${sub.id}` }] : []),
+    ...medidas.map((m) => ({ label: m.etiqueta, value: m.valor })),
     ...(tecnicas.length ? [{ label: 'Técnica', value: tecnicas.map((t) => t.nombre).join(', ') }] : []),
     ...(nombradas.length
       ? [{ label: 'Especies', value: '', enlaces: nombradas.map((e) => ({ name: e.especie.name, href: `/especies/${e.especie.id}` })) }]
@@ -233,6 +239,7 @@ export default async function ProductPage({ params }: Params) {
     categoria: sub ? `${modalityLabel} > ${sub.name}` : modalityLabel,
     descripcion: descripcionSeo(product, 5000),
     parecidos: parecidos.slice(0, 4).map((p) => ({ name: p.title, url: `${SITE_URL}/products/${p.id}` })),
+    propiedades: propiedadesJsonLd(medidas),
   })
 
   return (
@@ -446,6 +453,40 @@ export default async function ProductPage({ params }: Params) {
             </div>
           ))}
         </div>
+
+        {/*
+          * Cómo elegirlo: qué significa cada medida para pescar, con enlaces a
+          * las especies y los nudos de los que habla. Orientación de manual, no
+          * promesa del producto (ver lib/ficha-tecnica.ts).
+          */}
+        {guia.length > 0 && (
+          <section className="mb-16 space-y-5" aria-labelledby="como-elegirlo">
+            <div className="flex flex-col gap-1 border-b border-ink/[0.07] pb-3">
+              <h2 id="como-elegirlo" className={tituloSeccion}>Cómo elegirlo</h2>
+              <p className="text-sm text-ink/60">
+                Qué mirar en {sub ? sub.name.toLowerCase() : modalityLabel.toLowerCase()} antes de comprar, y cómo se usa.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+              {guia.map((c) => (
+                <div key={c.titulo} className="border border-ink/[0.07] rounded-xl bg-paper px-5 py-4 space-y-2">
+                  <h3 className="text-sm font-bold text-ink">{c.titulo}</h3>
+                  <p className="text-sm text-ink/75 leading-relaxed">
+                    {c.texto.map((t, i) =>
+                      typeof t === 'string' ? (
+                        <span key={i}>{t}</span>
+                      ) : (
+                        <Link key={i} href={t.href} className="text-accent underline underline-offset-2 hover:text-ink">
+                          {t.texto}
+                        </Link>
+                      ),
+                    )}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/*
           * Para qué peces sirve. Cada tarjeta dice POR QUÉ está ahí: o la ficha

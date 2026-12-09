@@ -3,6 +3,8 @@ import type { Product } from '@/types'
 import { CATALOG, slugify, filterProducts, type ProductFilter } from '@/lib/catalog'
 import { decodeEntities } from '@/lib/text'
 import { conSubcategoria } from '@/lib/subcategoria-auto'
+import { corregirTexto, limpiarDescripcion } from '@/lib/limpieza-producto'
+import retiro from '@/lib/productos-retirados.json'
 
 /**
  * Cache tag for the whole product catalog. Reads are served from one cached
@@ -252,14 +254,17 @@ async function ensureSeeded(prisma: any): Promise<void> {
 
 function toProduct(row: any): Product {
   // Sin tipo guardado se deduce del título (ver lib/subcategoria-auto.ts).
+  // Los textos pasan por lib/limpieza-producto.ts: la marca 9KM traducida como
+  // «9 km», erratas y frases de relleno se arreglan al leer, para todo lo
+  // guardado y lo que llegue.
   return conSubcategoria({
     id: row.id,
     sku: row.sku,
-    title: decodeEntities(row.title),
-    description: decodeEntities(row.description),
+    title: corregirTexto(decodeEntities(row.title)),
+    description: limpiarDescripcion(decodeEntities(row.description)),
     imageUrl: row.imageUrl,
     images: row.images?.length ? row.images : [row.imageUrl].filter(Boolean),
-    imageAlts: (row.imageAlts ?? []).map(decodeEntities),
+    imageAlts: (row.imageAlts ?? []).map((a: string) => corregirTexto(decodeEntities(a))),
     videoUrl: row.videoUrl ?? '',
     price: row.price,
     currency: row.currency,
@@ -272,8 +277,8 @@ function toProduct(row: any): Product {
     rating: row.rating,
     reviews: row.reviews,
     inStock: row.inStock,
-    seoTitle: decodeEntities(row.seoTitle ?? ''),
-    seoDescription: decodeEntities(row.seoDescription || row.description?.slice(0, 160) || ''),
+    seoTitle: corregirTexto(decodeEntities(row.seoTitle ?? '')),
+    seoDescription: limpiarDescripcion(decodeEntities(row.seoDescription || row.description?.slice(0, 160) || '')),
     aiOptimized: row.aiOptimized ?? false,
     // A string, not a Date: the list goes through unstable_cache, which stores JSON.
     ...(row.updatedAt ? { updatedAt: new Date(row.updatedAt).toISOString() } : {}),
@@ -322,7 +327,21 @@ const fetchAllFromDb = unstable_cache(
 /** Para no repetir el aviso en cada petición, pero sí una vez por instancia. */
 let avisadoSinBd = false
 
+/**
+ * Fichas retiradas: el artículo ya no existe en la tienda de origen
+ * (scripts/productos-muertos.mjs). Se quitan AQUÍ y no solo de la base de
+ * datos para que baste con publicar lib/productos-retirados.json: listas,
+ * sitemap, rankings y enlaces internos dejan de enseñarlas a la vez que
+ * next.config.ts redirige su URL, aunque el borrado de la base de datos se
+ * haga después o no se haga.
+ */
+const RETIRADOS = new Set(Object.keys(retiro.retirados))
+
 async function allProducts(): Promise<Product[]> {
+  return (await todosLosProductos()).filter((p) => !RETIRADOS.has(p.id))
+}
+
+async function todosLosProductos(): Promise<Product[]> {
   if (!isDatabaseConfigured()) {
     /**
      * En producción esto NO es un modo de funcionamiento válido, es una

@@ -79,6 +79,10 @@ const REGLAS: Record<string, { porDefecto: string; reglas: Regla[] }> = {
     reglas: [
       [/float\s*tube|belly\s*boat|pato\b/, 'floattube'],
       [/kayak|\bbote\b|barca|neumatic|patin|zodiac/, 'kayaks'],
+      // Lo que se le pone al kayak: gana si va delante («Soporte de caña para
+      // kayak» es un accesorio; «Kayak inflable con soporte», un kayak). Hasta
+      // el 2026-12-09 «kayak» en cualquier sitio lo hacía kayak: 43 de 50.
+      [/soporte|correa|adaptador|\basas?\b|\bancla|carrito|\bbase\b|\briel\b|cuerda|\bremos?\b|toldo|calcetin|freno de deriva|drogue|\bkit\b|accesorio|amarre|\btapa\b|montaje|bomba|hinchador|asiento|silla|funda|\bboya|\bbola\b|pasacables|enrutamiento/, 'accesorios'],
     ],
   },
   minuteria: {

@@ -226,6 +226,8 @@ export interface ProductoLdOpciones {
   descripcion: string
   /** Fichas parecidas, para `isSimilarTo`. */
   parecidos?: { name: string; url: string }[]
+  /** Medidas como `PropertyValue`, para `additionalProperty`. */
+  propiedades?: { '@type': 'PropertyValue'; name: string; value: string }[]
 }
 
 /**
@@ -259,6 +261,8 @@ export function productoJsonLd(p: Product, o: ProductoLdOpciones) {
     ...(o.parecidos?.length
       ? { isSimilarTo: o.parecidos.map((r) => ({ '@type': 'Product', name: r.name, url: r.url })) }
       : {}),
+    // Las medidas leídas del título (lib/ficha-tecnica.ts): peso, longitud, PE…
+    ...(o.propiedades?.length ? { additionalProperty: o.propiedades } : {}),
   }
 }
 

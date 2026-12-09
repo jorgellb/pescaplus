@@ -34,6 +34,15 @@ describe('deducirSubcategoria', () => {
     }
   })
 
+  it('un accesorio de kayak es accesorio; un kayak, kayak', () => {
+    expect(deducirSubcategoria(p('embarcaciones', 'Soporte de caña de pescar para kayak, giratorio 360°'))).toBe('accesorios')
+    expect(deducirSubcategoria(p('embarcaciones', 'Correa elástica para remo de kayak con gancho'))).toBe('accesorios')
+    expect(deducirSubcategoria(p('embarcaciones', 'Ancla plegable para kayak y bote con cuerda'))).toBe('accesorios')
+    expect(deducirSubcategoria(p('embarcaciones', 'Kayak inflable para 2 personas con remos y bomba'))).toBe('kayaks')
+    expect(deducirSubcategoria(p('embarcaciones', 'Bestway Kayak inflable resistente para 1-3 personas'))).toBe('kayaks')
+    expect(deducirSubcategoria(p('embarcaciones', 'Float tube con aletas y portacañas'))).toBe('floattube')
+  })
+
   it('una categoría desconocida no se inventa tipo', () => {
     expect(deducirSubcategoria(p('general', 'Lo que sea'))).toBe('')
   })

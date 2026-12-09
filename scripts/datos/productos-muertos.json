@@ -1,0 +1,271 @@
+{
+ "creado": "2026-12-09T02:09:09.262Z",
+ "revisados": 626,
+ "lotesFallidos": 0,
+ "muertos": [
+  {
+   "id": "accesorios-de-pesca-giratorios-de-tres-juntas-minuteria",
+   "sku": "1005006982358611",
+   "title": "Accesorios de pesca giratorios de tres juntas para minutería",
+   "categoria": "minuteria",
+   "subcategoria": "emerillones",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "9km-20-piezas-pesca-anillo-solido-conectores-de-minuteria",
+   "sku": "1005010285568232",
+   "title": "Anillos sólidos para pesca de 20 piezas",
+   "categoria": "minuteria",
+   "subcategoria": "conectores",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "anzuelos-con-puas-para-cebo-100-1000-uds-caja-plastico-agua",
+   "sku": "1005013255335633",
+   "title": "Anzuelos con púas para cebo 100-1000 uds caja plástico agua dulce",
+   "categoria": "anzuelos",
+   "subcategoria": "simples",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "9km-50-uds-anzuelos-de-pesca-de-vastago-largo-anzuelos",
+   "sku": "1005010487261803",
+   "title": "Anzuelos de pesca de vástago largo 9km",
+   "categoria": "anzuelos",
+   "subcategoria": "montaje",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "50-uds-anzuelos-de-pesca-pequenos-de-acero-anzuelos",
+   "sku": "1005008966086967",
+   "title": "Anzuelos de pesca pequeños de acero",
+   "categoria": "anzuelos",
+   "subcategoria": "simples",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "ftk-anzuelos-dobles-de-pesca-50-uds-anzuelo-anzuelos",
+   "sku": "1005008150930517",
+   "title": "Anzuelos dobles de pesca, 50 unidades",
+   "categoria": "anzuelos",
+   "subcategoria": "especiales",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "aprovecha-los-viajes-en-tu-barco-con-la-cubierta-de-transduc",
+   "sku": "1005009328333579",
+   "title": "Aprovecha viajes en barco con cubierta de transductor Garmin Lives ABKY-LVS34 para mejor visualización de obstáculos y profundidad",
+   "categoria": "electronica",
+   "subcategoria": "accesorios",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "camara-submarina-1080p-hd-con-luces-infrarrojas-para-pesca-h",
+   "sku": "1005012304163913",
+   "title": "Cámara submarina 1080P HD con luces infrarrojas para pesca hielo",
+   "categoria": "electronica",
+   "subcategoria": "camaras",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "cana-de-pesca-noeby-beast-float-tube-para-lucio-3-longitudes",
+   "sku": "1005006815356082",
+   "title": "Caña de pesca para float tube y lucio, 3 tramos (1,68-1,75 m)",
+   "categoria": "canas",
+   "subcategoria": "spinning",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "cana-de-pesca-telescopica-de-carbono-3m-ideal-para-pesca-en-",
+   "sku": "1005010043997544",
+   "title": "Caña telescópica de carbono para pesca en roca, spinning y fly",
+   "categoria": "canas",
+   "subcategoria": "telescopicas",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "cana-telescopica-de-fibra-de-carbono-3-m",
+   "sku": "1005007476745573",
+   "title": "Caña telescópica de fibra de carbono 3 m",
+   "categoria": "canas",
+   "subcategoria": "baitcasting",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "carrete-de-baitcasting-de-fundicion-larga-carretes-de-pesca",
+   "sku": "1005010759549340",
+   "title": "Carrete de Baitcasting de Fundición Larga para Pesca en Aguas Abiertas",
+   "categoria": "carretes",
+   "subcategoria": "baitcasting",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "kastking-royale-megatron-carrete-de-fundicion-carretes-de-pe",
+   "sku": "1005007861089985",
+   "title": "carrete de fundición para pesca",
+   "categoria": "carretes",
+   "subcategoria": "mar",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "carrete-de-linea-de-radio-kastking-herramienta-carretes-de-p",
+   "sku": "1005007345814669",
+   "title": "Carrete de línea de radio para pesca al carrete",
+   "categoria": "carretes",
+   "subcategoria": "spinning",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "carrete-de-pesca-kastking-royale-legend-ii-y-gt-carretes-de-",
+   "sku": "1005005245044457",
+   "title": "carrete de pesca frontal",
+   "categoria": "carretes",
+   "subcategoria": "spinning",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "carrete-de-pesca-giratorio-kastking-sparta-3-de-carretes-de-",
+   "sku": "1005012476736312",
+   "title": "Carrete de pesca giratorio Sparta 3",
+   "categoria": "carretes",
+   "subcategoria": "spinning",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "carrete-de-pesca-giratorio-superligero-kastking-carretes-de-",
+   "sku": "1005007353582731",
+   "title": "Carrete de pesca giratorio superligero",
+   "categoria": "carretes",
+   "subcategoria": "spinning",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "carrete-de-pesca-kastking-centron-lite-carretes-de-pesca",
+   "sku": "1005006831673953",
+   "title": "carrete de pesca ligero",
+   "categoria": "carretes",
+   "subcategoria": "spinning",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "carrete-de-pesca-ultraligero-bfs-160g-7-2-relacion-agua-sala",
+   "sku": "1005007887715480",
+   "title": "Carrete de Pesca Ultraligero BFS 160g 7.2 Relación Agua Salada 6KG",
+   "categoria": "carretes",
+   "subcategoria": "baitcasting",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "anatono-vrigo-carrete-de-pesca-ultraligero-bfs-para-agua-sal",
+   "sku": "1005008666914075",
+   "title": "Carrete de pesca ultraligero BFS agua salada 6kg",
+   "categoria": "carretes",
+   "subcategoria": "baitcasting",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "kastking-carrete-de-pesca-giratorio-kestrel-carretes-de-pesc",
+   "sku": "1005006136696463",
+   "title": "Carrete de spinning KastKing Kestrel",
+   "categoria": "carretes",
+   "subcategoria": "spinning",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "kastking-carrete-giratorio-sharky-iii-para-carretes-de-pesca",
+   "sku": "1005005674926498",
+   "title": "Carrete Giratorio para Pesca al Carrete",
+   "categoria": "carretes",
+   "subcategoria": "spinning",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "giratorios-de-pesca-de-20-100-uds-conector-minuteria",
+   "sku": "1005007306792174",
+   "title": "Giratorios de pesca de 20 a 100 unidades con conector",
+   "categoria": "minuteria",
+   "subcategoria": "emerillones",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "hilo-de-pesca-japones-finisimo-para-carpa",
+   "sku": "1005006782897605",
+   "title": "Hilo de Pesca Japonés para Carpa 100m 150m",
+   "categoria": "lineas",
+   "subcategoria": "trenzado",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "sougayilang-juego-de-5-plomos-de-pesca-de-30g-plomos",
+   "sku": "1005011684106989",
+   "title": "Juego de 5 plomos de pesca de 30g",
+   "categoria": "plomos",
+   "subcategoria": "fondo",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "linea-de-pesca-de-nylon-de-color-jiaolong-lineas-de-pesca",
+   "sku": "1005011997093661",
+   "title": "Línea de pesca de nylon",
+   "categoria": "lineas",
+   "subcategoria": "monofilamento",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "proberos-sadel-de-pesca-con-revestimiento-de-fluorocarbono-l",
+   "sku": "1005006982584963",
+   "title": "Línea de pesca fluorocarbono alta resistencia",
+   "categoria": "lineas",
+   "subcategoria": "fluorocarbono",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "linea-de-pesca-monofilamento-japones-200m-resistencia-2-33lb",
+   "sku": "1005013255677122",
+   "title": "Línea de pesca monofilamento japonés 200m resistencia 2-33LB agua",
+   "categoria": "lineas",
+   "subcategoria": "monofilamento",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "plomos-colgantes-de-cobre-para-pesca",
+   "sku": "1005010606526169",
+   "title": "Plomos Colgantes de Cobre para Pesca",
+   "categoria": "plomos",
+   "subcategoria": "fondo",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "plomos-de-pesca-lagrima-10-unidades-plomo-de-bajada-agua-dul",
+   "sku": "1005013081572343",
+   "title": "Plomos de pesca lágrima 10 unidades plomo de bajada agua dulce",
+   "categoria": "plomos",
+   "subcategoria": "fondo",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "sedal-de-pesca-monofilamento-100m-para-lubina-y-carpa-linea",
+   "sku": "1005007345701492",
+   "title": "Sedal de pesca monofilamento 100m para lubina y carpa línea principal",
+   "categoria": "lineas",
+   "subcategoria": "monofilamento",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "senuelo-de-pesca-metalico-hunthouse-7g-80g-senuelos",
+   "sku": "1005011549558257",
+   "title": "Señuelo metálico Hunthouse, 7g-80g",
+   "categoria": "senuelos",
+   "subcategoria": "duros",
+   "motivo": "la tienda ya no lo tiene"
+  },
+  {
+   "id": "sonar-de-peces-f12b-recargable-portatil-y-resistente-para-pe",
+   "sku": "1005011653973162",
+   "title": "Sonar Inalámbrico Recargable para Pesca en Hielo",
+   "categoria": "electronica",
+   "subcategoria": "sondas",
+   "motivo": "la tienda ya no lo tiene"
+  }
+ ]
+}
