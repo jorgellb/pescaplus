@@ -1088,7 +1088,7 @@ const SEO_PLACEHOLDER = /texto ancla|texto-ancla|\[nombre\]|\bstring\b|p\. ?ej\.
  * Google, el mismo texto con otro nombre de producto es plantilla.
  */
 const SEO_FORMULAS =
-  /siguiente nivel|calidad[- ]precio (?:inigualable|imbatible|insuperable)|experiencia de pesca (?:única|inolvidable)|no te lo pierdas|todo tipo de pesca|\bdescubre (?:su|sus|el|la|los|las|est[ea]s?|nuestr)|ideal para (?:la |los |las )?\**(?:minuter[ií]a|herramientas|equipo de pesca|electr[oó]nica)\b/i
+  /siguiente nivel|calidad[- ]precio|mejora tus (?:jornadas|capturas|salidas|d[ií]as)|experiencia de pesca (?:única|inolvidable)|no te lo pierdas|todo tipo de pesca|\bdescubre (?:su|sus|el|la|los|las|est[ea]s?|nuestr)|ideal para (?:la |los |las )?\**(?:minuter[ií]a|herramientas|equipo de pesca|electr[oó]nica)\b/i
 const SEO_ARRANQUE = /^\W*(?:descubre|presentamos|te presentamos|si buscas|¿buscas)\b/i
 
 /**

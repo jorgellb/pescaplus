@@ -196,6 +196,15 @@ describe('polishProductSeo', () => {
     expect(peticiones[1].body.messages?.at(-1)?.content).toMatch(/inoxidable/)
   })
 
+  it('rechaza «mejora tus jornadas» y «calidad-precio» a media frase', async () => {
+    for (const coletilla of ['Con él mejora tus jornadas de spinning.', 'Tiene una buena relación calidad-precio.']) {
+      peticiones = []
+      const mala = { ...buena, description: `${buena.description} ${coletilla}` }
+      responderCon(mala, mala)
+      expect((await pulir(await cargar())).generatedBy).toBe('offline')
+    }
+  })
+
   it('rechaza las frases hechas de catálogo', async () => {
     const hueca = { ...buena, description: `${buena.description} Lleva tu pesca al siguiente nivel con este carrete.` }
     responderCon(hueca, hueca)
