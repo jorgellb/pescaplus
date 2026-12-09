@@ -1,0 +1,6 @@
+# Commits de solo formato: `git blame` los salta con
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# (GitHub lo aplica solo).
+
+# Formato con oxfmt en todo el proyecto
+32a6a0ab834cec00d32c10665b55cb6db5320529
