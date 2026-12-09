@@ -304,8 +304,14 @@ export function phaseEmoji(phase: number): string {
  * handful of spots that need a plain string (title attributes, share text). */
 export function phaseIcon(phase: number): import('@/components/icons/Icon').IconName {
   const icons = [
-    'moonNew', 'moonWaxingCrescent', 'moonFirstQuarter', 'moonWaxingGibbous',
-    'moonFull', 'moonWaningGibbous', 'moonLastQuarter', 'moonWaningCrescent',
+    'moonNew',
+    'moonWaxingCrescent',
+    'moonFirstQuarter',
+    'moonWaxingGibbous',
+    'moonFull',
+    'moonWaningGibbous',
+    'moonLastQuarter',
+    'moonWaningCrescent',
   ] as const
   return icons[Math.round(phase * 8) % 8]
 }

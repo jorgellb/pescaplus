@@ -22,11 +22,13 @@ const schema = z.object({
 
 export async function POST(request: NextRequest) {
   const limit = rateLimit(`operador:${clientIp(request)}`, 4, 60 * 60_000)
-  if (!limit.ok) return NextResponse.json({ success: false, error: 'Demasiados intentos. Espera un rato.' }, { status: 429 })
+  if (!limit.ok)
+    return NextResponse.json({ success: false, error: 'Demasiados intentos. Espera un rato.' }, { status: 429 })
   const parsed = schema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ success: false, error: 'Revisa los datos.' }, { status: 400 })
   if (parsed.data.website) return NextResponse.json({ success: true })
-  if (!getSpot(parsed.data.spotSlug)) return NextResponse.json({ success: false, error: 'Puerto base no válido.' }, { status: 400 })
+  if (!getSpot(parsed.data.spotSlug))
+    return NextResponse.json({ success: false, error: 'Puerto base no válido.' }, { status: 400 })
   const err = validateOperator(parsed.data)
   if (err) return NextResponse.json({ success: false, error: err }, { status: 400 })
   try {

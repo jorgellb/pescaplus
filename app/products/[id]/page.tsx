@@ -126,7 +126,9 @@ export default async function ProductPage({ params }: Params) {
   const puesto = ranking.findIndex((p) => p.id === product.id) + 1
   const nombreRanking = ranking.length ? tituloDeRanking(categoria) : null
   const guiasDeAqui = guias.filter((g) => g.typeFishing && productCategories.includes(g.typeFishing)).slice(0, 3)
-  const enCategoria = todos.filter((p) => p.id !== product.id && (p.typeFishing === categoria || p.categories?.includes(categoria)))
+  const enCategoria = todos.filter(
+    (p) => p.id !== product.id && (p.typeFishing === categoria || p.categories?.includes(categoria)),
+  )
   const enSub = sub ? enCategoria.filter((p) => p.subcategories?.includes(sub.id)) : []
   const alternativas = sub && enSub.length ? enSub : enCategoria
   const desde = alternativas.filter((p) => p.price > 0).reduce((m, p) => Math.min(m, p.price), Infinity)
@@ -142,7 +144,12 @@ export default async function ProductPage({ params }: Params) {
   const conUnidad = comparativa?.filas.some((f) => f.porUnidad !== null) ?? false
   const hrefGrupo = porSub && sub ? `/categories/${categoria}/${sub.id}` : `/categories/${categoria}`
   const actualizada = product.updatedAt
-    ? new Date(product.updatedAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })
+    ? new Date(product.updatedAt).toLocaleDateString('es-ES', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'Europe/Madrid',
+      })
     : null
 
   // Para la primera especie de mar que nombra la ficha: dónde se pesca.
@@ -168,9 +175,17 @@ export default async function ProductPage({ params }: Params) {
     ...medidas.map((m) => ({ label: m.etiqueta, value: m.valor })),
     ...(tecnicas.length ? [{ label: 'Técnica', value: tecnicas.map((t) => t.nombre).join(', ') }] : []),
     ...(nombradas.length
-      ? [{ label: 'Especies', value: '', enlaces: nombradas.map((e) => ({ name: e.especie.name, href: `/especies/${e.especie.id}` })) }]
+      ? [
+          {
+            label: 'Especies',
+            value: '',
+            enlaces: nombradas.map((e) => ({ name: e.especie.name, href: `/especies/${e.especie.id}` })),
+          },
+        ]
       : []),
-    ...(puesto > 0 && nombreRanking ? [{ label: 'Ranking', value: `Nº ${puesto} de ${ranking.length}`, href: `/mejores/${categoria}` }] : []),
+    ...(puesto > 0 && nombreRanking
+      ? [{ label: 'Ranking', value: `Nº ${puesto} de ${ranking.length}`, href: `/mejores/${categoria}` }]
+      : []),
     { label: 'Precio orientativo', value: precio },
     { label: 'Valoración media', value: `${product.rating.toFixed(1)} / 5` },
     { label: 'Unidades vendidas', value: product.reviews.toLocaleString('es-ES') },
@@ -184,7 +199,10 @@ export default async function ProductPage({ params }: Params) {
     nombradas: nombradas.map((e) => elSpecies(e.especie)),
     tecnicas: tecnicas.map((t) => ({
       nombre: t.nombre,
-      especies: especies.filter((e) => e.tecnica?.id === t.id).slice(0, 3).map((e) => elSpecies(e.especie)),
+      especies: especies
+        .filter((e) => e.tecnica?.id === t.id)
+        .slice(0, 3)
+        .map((e) => elSpecies(e.especie)),
     })),
     nudos,
     precio,
@@ -197,7 +215,10 @@ export default async function ProductPage({ params }: Params) {
     comparativa: comparativa && {
       frases: resumen.filter((f) => !f.startsWith('Su valoración')),
       masBarato: comparativa.masBarato
-        ? { nombre: recortarPorPalabras(comparativa.masBarato.title, 60), precio: precioEnTexto(comparativa.masBarato.price, comparativa.masBarato.currency) }
+        ? {
+            nombre: recortarPorPalabras(comparativa.masBarato.title, 60),
+            precio: precioEnTexto(comparativa.masBarato.price, comparativa.masBarato.currency),
+          }
         : null,
     },
   })
@@ -249,14 +270,23 @@ export default async function ProductPage({ params }: Params) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqLd) }} />
       <RecentTracker {...snapshot} />
       <div className="max-w-7xl mx-auto px-4 py-10 sm:px-6 lg:px-8">
-        <nav aria-label="Migas de pan" className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-8 flex flex-wrap items-center gap-x-1 gap-y-1">
-          <Link href="/" className="hover:text-accent">Inicio</Link>
+        <nav
+          aria-label="Migas de pan"
+          className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-8 flex flex-wrap items-center gap-x-1 gap-y-1"
+        >
+          <Link href="/" className="hover:text-accent">
+            Inicio
+          </Link>
           <span className="mx-1">/</span>
-          <Link href={`/categories/${categoria}`} className="hover:text-accent">{modalityLabel}</Link>
+          <Link href={`/categories/${categoria}`} className="hover:text-accent">
+            {modalityLabel}
+          </Link>
           {sub && (
             <>
               <span className="mx-1">/</span>
-              <Link href={`/categories/${categoria}/${sub.id}`} className="hover:text-accent">{sub.name}</Link>
+              <Link href={`/categories/${categoria}/${sub.id}`} className="hover:text-accent">
+                {sub.name}
+              </Link>
             </>
           )}
           <span className="mx-1">/</span>
@@ -276,7 +306,10 @@ export default async function ProductPage({ params }: Params) {
           <div className="lg:col-span-7 flex flex-col">
             <div className="space-y-5">
               <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/categories/${categoria}`} className="inline-flex bg-ink text-paper text-[11px] font-semibold px-3 py-1.5 st rounded-full hover:bg-accent transition-colors">
+                <Link
+                  href={`/categories/${categoria}`}
+                  className="inline-flex bg-ink text-paper text-[11px] font-semibold px-3 py-1.5 st rounded-full hover:bg-accent transition-colors"
+                >
                   {modalityLabel}
                 </Link>
                 {product.inStock ? (
@@ -293,7 +326,8 @@ export default async function ProductPage({ params }: Params) {
                     href={`/mejores/${categoria}`}
                     className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 st rounded-full bg-accent text-paper hover:bg-ink transition-colors"
                   >
-                    <Icon name="star" className="w-3 h-3" /> Nº {puesto} en {nombreRanking.charAt(0).toLowerCase() + nombreRanking.slice(1)}
+                    <Icon name="star" className="w-3 h-3" /> Nº {puesto} en{' '}
+                    {nombreRanking.charAt(0).toLowerCase() + nombreRanking.slice(1)}
                   </Link>
                 )}
               </div>
@@ -309,11 +343,11 @@ export default async function ProductPage({ params }: Params) {
               <div className="space-y-1.5">
                 <div className="inline-flex items-baseline gap-2 border border-ink/10 rounded-xl shadow-hard px-5 py-3 bg-paper">
                   <span className="font-display text-5xl leading-none text-ink">{product.price.toFixed(2)}</span>
-                  <span className="font-display text-2xl text-ink/60">{product.currency === 'EUR' ? '€' : product.currency}</span>
+                  <span className="font-display text-2xl text-ink/60">
+                    {product.currency === 'EUR' ? '€' : product.currency}
+                  </span>
                 </div>
-                <p className="text-[12px] text-ink/60">
-                  Precio orientativo · puede variar en la tienda del vendedor
-                </p>
+                <p className="text-[12px] text-ink/60">Precio orientativo · puede variar en la tienda del vendedor</p>
               </div>
 
               <div className="space-y-2 pt-2">
@@ -371,7 +405,8 @@ export default async function ProductPage({ params }: Params) {
                   ask={`¿Es buena opción el/la "${product.title}"? ¿Para qué tipo de pesca lo recomiendas y cómo lo uso?`}
                   className="w-full flex items-center justify-center gap-2 bg-paper text-ink px-6 py-3.5 font-semibold text-sm border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors"
                 >
-                  <Icon name="rod" className="w-4 h-4" strokeWidth={1.8} />Preguntar
+                  <Icon name="rod" className="w-4 h-4" strokeWidth={1.8} />
+                  Preguntar
                 </AsesorButton>
                 <FavoriteButton product={snapshot} variant="full" className="w-full px-6 py-3.5 text-sm" />
               </div>
@@ -381,7 +416,9 @@ export default async function ProductPage({ params }: Params) {
               >
                 Ver todo en {sub ? sub.name : modalityLabel} →
               </Link>
-              <p className="text-[12px] text-ink/60 text-center">El pago y el envío los gestiona la tienda del vendedor</p>
+              <p className="text-[12px] text-ink/60 text-center">
+                El pago y el envío los gestiona la tienda del vendedor
+              </p>
             </div>
           </div>
         </div>
@@ -389,7 +426,9 @@ export default async function ProductPage({ params }: Params) {
         {comparativa && (
           <section className="mb-16 space-y-5" aria-labelledby="comparativa">
             <div className="flex flex-col gap-2 border-b border-ink/[0.07] pb-3">
-              <h2 id="comparativa" className={tituloSeccion}>Frente a los de su tipo</h2>
+              <h2 id="comparativa" className={tituloSeccion}>
+                Frente a los de su tipo
+              </h2>
               <p className="text-[15px] text-ink/75 leading-relaxed max-w-3xl">{resumen.join(' ')}</p>
             </div>
             <div className="overflow-x-auto border border-ink/[0.07] rounded-xl">
@@ -397,23 +436,40 @@ export default async function ProductPage({ params }: Params) {
                 <caption className="sr-only">Precio, valoración y ventas frente a otros de {comparativa.grupo}</caption>
                 <thead className="bg-ink/[0.03] text-left">
                   <tr>
-                    <th scope="col" className={`${etiqueta} px-4 py-3`}>Producto</th>
-                    <th scope="col" className={`${etiqueta} px-4 py-3 text-right`}>Precio</th>
-                    {conUnidad && <th scope="col" className={`${etiqueta} px-4 py-3 text-right whitespace-nowrap`}>Por unidad</th>}
+                    <th scope="col" className={`${etiqueta} px-4 py-3`}>
+                      Producto
+                    </th>
+                    <th scope="col" className={`${etiqueta} px-4 py-3 text-right`}>
+                      Precio
+                    </th>
+                    {conUnidad && (
+                      <th scope="col" className={`${etiqueta} px-4 py-3 text-right whitespace-nowrap`}>
+                        Por unidad
+                      </th>
+                    )}
                     {/* En el móvil, nota y ventas van bajo el nombre: así la tabla cabe sin desplazarla. */}
-                    <th scope="col" className={`${etiqueta} px-4 py-3 text-right hidden sm:table-cell`}>Nota</th>
-                    <th scope="col" className={`${etiqueta} px-4 py-3 text-right hidden sm:table-cell`}>Vendidos</th>
+                    <th scope="col" className={`${etiqueta} px-4 py-3 text-right hidden sm:table-cell`}>
+                      Nota
+                    </th>
+                    <th scope="col" className={`${etiqueta} px-4 py-3 text-right hidden sm:table-cell`}>
+                      Vendidos
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-ink/10">
                   {comparativa.filas.map((f) => (
                     <tr key={f.id} className={f.esEste ? 'bg-accent/[0.07]' : 'bg-paper'}>
                       <th scope="row" className="px-4 py-3 text-left font-normal min-w-[10rem] sm:min-w-[13rem]">
-                        <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-accent">{f.motivo}</span>
+                        <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-accent">
+                          {f.motivo}
+                        </span>
                         {f.esEste ? (
                           <span className="block font-semibold text-ink leading-snug line-clamp-2">{f.title}</span>
                         ) : (
-                          <Link href={`/products/${f.id}`} className="block font-semibold text-ink hover:text-accent leading-snug line-clamp-2">
+                          <Link
+                            href={`/products/${f.id}`}
+                            className="block font-semibold text-ink hover:text-accent leading-snug line-clamp-2"
+                          >
                             {f.title}
                           </Link>
                         )}
@@ -422,14 +478,22 @@ export default async function ProductPage({ params }: Params) {
                           {f.reviews.toLocaleString('es-ES')} vendidos
                         </span>
                       </th>
-                      <td className="px-4 py-3 text-right font-mono whitespace-nowrap">{precioEnTexto(f.price, f.currency)}</td>
+                      <td className="px-4 py-3 text-right font-mono whitespace-nowrap">
+                        {precioEnTexto(f.price, f.currency)}
+                      </td>
                       {conUnidad && (
                         <td className="px-4 py-3 text-right font-mono whitespace-nowrap text-ink/75">
-                          {f.porUnidad !== null ? `${precioUnitarioEnTexto(f.porUnidad, f.currency)}/${f.unidad === 'par' ? 'par' : 'ud'}` : '—'}
+                          {f.porUnidad !== null
+                            ? `${precioUnitarioEnTexto(f.porUnidad, f.currency)}/${f.unidad === 'par' ? 'par' : 'ud'}`
+                            : '—'}
                         </td>
                       )}
-                      <td className="px-4 py-3 text-right font-mono whitespace-nowrap hidden sm:table-cell">{f.rating > 0 ? f.rating.toFixed(1).replace('.', ',') : '—'}</td>
-                      <td className="px-4 py-3 text-right font-mono whitespace-nowrap hidden sm:table-cell">{f.reviews.toLocaleString('es-ES')}</td>
+                      <td className="px-4 py-3 text-right font-mono whitespace-nowrap hidden sm:table-cell">
+                        {f.rating > 0 ? f.rating.toFixed(1).replace('.', ',') : '—'}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono whitespace-nowrap hidden sm:table-cell">
+                        {f.reviews.toLocaleString('es-ES')}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -447,7 +511,10 @@ export default async function ProductPage({ params }: Params) {
         {/* Lo que se puede comprobar: ver trustBadges. */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-16">
           {trustBadges.map((b) => (
-            <div key={b.label} className="flex items-center gap-3 border border-ink/[0.07] rounded-xl bg-paper px-4 py-3">
+            <div
+              key={b.label}
+              className="flex items-center gap-3 border border-ink/[0.07] rounded-xl bg-paper px-4 py-3"
+            >
               <Icon name={b.icon} className="w-6 h-6 text-accent" strokeWidth={1.6} />
               <span className="text-[13px] font-semibold text-ink/75 leading-tight">{b.label}</span>
             </div>
@@ -455,16 +522,19 @@ export default async function ProductPage({ params }: Params) {
         </div>
 
         {/*
-          * Cómo elegirlo: qué significa cada medida para pescar, con enlaces a
-          * las especies y los nudos de los que habla. Orientación de manual, no
-          * promesa del producto (ver lib/ficha-tecnica.ts).
-          */}
+         * Cómo elegirlo: qué significa cada medida para pescar, con enlaces a
+         * las especies y los nudos de los que habla. Orientación de manual, no
+         * promesa del producto (ver lib/ficha-tecnica.ts).
+         */}
         {guia.length > 0 && (
           <section className="mb-16 space-y-5" aria-labelledby="como-elegirlo">
             <div className="flex flex-col gap-1 border-b border-ink/[0.07] pb-3">
-              <h2 id="como-elegirlo" className={tituloSeccion}>Cómo elegirlo</h2>
+              <h2 id="como-elegirlo" className={tituloSeccion}>
+                Cómo elegirlo
+              </h2>
               <p className="text-sm text-ink/60">
-                Qué mirar en {sub ? sub.name.toLowerCase() : modalityLabel.toLowerCase()} antes de comprar, y cómo se usa.
+                Qué mirar en {sub ? sub.name.toLowerCase() : modalityLabel.toLowerCase()} antes de comprar, y cómo se
+                usa.
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
@@ -489,13 +559,15 @@ export default async function ProductPage({ params }: Params) {
         )}
 
         {/*
-          * Para qué peces sirve. Cada tarjeta dice POR QUÉ está ahí: o la ficha
-          * nombra la especie, o usa la técnica con la que se pesca.
-          */}
+         * Para qué peces sirve. Cada tarjeta dice POR QUÉ está ahí: o la ficha
+         * nombra la especie, o usa la técnica con la que se pesca.
+         */}
         {especies.length > 0 && (
           <section className="mb-16 space-y-5" aria-labelledby="para-que-peces">
             <div className="flex flex-col gap-1 border-b border-ink/[0.07] pb-3">
-              <h2 id="para-que-peces" className={tituloSeccion}>Para qué peces sirve</h2>
+              <h2 id="para-que-peces" className={tituloSeccion}>
+                Para qué peces sirve
+              </h2>
               <p className="text-sm text-ink/60">
                 {nombradas.length
                   ? `Su ficha lo recomienda para ${enumerar(nombradas.map((e) => elSpecies(e.especie)))}.`
@@ -520,7 +592,9 @@ export default async function ProductPage({ params }: Params) {
                         className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                       />
                     ) : (
-                      <span className="absolute inset-0 flex items-center justify-center text-4xl" aria-hidden>{e.especie.emoji}</span>
+                      <span className="absolute inset-0 flex items-center justify-center text-4xl" aria-hidden>
+                        {e.especie.emoji}
+                      </span>
                     )}
                   </div>
                   <div className="p-3 space-y-1">
@@ -529,7 +603,9 @@ export default async function ProductPage({ params }: Params) {
                       {e.motivo === 'menciona' ? 'La nombra la ficha' : `Se pesca a ${e.tecnica?.nombre}`}
                     </p>
                     {temporada(e.especie) && (
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-ink/60">Temporada: {temporada(e.especie)}</p>
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-ink/60">
+                        Temporada: {temporada(e.especie)}
+                      </p>
                     )}
                   </div>
                 </Link>
@@ -543,7 +619,10 @@ export default async function ProductPage({ params }: Params) {
                     {z.name}
                   </Link>
                 ))}
-                <Link href={`/especies/${especieConZonas.id}`} className="text-xs font-semibold text-accent hover:underline">
+                <Link
+                  href={`/especies/${especieConZonas.id}`}
+                  className="text-xs font-semibold text-accent hover:underline"
+                >
                   Todas las zonas →
                 </Link>
               </div>
@@ -555,12 +634,19 @@ export default async function ProductPage({ params }: Params) {
         {complementos.length > 0 && (
           <section className="mb-16 space-y-5" aria-labelledby="completa-equipo">
             <div className="flex flex-col gap-1 border-b border-ink/[0.07] pb-3">
-              <h2 id="completa-equipo" className={tituloSeccion}>Completa el equipo</h2>
-              <p className="text-sm text-ink/60">Lo que se monta con {modalityLabel.toLowerCase()}, elegido para que encaje.</p>
+              <h2 id="completa-equipo" className={tituloSeccion}>
+                Completa el equipo
+              </h2>
+              <p className="text-sm text-ink/60">
+                Lo que se monta con {modalityLabel.toLowerCase()}, elegido para que encaje.
+              </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
               {complementos.map((c) => (
-                <div key={c.product.id} className="group relative flex gap-4 border border-ink/[0.07] rounded-xl bg-paper p-3 shadow-hard hover-shift">
+                <div
+                  key={c.product.id}
+                  className="group relative flex gap-4 border border-ink/[0.07] rounded-xl bg-paper p-3 shadow-hard hover-shift"
+                >
                   <div className="relative w-24 h-24 flex-shrink-0 bg-ink/[0.05] border border-ink/10 rounded-lg overflow-hidden">
                     <ProductImage
                       src={proxiedImage(c.product.imageUrl, c.product.title)}
@@ -570,11 +656,18 @@ export default async function ProductPage({ params }: Params) {
                     />
                   </div>
                   <div className="min-w-0 flex flex-col">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent">{c.motivo}</span>
-                    <Link href={`/products/${c.product.id}`} className="mt-1 text-sm font-semibold text-ink group-hover:text-accent leading-snug line-clamp-2 after:absolute after:inset-0">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent">
+                      {c.motivo}
+                    </span>
+                    <Link
+                      href={`/products/${c.product.id}`}
+                      className="mt-1 text-sm font-semibold text-ink group-hover:text-accent leading-snug line-clamp-2 after:absolute after:inset-0"
+                    >
                       {c.product.title}
                     </Link>
-                    <span className="mt-auto pt-1 font-display text-xl leading-none text-ink">{precioEnTexto(c.product.price, c.product.currency)}</span>
+                    <span className="mt-auto pt-1 font-display text-xl leading-none text-ink">
+                      {precioEnTexto(c.product.price, c.product.currency)}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -595,11 +688,15 @@ export default async function ProductPage({ params }: Params) {
                       s.enlaces.map((l, i) => (
                         <span key={l.href}>
                           {i > 0 && ', '}
-                          <Link href={l.href} className="text-accent hover:underline">{l.name}</Link>
+                          <Link href={l.href} className="text-accent hover:underline">
+                            {l.name}
+                          </Link>
                         </span>
                       ))
                     ) : s.href ? (
-                      <Link href={s.href} className="text-accent hover:underline">{s.value}</Link>
+                      <Link href={s.href} className="text-accent hover:underline">
+                        {s.value}
+                      </Link>
                     ) : (
                       s.value
                     )}
@@ -614,7 +711,10 @@ export default async function ProductPage({ params }: Params) {
                 <ul className="space-y-2">
                   {nudos.map((n) => (
                     <li key={n.id}>
-                      <Link href={`/nudos/${n.id}`} className="group flex items-start gap-3 border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 hover:border-accent/40 transition-colors">
+                      <Link
+                        href={`/nudos/${n.id}`}
+                        className="group flex items-start gap-3 border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 hover:border-accent/40 transition-colors"
+                      >
                         <Icon name="rod" className="w-5 h-5 mt-0.5 text-accent flex-shrink-0" strokeWidth={1.6} />
                         <span className="min-w-0">
                           <span className="block text-sm font-bold text-ink group-hover:text-accent">{n.name}</span>
@@ -637,10 +737,15 @@ export default async function ProductPage({ params }: Params) {
             <h2 className={`${tituloSeccion} border-b border-ink/[0.07] pb-3`}>Preguntas frecuentes</h2>
             <div className="space-y-2">
               {faqs.map((f) => (
-                <details key={f.q} className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 [&_summary]:list-none">
+                <details
+                  key={f.q}
+                  className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 [&_summary]:list-none"
+                >
                   <summary className="flex items-center justify-between gap-3 cursor-pointer text-sm font-bold text-ink">
                     {f.q}
-                    <span className="flex-shrink-0 text-accent transition-transform group-open:rotate-45 text-lg leading-none">+</span>
+                    <span className="flex-shrink-0 text-accent transition-transform group-open:rotate-45 text-lg leading-none">
+                      +
+                    </span>
                   </summary>
                   <p className="text-sm text-ink/70 leading-relaxed mt-2">{f.a}</p>
                 </details>
@@ -652,10 +757,16 @@ export default async function ProductPage({ params }: Params) {
         {parecidos.length > 0 && (
           <section className="space-y-6 mb-16" aria-labelledby="parecidos">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4 border-b border-ink/[0.07] pb-4">
-              <h2 id="parecidos" className="font-display uppercase text-2xl sm:text-3xl md:text-4xl leading-none break-words">
+              <h2
+                id="parecidos"
+                className="font-display uppercase text-2xl sm:text-3xl md:text-4xl leading-none break-words"
+              >
                 Parecidos a este
               </h2>
-              <Link href={sub ? `/categories/${categoria}/${sub.id}` : `/categories/${categoria}`} className="text-xs font-semibold text-accent hover:underline whitespace-nowrap">
+              <Link
+                href={sub ? `/categories/${categoria}/${sub.id}` : `/categories/${categoria}`}
+                className="text-xs font-semibold text-accent hover:underline whitespace-nowrap"
+              >
                 Ver todo en {sub ? sub.name : modalityLabel} →
               </Link>
             </div>
@@ -668,64 +779,106 @@ export default async function ProductPage({ params }: Params) {
         )}
 
         {/*
-          * Sigue explorando: la ficha conectada con las páginas que la ordenan
-          * (categoría, tipo, ranking, guías) y con sus vecinas de categoría. Las
-          * vecinas son las que garantizan que ninguna ficha queda sin enlaces.
-          */}
+         * Sigue explorando: la ficha conectada con las páginas que la ordenan
+         * (categoría, tipo, ranking, guías) y con sus vecinas de categoría. Las
+         * vecinas son las que garantizan que ninguna ficha queda sin enlaces.
+         */}
         <section className="mb-16 space-y-5" aria-labelledby="sigue-explorando">
-          <h2 id="sigue-explorando" className={`${tituloSeccion} border-b border-ink/[0.07] pb-3`}>Sigue explorando</h2>
+          <h2 id="sigue-explorando" className={`${tituloSeccion} border-b border-ink/[0.07] pb-3`}>
+            Sigue explorando
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <Link href={`/categories/${categoria}`} className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-4 hover:border-accent/40 transition-colors">
+            <Link
+              href={`/categories/${categoria}`}
+              className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-4 hover:border-accent/40 transition-colors"
+            >
               <span className={etiqueta}>Categoría</span>
-              <span className="block mt-1 text-sm font-bold text-ink group-hover:text-accent">Todo en {modalityLabel}</span>
+              <span className="block mt-1 text-sm font-bold text-ink group-hover:text-accent">
+                Todo en {modalityLabel}
+              </span>
               <span className="block text-[13px] text-ink/60">{enCategoria.length + 1} productos</span>
             </Link>
             {sub && (
-              <Link href={`/categories/${categoria}/${sub.id}`} className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-4 hover:border-accent/40 transition-colors">
+              <Link
+                href={`/categories/${categoria}/${sub.id}`}
+                className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-4 hover:border-accent/40 transition-colors"
+              >
                 <span className={etiqueta}>Tipo</span>
                 <span className="block mt-1 text-sm font-bold text-ink group-hover:text-accent">{sub.name}</span>
-                <span className="block text-[13px] text-ink/60">{enSub.length + 1} en {modalityLabel.toLowerCase()}</span>
+                <span className="block text-[13px] text-ink/60">
+                  {enSub.length + 1} en {modalityLabel.toLowerCase()}
+                </span>
               </Link>
             )}
             {nombreRanking && (
-              <Link href={`/mejores/${categoria}`} className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-4 hover:border-accent/40 transition-colors">
+              <Link
+                href={`/mejores/${categoria}`}
+                className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-4 hover:border-accent/40 transition-colors"
+              >
                 <span className={etiqueta}>Ranking</span>
                 <span className="block mt-1 text-sm font-bold text-ink group-hover:text-accent">{nombreRanking}</span>
-                <span className="block text-[13px] text-ink/60">{puesto > 0 ? `Este está en el puesto ${puesto}` : 'Comparativa y guía de compra'}</span>
+                <span className="block text-[13px] text-ink/60">
+                  {puesto > 0 ? `Este está en el puesto ${puesto}` : 'Comparativa y guía de compra'}
+                </span>
               </Link>
             )}
             {guiasDeAqui.map((g) => (
-              <Link key={g.id} href={`/guias/${g.id}`} className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-4 hover:border-accent/40 transition-colors">
+              <Link
+                key={g.id}
+                href={`/guias/${g.id}`}
+                className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-4 hover:border-accent/40 transition-colors"
+              >
                 <span className={etiqueta}>Guía</span>
                 <span className="block mt-1 text-sm font-bold text-ink group-hover:text-accent">{g.title}</span>
               </Link>
             ))}
             {!guiasDeAqui.length && (
-              <Link href="/especies" className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-4 hover:border-accent/40 transition-colors">
+              <Link
+                href="/especies"
+                className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-4 hover:border-accent/40 transition-colors"
+              >
                 <span className={etiqueta}>Especies</span>
                 <span className="block mt-1 text-sm font-bold text-ink group-hover:text-accent">Guía de especies</span>
-                <span className="block text-[13px] text-ink/60">{TODAS_LAS_ESPECIES.length} fichas con temporada y técnica</span>
+                <span className="block text-[13px] text-ink/60">
+                  {TODAS_LAS_ESPECIES.length} fichas con temporada y técnica
+                </span>
               </Link>
             )}
           </div>
           {(anterior || siguiente) && (
             <nav aria-label={`Más en ${modalityLabel}`} className="flex flex-col sm:flex-row gap-3">
               {anterior && (
-                <Link href={`/products/${anterior.id}`} rel="prev" className="group flex-1 min-w-0 flex items-center gap-3 border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 hover:border-accent/40 transition-colors">
-                  <span className="text-accent text-lg" aria-hidden>←</span>
+                <Link
+                  href={`/products/${anterior.id}`}
+                  rel="prev"
+                  className="group flex-1 min-w-0 flex items-center gap-3 border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 hover:border-accent/40 transition-colors"
+                >
+                  <span className="text-accent text-lg" aria-hidden>
+                    ←
+                  </span>
                   <span className="min-w-0">
                     <span className={etiqueta}>Anterior en {modalityLabel}</span>
-                    <span className="block text-sm font-semibold text-ink group-hover:text-accent truncate">{anterior.title}</span>
+                    <span className="block text-sm font-semibold text-ink group-hover:text-accent truncate">
+                      {anterior.title}
+                    </span>
                   </span>
                 </Link>
               )}
               {siguiente && (
-                <Link href={`/products/${siguiente.id}`} rel="next" className="group flex-1 min-w-0 flex items-center justify-end gap-3 text-right border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 hover:border-accent/40 transition-colors">
+                <Link
+                  href={`/products/${siguiente.id}`}
+                  rel="next"
+                  className="group flex-1 min-w-0 flex items-center justify-end gap-3 text-right border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 hover:border-accent/40 transition-colors"
+                >
                   <span className="min-w-0">
                     <span className={etiqueta}>Siguiente en {modalityLabel}</span>
-                    <span className="block text-sm font-semibold text-ink group-hover:text-accent truncate">{siguiente.title}</span>
+                    <span className="block text-sm font-semibold text-ink group-hover:text-accent truncate">
+                      {siguiente.title}
+                    </span>
                   </span>
-                  <span className="text-accent text-lg" aria-hidden>→</span>
+                  <span className="text-accent text-lg" aria-hidden>
+                    →
+                  </span>
                 </Link>
               )}
             </nav>

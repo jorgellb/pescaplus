@@ -25,13 +25,27 @@ const TRACKING_ID = process.env.ALIEXPRESS_TRACKING_ID ?? 'pescaplus'
 const GATEWAY = process.env.ALIEXPRESS_GATEWAY ?? 'https://api-sg.aliexpress.com/sync'
 
 function sign(params, secret) {
-  const base = Object.keys(params).sort().map((k) => `${k}${params[k]}`).join('')
+  const base = Object.keys(params)
+    .sort()
+    .map((k) => `${k}${params[k]}`)
+    .join('')
   return crypto.createHmac('sha256', secret).update(base, 'utf8').digest('hex').toUpperCase()
 }
 async function aliCall(method, business) {
-  const params = { method, app_key: APP_KEY, sign_method: 'sha256', timestamp: Date.now().toString(), format: 'json', v: '2.0', ...business }
+  const params = {
+    method,
+    app_key: APP_KEY,
+    sign_method: 'sha256',
+    timestamp: Date.now().toString(),
+    format: 'json',
+    v: '2.0',
+    ...business,
+  }
   params.sign = sign(params, APP_SECRET)
-  const res = await fetch(`${GATEWAY}?${new URLSearchParams(params)}`, { method: 'POST', headers: { Accept: 'application/json' } })
+  const res = await fetch(`${GATEWAY}?${new URLSearchParams(params)}`, {
+    method: 'POST',
+    headers: { Accept: 'application/json' },
+  })
   const json = await res.json()
   return json[`${method.replace(/\./g, '_')}_response`] ?? json
 }
@@ -115,4 +129,7 @@ async function main() {
   }
 }
 
-main().catch((e) => { console.error('\n❌', e.message); process.exit(1) })
+main().catch((e) => {
+  console.error('\n❌', e.message)
+  process.exit(1)
+})

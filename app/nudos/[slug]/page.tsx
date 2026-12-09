@@ -79,9 +79,14 @@ export default async function FichaNudo({ params }: Params) {
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
           <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-5">
-            <Link href="/" className="hover:text-accent">Inicio</Link> <span className="mx-1">/</span>{' '}
-            <Link href="/nudos" className="hover:text-accent">Nudos y montajes</Link> <span className="mx-1">/</span>{' '}
-            <span className="text-ink">{f.name}</span>
+            <Link href="/" className="hover:text-accent">
+              Inicio
+            </Link>{' '}
+            <span className="mx-1">/</span>{' '}
+            <Link href="/nudos" className="hover:text-accent">
+              Nudos y montajes
+            </Link>{' '}
+            <span className="mx-1">/</span> <span className="text-ink">{f.name}</span>
           </nav>
           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">
             ● {f.tipo === 'nudo' ? 'Nudo' : 'Montaje'}
@@ -115,7 +120,7 @@ export default async function FichaNudo({ params }: Params) {
         </div>
 
         {/* El esquema va ANTES de los pasos: ver el orden de las piezas hace que
-          * los pasos se entiendan a la primera en vez de tener que imaginárselo. */}
+         * los pasos se entiendan a la primera en vez de tener que imaginárselo. */}
         <Diagrama id={f.id} />
 
         <div className="space-y-4">
@@ -135,8 +140,8 @@ export default async function FichaNudo({ params }: Params) {
                   <p className="font-semibold text-ink text-[15px]">{p.t}</p>
                   <p className="text-[15px] text-ink/80 leading-relaxed mt-0.5">{p.d}</p>
                   {/* El dibujo va junto a SU paso, no todos juntos al final: el
-                    * texto y la imagen del mismo movimiento tienen que leerse a la
-                    * vez o hay que ir y volver con las manos ocupadas. */}
+                   * texto y la imagen del mismo movimiento tienen que leerse a la
+                   * vez o hay que ir y volver con las manos ocupadas. */}
                   <PasoSVG id={f.id} paso={i} />
                 </div>
               </li>
@@ -145,13 +150,13 @@ export default async function FichaNudo({ params }: Params) {
         </div>
 
         <div className="space-y-3 border border-ink/[0.07] rounded-xl bg-paper p-5">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">
-            Lo que lo estropea
-          </p>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">Lo que lo estropea</p>
           <ul className="space-y-2">
             {f.errores.map((e) => (
               <li key={e} className="text-[15px] text-ink/80 leading-relaxed flex gap-2.5">
-                <span className="text-accent shrink-0" aria-hidden>✕</span>
+                <span className="text-accent shrink-0" aria-hidden>
+                  ✕
+                </span>
                 <span>{e}</span>
               </li>
             ))}
@@ -159,11 +164,11 @@ export default async function FichaNudo({ params }: Params) {
         </div>
 
         {/*
-          * El enlace a la tienda va DESPUÉS de enseñar, nunca antes. Quien acaba
-          * de aprender a empatar trenzado con fluorocarbono es exactamente quien
-          * necesita fluorocarbono — pero si se lo pones delante del contenido,
-          * la página deja de ser una guía y se convierte en un anuncio.
-          */}
+         * El enlace a la tienda va DESPUÉS de enseñar, nunca antes. Quien acaba
+         * de aprender a empatar trenzado con fluorocarbono es exactamente quien
+         * necesita fluorocarbono — pero si se lo pones delante del contenido,
+         * la página deja de ser una guía y se convierte en un anuncio.
+         */}
         {f.gearCats.length > 0 && (
           <div className="space-y-3">
             <h2 className="font-display uppercase text-2xl text-ink leading-none border-b border-ink/[0.07] pb-2">
@@ -199,7 +204,9 @@ export default async function FichaNudo({ params }: Params) {
                 <span key={nombre}>
                   {i > 0 && ', '}
                   {id ? (
-                    <Link href={`/especies/${id}`} className="text-accent font-semibold hover:underline">{nombre}</Link>
+                    <Link href={`/especies/${id}`} className="text-accent font-semibold hover:underline">
+                      {nombre}
+                    </Link>
                   ) : (
                     <span className="text-ink">{nombre}</span>
                   )}
@@ -211,10 +218,16 @@ export default async function FichaNudo({ params }: Params) {
         )}
 
         <div>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 mb-3">Otros nudos y montajes</p>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 mb-3">
+            Otros nudos y montajes
+          </p>
           <div className="flex flex-wrap gap-2">
             {FICHAS.filter((o) => o.id !== f.id).map((o) => (
-              <Link key={o.id} href={`/nudos/${o.id}`} className="px-3 py-1.5 text-xs font-bold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors">
+              <Link
+                key={o.id}
+                href={`/nudos/${o.id}`}
+                className="px-3 py-1.5 text-xs font-bold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors"
+              >
                 {o.name}
               </Link>
             ))}

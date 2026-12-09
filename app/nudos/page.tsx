@@ -49,8 +49,10 @@ export default function NudosHub() {
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
           <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-5">
-            <Link href="/" className="hover:text-accent">Inicio</Link> <span className="mx-1">/</span>{' '}
-            <span className="text-ink">Nudos y montajes</span>
+            <Link href="/" className="hover:text-accent">
+              Inicio
+            </Link>{' '}
+            <span className="mx-1">/</span> <span className="text-ink">Nudos y montajes</span>
           </nav>
           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">● Taller</p>
           <h1 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[1.02] text-ink">
@@ -69,7 +71,9 @@ export default function NudosHub() {
             Nudos
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {NUDOS.map((f) => <Tarjeta key={f.id} f={f} />)}
+            {NUDOS.map((f) => (
+              <Tarjeta key={f.id} f={f} />
+            ))}
           </div>
         </div>
 
@@ -78,23 +82,25 @@ export default function NudosHub() {
             Montajes
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {MONTAJES.map((f) => <Tarjeta key={f.id} f={f} />)}
+            {MONTAJES.map((f) => (
+              <Tarjeta key={f.id} f={f} />
+            ))}
           </div>
         </div>
 
         {/*
-          * El consejo va aquí y no dentro de cada ficha porque vale para TODOS y
-          * es el error que más líneas rompe: el nudo se calienta al apretarlo y
-          * el daño no se ve por fuera.
-          */}
+         * El consejo va aquí y no dentro de cada ficha porque vale para TODOS y
+         * es el error que más líneas rompe: el nudo se calienta al apretarlo y
+         * el daño no se ve por fuera.
+         */}
         <div className="border border-ink/[0.07] rounded-xl bg-paper p-5">
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 mb-2">
             Vale para todos los nudos
           </p>
           <p className="text-[15px] text-ink/80 leading-relaxed">
-            <strong>Moja el nudo antes de apretarlo.</strong> Al cerrarse, las vueltas rozan entre sí y el calor quema el
-            hilo por dentro: queda igual de bonito por fuera y con la mitad de resistencia. Un poco de saliva y apretar
-            despacio es la diferencia entre sacar el pez y contar que se soltó.
+            <strong>Moja el nudo antes de apretarlo.</strong> Al cerrarse, las vueltas rozan entre sí y el calor quema
+            el hilo por dentro: queda igual de bonito por fuera y con la mitad de resistencia. Un poco de saliva y
+            apretar despacio es la diferencia entre sacar el pez y contar que se soltó.
           </p>
         </div>
       </section>

@@ -23,31 +23,36 @@ export async function GET(request: NextRequest) {
   if (!limit.ok) return NextResponse.json({ success: false, error: 'Demasiadas consultas.' }, { status: 429 })
 
   const slugs = (request.nextUrl.searchParams.get('zonas') ?? '')
-    .split(',').map((s) => s.trim()).filter(Boolean).slice(0, MAX_ZONAS)
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, MAX_ZONAS)
   if (slugs.length === 0) return NextResponse.json({ success: true, zonas: [] })
 
   const umbral = Math.min(90, Math.max(30, Number(request.nextUrl.searchParams.get('umbral')) || UMBRAL))
 
-  const zonas = await Promise.all(slugs.map(async (slug) => {
-    const spot = getSpot(slug)
-    if (!spot) return null
-    const fc = await getMarineForecast(spot).catch(() => null)
-    if (!fc?.available || fc.hours.length === 0) return { slug, name: spot.name, region: spot.region, ventanas: [] }
+  const zonas = await Promise.all(
+    slugs.map(async (slug) => {
+      const spot = getSpot(slug)
+      if (!spot) return null
+      const fc = await getMarineForecast(spot).catch(() => null)
+      if (!fc?.available || fc.hours.length === 0) return { slug, name: spot.name, region: spot.region, ventanas: [] }
 
-    const ahora = Date.now()
-    const ventanas = groupByDay(fc.hours)
-      .map((g) => {
-        // Solo lo que queda por venir: una ventana de esta mañana no sirve.
-        const futuras = g.hours.filter((h) => h.time + 3600_000 >= ahora)
-        if (futuras.length === 0) return null
-        const w = bestWindow(futuras)
-        return w && w.avg >= umbral ? { dateISO: g.dateISO, ...w } : null
-      })
-      .filter((w): w is NonNullable<typeof w> => w !== null)
-      .slice(0, 3)
+      const ahora = Date.now()
+      const ventanas = groupByDay(fc.hours)
+        .map((g) => {
+          // Solo lo que queda por venir: una ventana de esta mañana no sirve.
+          const futuras = g.hours.filter((h) => h.time + 3600_000 >= ahora)
+          if (futuras.length === 0) return null
+          const w = bestWindow(futuras)
+          return w && w.avg >= umbral ? { dateISO: g.dateISO, ...w } : null
+        })
+        .filter((w): w is NonNullable<typeof w> => w !== null)
+        .slice(0, 3)
 
-    return { slug, name: spot.name, region: spot.region, ventanas }
-  }))
+      return { slug, name: spot.name, region: spot.region, ventanas }
+    }),
+  )
 
   return NextResponse.json(
     { success: true, umbral, zonas: zonas.filter(Boolean) },

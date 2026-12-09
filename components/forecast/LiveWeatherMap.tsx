@@ -12,7 +12,17 @@ const LAYERS: { id: string; label: string; overlay: string; icon: IconName; seaO
 /** Live third-party (Windy) map, purely visual/orientative on top of our own
  * scored forecast. A client component only because the layer switch needs
  * state — the map itself is still just an iframe whose src we swap. */
-export default function LiveWeatherMap({ lat, lon, spotName, isSea }: { lat: number; lon: number; spotName: string; isSea: boolean }) {
+export default function LiveWeatherMap({
+  lat,
+  lon,
+  spotName,
+  isSea,
+}: {
+  lat: number
+  lon: number
+  spotName: string
+  isSea: boolean
+}) {
   const layers = LAYERS.filter((l) => !l.seaOnly || isSea)
   const [layer, setLayer] = useState(layers[0].overlay)
 
@@ -25,10 +35,13 @@ export default function LiveWeatherMap({ lat, lon, spotName, isSea }: { lat: num
             type="button"
             onClick={() => setLayer(l.overlay)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-full border transition-colors ${
-              layer === l.overlay ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink/70 border-ink/10 hover:border-ink/40'
+              layer === l.overlay
+                ? 'bg-ink text-paper border-ink'
+                : 'bg-paper text-ink/70 border-ink/10 hover:border-ink/40'
             }`}
           >
-            <Icon name={l.icon} className="w-3.5 h-3.5" strokeWidth={2} />{l.label}
+            <Icon name={l.icon} className="w-3.5 h-3.5" strokeWidth={2} />
+            {l.label}
           </button>
         ))}
       </div>

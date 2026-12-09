@@ -58,7 +58,6 @@ export function generateStaticParams() {
   return TODAS_LAS_ESPECIES.map((s) => ({ slug: s.id }))
 }
 
-
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params
   const sp = TODAS_LAS_ESPECIES.find((s) => s.id === slug)
@@ -109,7 +108,9 @@ export default async function SpeciesPage({ params }: Params) {
       ? `${nombraAlguno ? ' o' : ''} de ${enumerar(tecnicasDelMaterial)}, ${tecnicasDelMaterial.length > 1 ? 'técnicas' : 'la técnica'} con que se pesca.`
       : '.',
   ].join('')
-  const currentMonth = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', month: 'numeric' }).format(new Date()))
+  const currentMonth = Number(
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', month: 'numeric' }).format(new Date()),
+  )
   const inSeason = sp.bestMonths.includes(currentMonth)
   // Las zonas son 187 localidades COSTERAS. Preguntar por ellas en un lucio
   // devolvería una lista vacía, pero es más honesto no preguntar: deja claro en
@@ -143,11 +144,14 @@ export default async function SpeciesPage({ params }: Params) {
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
           <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-5">
-            <Link href="/" className="hover:text-accent">Inicio</Link> <span className="mx-1">/</span>{' '}
+            <Link href="/" className="hover:text-accent">
+              Inicio
+            </Link>{' '}
+            <span className="mx-1">/</span>{' '}
             <Link href={isFreshwater(sp.id) ? '/rio' : '/especies'} className="hover:text-accent">
               {isFreshwater(sp.id) ? 'Agua dulce' : 'Especies'}
-            </Link> <span className="mx-1">/</span>{' '}
-            <span className="text-ink">{sp.name}</span>
+            </Link>{' '}
+            <span className="mx-1">/</span> <span className="text-ink">{sp.name}</span>
           </nav>
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">● Ficha de especie</p>
@@ -164,7 +168,9 @@ export default async function SpeciesPage({ params }: Params) {
           <h1 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[1.02] text-ink">
             Pesca {deSpecies(sp)}
           </h1>
-          <p className="text-ink/60 text-sm max-w-2xl mt-3">{sp.tagline}. Temporada, horas, técnicas, cebos y las zonas de España donde se busca.</p>
+          <p className="text-ink/60 text-sm max-w-2xl mt-3">
+            {sp.tagline}. Temporada, horas, técnicas, cebos y las zonas de España donde se busca.
+          </p>
         </div>
       </section>
 
@@ -172,7 +178,10 @@ export default async function SpeciesPage({ params }: Params) {
         {sp.images.length > 0 && (
           <div className={`grid gap-3 ${sp.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {sp.images.map((src) => (
-              <div key={src} className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-ink/[0.07] shadow-hard bg-ink/[0.05]">
+              <div
+                key={src}
+                className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-ink/[0.07] shadow-hard bg-ink/[0.05]"
+              >
                 <Image
                   src={src}
                   alt={`Foto de ${sp.name.toLowerCase()}`}
@@ -210,7 +219,9 @@ export default async function SpeciesPage({ params }: Params) {
         )}
 
         <div className="space-y-3">
-          <h2 className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3">Mejores meses</h2>
+          <h2 className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3">
+            Mejores meses
+          </h2>
           <div className="grid grid-cols-12 gap-1">
             {MONTHS_SHORT.map((mo, idx) => {
               const good = sp.bestMonths.includes(idx + 1)
@@ -225,13 +236,17 @@ export default async function SpeciesPage({ params }: Params) {
               )
             })}
           </div>
-          <p className="text-[12px] text-ink/60">El anillo marca el mes actual. Temporadas orientativas para España; varían por zona.</p>
+          <p className="text-[12px] text-ink/60">
+            El anillo marca el mes actual. Temporadas orientativas para España; varían por zona.
+          </p>
         </div>
 
         {/* Fact sheet */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-3">
-            <h2 className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3">Ficha técnica</h2>
+            <h2 className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3">
+              Ficha técnica
+            </h2>
             <dl className="divide-y divide-ink/10 border border-ink/[0.07] rounded-xl overflow-hidden">
               <Row icon="thermometer" label="Tª del agua" value={`${sp.seaTempC[0]}–${sp.seaTempC[1]}°C`} />
               <Row icon="rock" label="Hábitat" value={sp.habitat} />
@@ -241,12 +256,17 @@ export default async function SpeciesPage({ params }: Params) {
             </dl>
             <p className="text-[12px] text-ink/60">
               La talla mínima legal la fija la normativa y cambia por zona: consulta la{' '}
-              <a href={NATIONAL_SIZES_URL} target="_blank" rel="noopener noreferrer" className="text-accent underline">referencia oficial (MAPA)</a>.
+              <a href={NATIONAL_SIZES_URL} target="_blank" rel="noopener noreferrer" className="text-accent underline">
+                referencia oficial (MAPA)
+              </a>
+              .
             </p>
           </div>
 
           <div className="space-y-3">
-            <h2 className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3">Cómo pescarla</h2>
+            <h2 className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3">
+              Cómo pescarla
+            </h2>
             <div className="border border-ink/[0.07] rounded-xl bg-paper p-5 space-y-4 overflow-hidden">
               {cabecera && (
                 /*
@@ -279,12 +299,18 @@ export default async function SpeciesPage({ params }: Params) {
                 <p className="text-[15px] text-ink/80 leading-relaxed">{sp.technique}.</p>
               </div>
               <div>
-                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 mb-1">Cebos y señuelos</p>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 mb-1">
+                  Cebos y señuelos
+                </p>
                 <p className="text-[15px] text-ink/80 leading-relaxed">{sp.baits}.</p>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
                 {sp.gearCats.map((c) => (
-                  <Link key={c} href={`/categories/${c}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-paper bg-ink hover:bg-accent px-3.5 py-2 rounded-lg transition-colors">
+                  <Link
+                    key={c}
+                    href={`/categories/${c}`}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-paper bg-ink hover:bg-accent px-3.5 py-2 rounded-lg transition-colors"
+                  >
                     {categoryName(taxonomy, c)} →
                   </Link>
                 ))}
@@ -294,16 +320,16 @@ export default async function SpeciesPage({ params }: Params) {
         </div>
 
         {/*
-          * Panel de aparejo. Solo aparece cuando la foto de acción es vertical y
-          * trae texto propio: entonces no cabe de cabecera en la tarjeta estrecha
-          * y se lleva su propia sección a ancho completo, con la foto a un lado.
-          * Va justo detrás de «Cómo pescarla» porque es su continuación.
-          */}
+         * Panel de aparejo. Solo aparece cuando la foto de acción es vertical y
+         * trae texto propio: entonces no cabe de cabecera en la tarjeta estrecha
+         * y se lleva su propia sección a ancho completo, con la foto a un lado.
+         * Va justo detrás de «Cómo pescarla» porque es su continuación.
+         */}
         {/*
-          * Paneles de aparejo. Una especie puede tener varios: el pargo lleva el
-          * kabura de cabecera arriba y el calamar vivo aquí abajo. La foto manda
-          * la maqueta — vertical va al lado del texto, apaisada va encima.
-          */}
+         * Paneles de aparejo. Una especie puede tener varios: el pargo lleva el
+         * kabura de cabecera arriba y el calamar vivo aquí abajo. La foto manda
+         * la maqueta — vertical va al lado del texto, apaisada va encima.
+         */}
         {paneles.map((panel) => {
           /*
            * Las clases van escritas enteras a propósito: Tailwind rastrea el
@@ -318,7 +344,11 @@ export default async function SpeciesPage({ params }: Params) {
               src={panel.src}
               alt={panel.alt}
               fill
-              sizes={apaisada ? '(max-width: 768px) calc(100vw - 32px), 976px' : '(max-width: 768px) calc(100vw - 32px), 340px'}
+              sizes={
+                apaisada
+                  ? '(max-width: 768px) calc(100vw - 32px), 976px'
+                  : '(max-width: 768px) calc(100vw - 32px), 340px'
+              }
               className="object-cover"
             />
           )
@@ -337,7 +367,10 @@ export default async function SpeciesPage({ params }: Params) {
           )
 
           return (
-            <section key={panel.src} className="border border-ink/[0.07] rounded-2xl bg-paper shadow-hard overflow-hidden">
+            <section
+              key={panel.src}
+              className="border border-ink/[0.07] rounded-2xl bg-paper shadow-hard overflow-hidden"
+            >
               {apaisada ? (
                 <>
                   <div className={`relative ${ASPECTO[ratio]} bg-ink/[0.05] border-b border-ink/[0.07]`}>{foto}</div>
@@ -350,7 +383,9 @@ export default async function SpeciesPage({ params }: Params) {
                  * de la izquierda quedaba con un hueco en blanco enorme.
                  */
                 <div className="grid grid-cols-1 md:grid-cols-[minmax(0,340px)_1fr]">
-                  <div className={`relative ${ASPECTO[ratio]} bg-ink/[0.05] border-b md:border-b-0 md:border-r border-ink/[0.07]`}>
+                  <div
+                    className={`relative ${ASPECTO[ratio]} bg-ink/[0.05] border-b md:border-b-0 md:border-r border-ink/[0.07]`}
+                  >
                     {foto}
                   </div>
                   {texto}
@@ -358,7 +393,7 @@ export default async function SpeciesPage({ params }: Params) {
               )}
 
               {/* Los cuidados, a ancho completo y en dos columnas: seis puntos en
-                * una sola columna estrecha eran una tira imposible de repasar. */}
+               * una sola columna estrecha eran una tira imposible de repasar. */}
               {panel.care && (
                 <div className="border-t border-ink/[0.07] p-5 sm:p-7 space-y-4">
                   <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">
@@ -390,7 +425,9 @@ export default async function SpeciesPage({ params }: Params) {
         {material.length > 0 && (
           <div className="space-y-4">
             <div className="flex flex-col gap-1 border-b border-ink/[0.07] pb-3">
-              <h2 className="font-display uppercase text-2xl md:text-3xl leading-none">Material para pescar {sp.name.toLowerCase()}</h2>
+              <h2 className="font-display uppercase text-2xl md:text-3xl leading-none">
+                Material para pescar {sp.name.toLowerCase()}
+              </h2>
               <p className="text-sm text-ink/60">{explicaMaterial}</p>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
@@ -403,10 +440,16 @@ export default async function SpeciesPage({ params }: Params) {
 
         {nudosDeLaEspecie.length > 0 && (
           <div className="space-y-3">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">Nudos y montajes para {elSpecies(sp)}</p>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">
+              Nudos y montajes para {elSpecies(sp)}
+            </p>
             <div className="flex flex-wrap gap-2">
               {nudosDeLaEspecie.map((f) => (
-                <Link key={f.id} href={`/nudos/${f.id}`} className="px-3 py-1.5 text-sm font-semibold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors">
+                <Link
+                  key={f.id}
+                  href={`/nudos/${f.id}`}
+                  className="px-3 py-1.5 text-sm font-semibold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors"
+                >
                   {f.name}
                 </Link>
               ))}
@@ -417,17 +460,30 @@ export default async function SpeciesPage({ params }: Params) {
         {/* Where */}
         {spots.length > 0 && (
           <div className="space-y-3">
-            <h2 className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3">Dónde se busca</h2>
+            <h2 className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3">
+              Dónde se busca
+            </h2>
             {/* La carta enseña el fondo, que es lo que decide dónde presentar. */}
             <p className="text-[13px] text-ink/60">
               Mira el tipo de fondo y la sonda de cada zona en la{' '}
-              <Link href="/carta" className="text-accent font-semibold hover:underline">carta náutica</Link>.
+              <Link href="/carta" className="text-accent font-semibold hover:underline">
+                carta náutica
+              </Link>
+              .
             </p>
-            <p className="text-sm text-ink/60">Guías de cómo pescar {sp.name.toLowerCase()} zona a zona — temporada, técnica y mejores horas de cada localidad:</p>
+            <p className="text-sm text-ink/60">
+              Guías de cómo pescar {sp.name.toLowerCase()} zona a zona — temporada, técnica y mejores horas de cada
+              localidad:
+            </p>
             <div className="flex flex-wrap gap-2">
               {spots.map((s) => (
-                <Link key={s.slug} href={`/pesca/${sp.id}/${s.slug}`} className="px-3 py-1.5 text-sm font-semibold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors">
-                  {s.name} <span className="font-mono text-[10px] uppercase tracking-widest opacity-70">{s.region}</span>
+                <Link
+                  key={s.slug}
+                  href={`/pesca/${sp.id}/${s.slug}`}
+                  className="px-3 py-1.5 text-sm font-semibold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors"
+                >
+                  {s.name}{' '}
+                  <span className="font-mono text-[10px] uppercase tracking-widest opacity-70">{s.region}</span>
                 </Link>
               ))}
               {totalZonas > spots.length && (
@@ -441,14 +497,26 @@ export default async function SpeciesPage({ params }: Params) {
 
         {/* Cross links */}
         <div className="border-t border-ink/[0.07] pt-8 flex flex-wrap gap-3">
-          <Link href={`/mejores-horas`} className="inline-flex items-center gap-2 bg-ink text-paper px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift hover:bg-accent hover:border-accent">
-            <Icon name="clock" className="w-4 h-4" strokeWidth={1.8} />Mejores horas por localidad
+          <Link
+            href={`/mejores-horas`}
+            className="inline-flex items-center gap-2 bg-ink text-paper px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift hover:bg-accent hover:border-accent"
+          >
+            <Icon name="clock" className="w-4 h-4" strokeWidth={1.8} />
+            Mejores horas por localidad
           </Link>
-          <Link href="/calendario" className="inline-flex items-center gap-2 bg-paper text-ink px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift">
-            <Icon name="moon" className="w-4 h-4" strokeWidth={1.6} />Calendario del pescador
+          <Link
+            href="/calendario"
+            className="inline-flex items-center gap-2 bg-paper text-ink px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift"
+          >
+            <Icon name="moon" className="w-4 h-4" strokeWidth={1.6} />
+            Calendario del pescador
           </Link>
-          <Link href="/advice" className="inline-flex items-center gap-2 bg-paper text-ink px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift">
-            <Icon name="rod" className="w-4 h-4" strokeWidth={1.8} />Preguntar al asesor
+          <Link
+            href="/advice"
+            className="inline-flex items-center gap-2 bg-paper text-ink px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift"
+          >
+            <Icon name="rod" className="w-4 h-4" strokeWidth={1.8} />
+            Preguntar al asesor
           </Link>
         </div>
 
@@ -457,11 +525,17 @@ export default async function SpeciesPage({ params }: Params) {
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 mb-3">Otras especies</p>
           <div className="flex flex-wrap gap-2">
             {/* Las del mismo agua: a quien lee sobre el lucio le sirven la lucioperca y el black bass, no el congrio. */}
-            {(isFreshwater(sp.id) ? FRESHWATER_SPECIES : SEA_SPECIES).filter((o) => o.id !== sp.id).map((o) => (
-              <Link key={o.id} href={`/especies/${o.id}`} className="px-3 py-1.5 text-xs font-bold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors">
-                {o.name}
-              </Link>
-            ))}
+            {(isFreshwater(sp.id) ? FRESHWATER_SPECIES : SEA_SPECIES)
+              .filter((o) => o.id !== sp.id)
+              .map((o) => (
+                <Link
+                  key={o.id}
+                  href={`/especies/${o.id}`}
+                  className="px-3 py-1.5 text-xs font-bold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors"
+                >
+                  {o.name}
+                </Link>
+              ))}
           </div>
         </div>
       </section>

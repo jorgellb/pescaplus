@@ -93,7 +93,12 @@ function enviar(cuerpo: Record<string, unknown>) {
     })
     const blob = new Blob([datos], { type: 'application/json' })
     if (!navigator.sendBeacon?.('/api/e', blob)) {
-      fetch('/api/e', { method: 'POST', body: datos, keepalive: true, headers: { 'content-type': 'application/json' } }).catch(() => {})
+      fetch('/api/e', {
+        method: 'POST',
+        body: datos,
+        keepalive: true,
+        headers: { 'content-type': 'application/json' },
+      }).catch(() => {})
     }
   } catch {
     /* nunca molestar al visitante */
@@ -144,7 +149,11 @@ export default function Analitica() {
   // importan; si falta alguna métrica, simplemente no se manda esa.
   useEffect(() => {
     const observadores: PerformanceObserver[] = []
-    const vigilar = (tipo: string, alObservar: (lista: PerformanceObserverEntryList) => void, extra?: PerformanceObserverInit) => {
+    const vigilar = (
+      tipo: string,
+      alObservar: (lista: PerformanceObserverEntryList) => void,
+      extra?: PerformanceObserverInit,
+    ) => {
       try {
         const o = new PerformanceObserver(alObservar)
         o.observe({ type: tipo, buffered: true, ...extra })
@@ -168,11 +177,15 @@ export default function Analitica() {
     })
 
     let inp = 0
-    vigilar('event', (l) => {
-      for (const e of l.getEntries() as unknown as { duration: number }[]) {
-        if (e.duration > inp) inp = e.duration
-      }
-    }, { durationThreshold: 40 } as PerformanceObserverInit)
+    vigilar(
+      'event',
+      (l) => {
+        for (const e of l.getEntries() as unknown as { duration: number }[]) {
+          if (e.duration > inp) inp = e.duration
+        }
+      },
+      { durationThreshold: 40 } as PerformanceObserverInit,
+    )
 
     /*
      * Se manda al ocultarse la pestaña, no al descargarla: en móvil el evento de

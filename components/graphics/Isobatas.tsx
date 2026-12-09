@@ -22,7 +22,9 @@ type Punto = readonly [number, number]
 
 /** Curva suave que pasa por todos los puntos (Catmull-Rom → Bézier cúbica). */
 function curva(puntos: Punto[], cerrada = false): string {
-  const p = cerrada ? [puntos[puntos.length - 1], ...puntos, puntos[0], puntos[1]] : [puntos[0], ...puntos, puntos[puntos.length - 1]]
+  const p = cerrada
+    ? [puntos[puntos.length - 1], ...puntos, puntos[0], puntos[1]]
+    : [puntos[0], ...puntos, puntos[puntos.length - 1]]
   const r = (n: number) => Math.round(n * 10) / 10
   let d = `M${r(p[1][0])} ${r(p[1][1])}`
   for (let i = 1; i < p.length - 2; i++) {

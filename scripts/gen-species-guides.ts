@@ -64,7 +64,9 @@ async function main() {
   let fallos = 0
 
   for (const [i, sp] of objetivo.entries()) {
-    const zonas = zonesForSpecies(sp.id).slice(0, 8).map((z) => z.name)
+    const zonas = zonesForSpecies(sp.id)
+      .slice(0, 8)
+      .map((z) => z.name)
     process.stdout.write(`[${i + 1}/${objetivo.length}] ${sp.name}… `)
 
     // Dos intentos: los modelos fallan de vez en cuando y regenerar una guía

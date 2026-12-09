@@ -108,12 +108,18 @@ export interface UploadResult {
 
 /** Solo lo que podemos poner nosotros en un nombre de fichero. */
 function safeSegment(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 64)
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, '')
+    .slice(0, 64)
 }
 
 export async function uploadPhoto(file: File, operatorId: string): Promise<UploadResult> {
   if (!uploadsEnabled()) {
-    return { ok: false, error: 'La subida de fotos no está disponible ahora mismo. Pega la dirección de una imagen mientras tanto.' }
+    return {
+      ok: false,
+      error: 'La subida de fotos no está disponible ahora mismo. Pega la dirección de una imagen mientras tanto.',
+    }
   }
   if (!ALLOWED_TYPES.includes(file.type)) {
     return { ok: false, error: 'Formato no admitido. Usa JPG, PNG o WebP.' }

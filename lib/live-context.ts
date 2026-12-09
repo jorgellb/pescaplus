@@ -14,7 +14,11 @@ import { fmtTime, fmtWindowRange, fmtDayLabel, todayMadridISO, addDaysISO } from
  * from "generic fishing tips" into an advisor that knows today's sea.
  */
 
-const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
 
 const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado']
 
@@ -22,7 +26,9 @@ function detectSpots(text: string): FishingSpot[] {
   const t = ` ${normalize(text)} `
   const found: FishingSpot[] = []
   for (const s of FISHING_SPOTS) {
-    const name = normalize(s.name).replace(/\(.*\)/g, '').trim()
+    const name = normalize(s.name)
+      .replace(/\(.*\)/g, '')
+      .trim()
     if (name.length < 4) continue
     if (new RegExp(`(^|[^a-z0-9])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(t)) {
       found.push(s)
@@ -85,14 +91,21 @@ async function spotSummary(s: FishingSpot, days: string[]): Promise<string> {
     lines.push(
       `${label}: mejor ventana ${win ? `${fmtWindowRange(win.start, win.end, g.hours[0].time)} (${win.avg}/100)` : 'sin datos'}` +
         `, solunar ${sol.rating}/5` +
-        (sol.periods.filter((p) => p.kind === 'mayor').length ? `, periodos mayores ${sol.periods.filter((p) => p.kind === 'mayor').map((p) => fmtTime(p.start)).join(' y ')}` : ''),
+        (sol.periods.filter((p) => p.kind === 'mayor').length
+          ? `, periodos mayores ${sol.periods
+              .filter((p) => p.kind === 'mayor')
+              .map((p) => fmtTime(p.start))
+              .join(' y ')}`
+          : ''),
     )
   }
 
   if (tides?.available) {
     const upcoming = nextExtremes(tides.all, Date.now(), 2)
     if (upcoming.length) {
-      lines.push(`Mareas próximas: ${upcoming.map((e) => `${e.type === 'alta' ? 'pleamar' : 'bajamar'} ${fmtTime(e.time)} (${e.height.toFixed(1)} m)`).join(', ')}`)
+      lines.push(
+        `Mareas próximas: ${upcoming.map((e) => `${e.type === 'alta' ? 'pleamar' : 'bajamar'} ${fmtTime(e.time)} (${e.height.toFixed(1)} m)`).join(', ')}`,
+      )
     }
   }
 

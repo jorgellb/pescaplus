@@ -74,7 +74,8 @@ export function canalDe(referrer: string, url: string, propioHost: string): { ca
   return { canal: 'referido', ref: host.slice(0, 60) }
 }
 
-const BOTS = /bot|crawler|spider|crawling|slurp|facebookexternalhit|preview|monitor|curl|wget|python-requests|axios|headless|lighthouse|pingdom|uptime|semrush|ahrefs|dataprovider|screaming/i
+const BOTS =
+  /bot|crawler|spider|crawling|slurp|facebookexternalhit|preview|monitor|curl|wget|python-requests|axios|headless|lighthouse|pingdom|uptime|semrush|ahrefs|dataprovider|screaming/i
 
 /** Filtra en la puerta: un bot contado como visita estropea todas las tasas. */
 export function esBot(ua: string): boolean {

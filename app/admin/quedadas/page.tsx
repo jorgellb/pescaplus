@@ -12,7 +12,11 @@ export type AdminMeetup = Meetup
 
 const PAGE_SIZE = 50
 
-const STATUS_LABEL: Record<AdminMeetup['status'], string> = { open: 'Abierta', confirmed: 'Confirmada', cancelled: 'Cancelada' }
+const STATUS_LABEL: Record<AdminMeetup['status'], string> = {
+  open: 'Abierta',
+  confirmed: 'Confirmada',
+  cancelled: 'Cancelada',
+}
 const STATUS_CLASS: Record<AdminMeetup['status'], string> = {
   open: 'bg-blue-100 text-blue-700',
   confirmed: 'bg-emerald-100 text-emerald-700',
@@ -63,23 +67,42 @@ export default function AdminMeetupsPage() {
   }
 
   const cancel = async (m: AdminMeetup) => {
-    const ok = await confirm({ message: `¿Cancelar la quedada de ${m.hostName} (${m.dateISO})? Los apuntados verán que se ha cancelado.` })
+    const ok = await confirm({
+      message: `¿Cancelar la quedada de ${m.hostName} (${m.dateISO})? Los apuntados verán que se ha cancelado.`,
+    })
     if (!ok) return
-    const res = await fetch(`/api/admin/quedadas/${m.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'cancelled' }) })
-    if (res.ok) { loadPage(q, 0, false); toast('Quedada cancelada.') }
-    else toast('No se pudo cancelar.', 'error')
+    const res = await fetch(`/api/admin/quedadas/${m.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'cancelled' }),
+    })
+    if (res.ok) {
+      loadPage(q, 0, false)
+      toast('Quedada cancelada.')
+    } else toast('No se pudo cancelar.', 'error')
   }
 
   const remove = async (m: AdminMeetup) => {
-    const ok = await confirm({ title: 'Eliminar quedada', message: `¿Eliminar la quedada de ${m.hostName} (${m.dateISO})? Se borrarán también sus inscripciones.`, tone: 'danger' })
+    const ok = await confirm({
+      title: 'Eliminar quedada',
+      message: `¿Eliminar la quedada de ${m.hostName} (${m.dateISO})? Se borrarán también sus inscripciones.`,
+      tone: 'danger',
+    })
     if (!ok) return
     const res = await fetch(`/api/admin/quedadas/${m.id}`, { method: 'DELETE' })
-    if (res.ok) { setMeetups((prev) => prev.filter((x) => x.id !== m.id)); setTotal((t) => Math.max(0, t - 1)); toast('Quedada eliminada.') }
-    else toast('No se pudo eliminar.', 'error')
+    if (res.ok) {
+      setMeetups((prev) => prev.filter((x) => x.id !== m.id))
+      setTotal((t) => Math.max(0, t - 1))
+      toast('Quedada eliminada.')
+    } else toast('No se pudo eliminar.', 'error')
   }
 
   const closeEditor = () => setEditing(null)
-  const onSaved = () => { closeEditor(); loadPage(q, 0, false); toast('Cambios guardados.') }
+  const onSaved = () => {
+    closeEditor()
+    loadPage(q, 0, false)
+    toast('Cambios guardados.')
+  }
 
   const [exporting, setExporting] = useState(false)
   const exportCsv = async () => {
@@ -100,7 +123,8 @@ export default function AdminMeetupsPage() {
         { header: 'Plazas máx.', value: (m) => m.maxPlaces },
         { header: 'Estado', value: (m) => STATUS_LABEL[m.status] },
       ])
-      if (data.meetups.length < data.total) toast(`Exportadas ${data.meetups.length} de ${data.total} (límite de exportación).`)
+      if (data.meetups.length < data.total)
+        toast(`Exportadas ${data.meetups.length} de ${data.total} (límite de exportación).`)
     } finally {
       setExporting(false)
     }
@@ -113,7 +137,9 @@ export default function AdminMeetupsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-ink/[0.07] pb-4">
         <div>
           <h1 className="font-display uppercase text-3xl md:text-4xl text-ink leading-none">Quedadas</h1>
-          <p className="text-ink/60 text-sm mt-1">Salidas gratuitas organizadas por la comunidad, de cualquier zona y estado.</p>
+          <p className="text-ink/60 text-sm mt-1">
+            Salidas gratuitas organizadas por la comunidad, de cualquier zona y estado.
+          </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <input
@@ -136,7 +162,8 @@ export default function AdminMeetupsPage() {
             disabled={exporting || total === 0}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-ink/80 hover:text-accent bg-ink/5 border border-ink/10 px-3 py-2 rounded-lg disabled:opacity-40"
           >
-            <Icon name="download" className="w-3.5 h-3.5" strokeWidth={2} />{exporting ? '…' : 'CSV'}
+            <Icon name="download" className="w-3.5 h-3.5" strokeWidth={2} />
+            {exporting ? '…' : 'CSV'}
           </button>
         </div>
       </div>
@@ -144,7 +171,9 @@ export default function AdminMeetupsPage() {
       {loading ? (
         <div className="py-24 text-center text-ink/60 text-sm">Cargando quedadas…</div>
       ) : visible.length === 0 ? (
-        <div className="py-20 text-center text-ink/60 text-sm border border-ink/10 bg-white rounded-2xl">No hay quedadas que coincidan.</div>
+        <div className="py-20 text-center text-ink/60 text-sm border border-ink/10 bg-white rounded-2xl">
+          No hay quedadas que coincidan.
+        </div>
       ) : (
         <div className="overflow-x-auto border border-ink/10 rounded-2xl bg-white">
           <table className="w-full text-sm min-w-[720px]">
@@ -162,23 +191,54 @@ export default function AdminMeetupsPage() {
               {visible.map((m) => (
                 <tr key={m.id} className="border-b border-ink/10 last:border-0 hover:bg-ink/[0.02]">
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <p className="font-semibold text-ink">{new Date(`${m.dateISO}T00:00:00`).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })}</p>
+                    <p className="font-semibold text-ink">
+                      {new Date(`${m.dateISO}T00:00:00`).toLocaleDateString('es-ES', {
+                        day: '2-digit',
+                        month: 'short',
+                      })}
+                    </p>
                     <p className="text-[11px] text-ink/60">{m.timeStart}</p>
                   </td>
                   <td className="px-4 py-3 text-ink/70">{getSpot(m.spotSlug)?.name || m.spotSlug}</td>
                   <td className="px-4 py-3 text-ink/70 max-w-[160px] truncate">{m.hostName}</td>
-                  <td className="px-4 py-3 text-ink/70">{m.placesTaken}/{m.maxPlaces}{m.waitlist.length > 0 ? ` (+${m.waitlist.length} espera)` : ''}</td>
+                  <td className="px-4 py-3 text-ink/70">
+                    {m.placesTaken}/{m.maxPlaces}
+                    {m.waitlist.length > 0 ? ` (+${m.waitlist.length} espera)` : ''}
+                  </td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${STATUS_CLASS[m.status]}`}>{STATUS_LABEL[m.status]}</span>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${STATUS_CLASS[m.status]}`}>
+                      {STATUS_LABEL[m.status]}
+                    </span>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-2">
-                      <a href={`/quedadas/${m.id}`} target="_blank" className="text-xs font-semibold text-ink/70 hover:text-accent px-3 py-1.5">Ver</a>
-                      <button onClick={() => setEditing(m)} className="text-xs font-semibold text-ink/80 hover:text-accent bg-ink/5 border border-ink/10 px-3 py-1.5 rounded-lg">Editar</button>
+                      <a
+                        href={`/quedadas/${m.id}`}
+                        target="_blank"
+                        className="text-xs font-semibold text-ink/70 hover:text-accent px-3 py-1.5"
+                      >
+                        Ver
+                      </a>
+                      <button
+                        onClick={() => setEditing(m)}
+                        className="text-xs font-semibold text-ink/80 hover:text-accent bg-ink/5 border border-ink/10 px-3 py-1.5 rounded-lg"
+                      >
+                        Editar
+                      </button>
                       {m.status !== 'cancelled' && (
-                        <button onClick={() => cancel(m)} className="text-xs font-semibold text-amber-700 hover:text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg">Cancelar</button>
+                        <button
+                          onClick={() => cancel(m)}
+                          className="text-xs font-semibold text-amber-700 hover:text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg"
+                        >
+                          Cancelar
+                        </button>
                       )}
-                      <button onClick={() => remove(m)} className="text-xs font-semibold text-red-600 hover:text-red-700 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg">Eliminar</button>
+                      <button
+                        onClick={() => remove(m)}
+                        className="text-xs font-semibold text-red-600 hover:text-red-700 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg"
+                      >
+                        Eliminar
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -191,7 +251,8 @@ export default function AdminMeetupsPage() {
       {!loading && meetups.length > 0 && (
         <div className="flex items-center justify-between flex-wrap gap-3">
           <p className="text-[11px] text-ink/60 inline-flex items-center gap-1.5">
-            <Icon name="users" className="w-3.5 h-3.5" strokeWidth={1.8} />{meetups.length} de {total} quedadas cargadas
+            <Icon name="users" className="w-3.5 h-3.5" strokeWidth={1.8} />
+            {meetups.length} de {total} quedadas cargadas
           </p>
           {hasMore && (
             <button

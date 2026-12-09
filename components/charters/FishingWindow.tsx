@@ -18,19 +18,15 @@ import type { CharterWindow } from '@/lib/charter-window'
  * - Sin texto dentro del SVG: las horas van en HTML al lado, que escala con la
  *   tipografía del usuario y lo lee un lector de pantalla.
  */
-export default function FishingWindow({
-  window: w,
-  className = '',
-}: {
-  window: CharterWindow
-  className?: string
-}) {
+export default function FishingWindow({ window: w, className = '' }: { window: CharterWindow; className?: string }) {
   /** Parte los tramos que cruzan medianoche para que siempre vayan de menor a mayor. */
   const tramos = w.periods.flatMap((p) =>
-    p.from <= p.to ? [{ ...p }] : [
-      { kind: p.kind, from: p.from, to: 1 },
-      { kind: p.kind, from: 0, to: p.to },
-    ],
+    p.from <= p.to
+      ? [{ ...p }]
+      : [
+          { kind: p.kind, from: p.from, to: 1 },
+          { kind: p.kind, from: 0, to: p.to },
+        ],
   )
 
   const noche = w.daylight
@@ -88,10 +84,7 @@ export function FishingWindowSummary({ window: w }: { window: CharterWindow }) {
     <span className="inline-flex items-center gap-2 text-[12px]">
       <span className="inline-flex gap-[3px]" aria-hidden="true">
         {[1, 2, 3, 4, 5].map((n) => (
-          <span
-            key={n}
-            className={`w-1.5 h-1.5 rounded-full ${n <= w.rating ? 'bg-accent' : 'bg-ink/15'}`}
-          />
+          <span key={n} className={`w-1.5 h-1.5 rounded-full ${n <= w.rating ? 'bg-accent' : 'bg-ink/15'}`} />
         ))}
       </span>
       <span className="font-semibold text-ink/80">{w.label}</span>

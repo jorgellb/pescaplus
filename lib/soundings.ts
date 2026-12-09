@@ -62,8 +62,20 @@ export function readRelief(rangeM: number | null, cells: number | null): ReliefR
   }
   const r = Math.round(rangeM * 10) / 10
   const t = metros(r)
-  if (r >= 10) return { kind: 'muy-irregular', rangeM: r, label: `Muy irregular · ${t} m de desnivel`, hint: 'Compatible con roca o piedra suelta.' }
-  if (r >= 3) return { kind: 'irregular', rangeM: r, label: `Irregular · ${t} m de desnivel`, hint: 'Puede haber cantos o roca dispersa.' }
+  if (r >= 10)
+    return {
+      kind: 'muy-irregular',
+      rangeM: r,
+      label: `Muy irregular · ${t} m de desnivel`,
+      hint: 'Compatible con roca o piedra suelta.',
+    }
+  if (r >= 3)
+    return {
+      kind: 'irregular',
+      rangeM: r,
+      label: `Irregular · ${t} m de desnivel`,
+      hint: 'Puede haber cantos o roca dispersa.',
+    }
   if (r >= 1) return { kind: 'poco-movido', rangeM: r, label: `Poco movido · ${t} m de desnivel`, hint: null }
   return { kind: 'liso', rangeM: r, label: `Liso · ${t} m de desnivel`, hint: 'Compatible con arena o fango.' }
 }
@@ -107,9 +119,16 @@ interface RawSample {
 const SIN_RELIEVE: ReliefReading = { kind: 'desconocido', rangeM: null, label: 'Sin datos de relieve', hint: null }
 
 const UNKNOWN: Sounding = {
-  kind: 'desconocida', depthM: null, minM: null, maxM: null, elevationM: null,
-  source: null, sourceUrl: null, label: 'Sonda no disponible aquí',
-  relief: SIN_RELIEVE, cells: null,
+  kind: 'desconocida',
+  depthM: null,
+  minM: null,
+  maxM: null,
+  elevationM: null,
+  source: null,
+  sourceUrl: null,
+  label: 'Sonda no disponible aquí',
+  relief: SIN_RELIEVE,
+  cells: null,
 }
 
 /**
@@ -161,10 +180,16 @@ export function interpretSample(raw: RawSample): Sounding {
   // Positivo = por encima del nivel del mar. No es un fondo de 0 m.
   if (avg >= 0) {
     return {
-      kind: 'tierra', depthM: null, minM: null, maxM: null,
-      elevationM: round(avg), source, sourceUrl,
+      kind: 'tierra',
+      depthM: null,
+      minM: null,
+      maxM: null,
+      elevationM: round(avg),
+      source,
+      sourceUrl,
       label: 'Este punto está en tierra',
-      relief: SIN_RELIEVE, cells,
+      relief: SIN_RELIEVE,
+      cells,
     }
   }
 
@@ -188,7 +213,9 @@ export function interpretSample(raw: RawSample): Sounding {
     sourceUrl,
     label: enLaOrilla
       ? 'Justo en la orilla (menos de 0,5 m)'
-      : aproximada ? `≈ ${metros(depthM)} m (modelo global)` : `${metros(depthM)} m`,
+      : aproximada
+        ? `≈ ${metros(depthM)} m (modelo global)`
+        : `${metros(depthM)} m`,
     relief,
     cells,
   }

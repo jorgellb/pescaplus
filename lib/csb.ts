@@ -109,14 +109,27 @@ export function qualityFilter(raw: RawSounding[], opts: QualityOptions): Quality
 
   for (const s of ordenadas) {
     if (!Number.isFinite(s.lat) || !Number.isFinite(s.lon) || Math.abs(s.lat) > 90 || Math.abs(s.lon) > 180) {
-      tira('posición no válida'); continue
+      tira('posición no válida')
+      continue
     }
-    if (!Number.isFinite(s.t) || s.t <= 0) { tira('sin hora válida'); continue }
-    if (!Number.isFinite(s.belowTransducerM) || s.belowTransducerM <= 0) { tira('sonda no válida'); continue }
-    if (s.accM != null && s.accM > maxAcc) { tira('poca precisión de GPS'); continue }
+    if (!Number.isFinite(s.t) || s.t <= 0) {
+      tira('sin hora válida')
+      continue
+    }
+    if (!Number.isFinite(s.belowTransducerM) || s.belowTransducerM <= 0) {
+      tira('sonda no válida')
+      continue
+    }
+    if (s.accM != null && s.accM > maxAcc) {
+      tira('poca precisión de GPS')
+      continue
+    }
 
     const depthM = Math.round((s.belowTransducerM + calado) * 100) / 100
-    if (depthM > maxDepth) { tira('fondo fuera de rango'); continue }
+    if (depthM > maxDepth) {
+      tira('fondo fuera de rango')
+      continue
+    }
 
     validas.push({ lat: s.lat, lon: s.lon, depthM, t: s.t })
   }
@@ -168,13 +181,11 @@ export interface CsbMetadata {
  * el fichero, no da de alta a nadie.
  */
 export function toCsbCsv(soundings: Sounding[], meta: CsbMetadata): string {
-  const filas = soundings.map((s) => [
-    meta.uniqueVesselId,
-    s.lon.toFixed(7),
-    s.lat.toFixed(7),
-    s.depthM.toFixed(2),
-    new Date(s.t).toISOString(),
-  ].join(','))
+  const filas = soundings.map((s) =>
+    [meta.uniqueVesselId, s.lon.toFixed(7), s.lat.toFixed(7), s.depthM.toFixed(2), new Date(s.t).toISOString()].join(
+      ',',
+    ),
+  )
   return ['UNIQUE_ID,LON,LAT,DEPTH,TIME', ...filas].join('\n') + '\n'
 }
 
@@ -194,7 +205,12 @@ export function toCsbGeoJson(soundings: Sounding[], meta: CsbMetadata): string {
         uniqueID: meta.uniqueVesselId,
         ...(meta.draftM != null ? { draft: meta.draftM } : {}),
         ...(meta.sounderMake || meta.sounderModel
-          ? { sounder: { ...(meta.sounderMake ? { make: meta.sounderMake } : {}), ...(meta.sounderModel ? { model: meta.sounderModel } : {}) } }
+          ? {
+              sounder: {
+                ...(meta.sounderMake ? { make: meta.sounderMake } : {}),
+                ...(meta.sounderModel ? { model: meta.sounderModel } : {}),
+              },
+            }
           : {}),
       },
       providerContactPoint: {
@@ -259,7 +275,9 @@ export function toGrid(soundings: Sounding[], cellM = 20): GridCell[] {
       celdas.set(clave, {
         lat: (iLat + 0.5) * grados,
         lon: (iLon + 0.5) * gLon,
-        min: s.depthM, max: s.depthM, n: 1,
+        min: s.depthM,
+        max: s.depthM,
+        n: 1,
       })
     }
   }
@@ -280,8 +298,8 @@ export function toGrid(soundings: Sounding[], cellM = 20): GridCell[] {
  * un lío con una sonda ajena sin corregir de marea.
  */
 export const CSB_DISCLAIMER =
-  'Sondas tomadas por embarcaciones de recreo, sin corregir de marea y con la precisión del propio aparato. '
-  + 'Sirven para localizar relieve y piedra, NO para navegar ni para decidir el paso por un bajo.'
+  'Sondas tomadas por embarcaciones de recreo, sin corregir de marea y con la precisión del propio aparato. ' +
+  'Sirven para localizar relieve y piedra, NO para navegar ni para decidir el paso por un bajo.'
 
 /** El tamaño real de lo que ve una ecosonda, para poder decirlo sin adornos. */
 export function footprintM(depthM: number, beamDeg = 20): number {

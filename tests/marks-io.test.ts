@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest'
 import {
-  parseMarks, parseGPX, parseCSV, parseKML, parseCoord, detectFormat, toCSV, toKML, formatNautical,
+  parseMarks,
+  parseGPX,
+  parseCSV,
+  parseKML,
+  parseCoord,
+  detectFormat,
+  toCSV,
+  toKML,
+  formatNautical,
 } from '@/lib/marks-io'
 import { toGPX } from '@/lib/gpx'
 import type { Waypoint } from '@/lib/waypoint-types'
@@ -168,14 +176,30 @@ describe('KML', () => {
 describe('ida y vuelta por cada formato', () => {
   const marcas: Waypoint[] = [
     {
-      id: '1', userId: 'u', name: 'Bajo de las lubinas', type: 'bajo',
-      lat: 36.0128, lon: -5.6056, depthM: 22.5, notes: 'Cerca de la punta',
-      visibility: 'private', createdAt: 0, updatedAt: 0,
+      id: '1',
+      userId: 'u',
+      name: 'Bajo de las lubinas',
+      type: 'bajo',
+      lat: 36.0128,
+      lon: -5.6056,
+      depthM: 22.5,
+      notes: 'Cerca de la punta',
+      visibility: 'private',
+      createdAt: 0,
+      updatedAt: 0,
     },
     {
-      id: '2', userId: 'u', name: 'Naufragio & "el grande"', type: 'naufragio',
-      lat: 43.3021, lon: -8.4045, depthM: 40, notes: '',
-      visibility: 'private', createdAt: 0, updatedAt: 0,
+      id: '2',
+      userId: 'u',
+      name: 'Naufragio & "el grande"',
+      type: 'naufragio',
+      lat: 43.3021,
+      lon: -8.4045,
+      depthM: 40,
+      notes: '',
+      visibility: 'private',
+      createdAt: 0,
+      updatedAt: 0,
     },
   ]
 
@@ -207,9 +231,9 @@ describe('ida y vuelta por cada formato', () => {
 
   it('el CSV sale listo para el Excel español', () => {
     const csv = toCSV(marcas)
-    expect(csv.startsWith('﻿')).toBe(true)   // sin BOM las tildes salen mal
-    expect(csv).toContain('36,012800')            // coma decimal
-    expect(csv.split('\n')[0]).toContain(';')     // punto y coma
+    expect(csv.startsWith('﻿')).toBe(true) // sin BOM las tildes salen mal
+    expect(csv).toContain('36,012800') // coma decimal
+    expect(csv.split('\n')[0]).toContain(';') // punto y coma
   })
 })
 
@@ -233,7 +257,11 @@ describe('escribir coordenadas como se leen a bordo', () => {
   })
 
   it('lo que se escribe se vuelve a leer igual', () => {
-    for (const [lat, lon] of [[36.0128, -5.6056], [43.3021, -8.4045], [-33.5, 151.25]]) {
+    for (const [lat, lon] of [
+      [36.0128, -5.6056],
+      [43.3021, -8.4045],
+      [-33.5, 151.25],
+    ]) {
       const c = formatNautical(lat, lon)
       expect(parseCoord(c.lat)).toBeCloseTo(lat, 4)
       expect(parseCoord(c.lon)).toBeCloseTo(lon, 4)

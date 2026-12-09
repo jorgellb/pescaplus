@@ -81,8 +81,13 @@ export default async function GuidePage({ params }: Params) {
 
       <article className="max-w-3xl mx-auto px-4 py-12 sm:px-6">
         <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-6">
-          <Link href="/" className="hover:text-accent">Inicio</Link> <span className="mx-1">/</span>{' '}
-          <Link href="/guias" className="hover:text-accent">Guías</Link>
+          <Link href="/" className="hover:text-accent">
+            Inicio
+          </Link>{' '}
+          <span className="mx-1">/</span>{' '}
+          <Link href="/guias" className="hover:text-accent">
+            Guías
+          </Link>
         </nav>
 
         <div className="flex items-center gap-3 mb-4">
@@ -101,7 +106,13 @@ export default async function GuidePage({ params }: Params) {
 
         {guide.coverImage && (
           <div className="relative aspect-[16/9] mt-8 border border-ink/10 rounded-xl shadow-hard overflow-hidden bg-ink/[0.05]">
-            <ProductImage src={proxiedImage(guide.coverImage, guide.title)} alt={guide.coverImageAlt || guide.title} priority sizes="(max-width: 768px) 100vw, 768px" className="absolute inset-0 w-full h-full object-cover" />
+            <ProductImage
+              src={proxiedImage(guide.coverImage, guide.title)}
+              alt={guide.coverImageAlt || guide.title}
+              priority
+              sizes="(max-width: 768px) 100vw, 768px"
+              className="absolute inset-0 w-full h-full object-cover"
+            />
           </div>
         )}
 
@@ -112,9 +123,15 @@ export default async function GuidePage({ params }: Params) {
 
         {especies.length > 0 && (
           <div className="mt-10 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">Especies de esta guía:</span>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">
+              Especies de esta guía:
+            </span>
             {especies.map((e) => (
-              <Link key={e.especie.id} href={`/especies/${e.especie.id}`} className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors">
+              <Link
+                key={e.especie.id}
+                href={`/especies/${e.especie.id}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors"
+              >
                 <span aria-hidden>{e.especie.emoji}</span> {e.especie.name}
               </Link>
             ))}
@@ -124,8 +141,13 @@ export default async function GuidePage({ params }: Params) {
         {material.length > 0 && (
           <section className="mt-10 space-y-4" aria-labelledby="material-guia">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between border-b border-ink/[0.07] pb-3">
-              <h2 id="material-guia" className="font-display uppercase text-2xl leading-none">Material de la guía</h2>
-              <Link href={`/mejores/${guide.typeFishing}`} className="text-xs font-semibold text-accent hover:underline">
+              <h2 id="material-guia" className="font-display uppercase text-2xl leading-none">
+                Material de la guía
+              </h2>
+              <Link
+                href={`/mejores/${guide.typeFishing}`}
+                className="text-xs font-semibold text-accent hover:underline"
+              >
                 {tituloDeRanking(guide.typeFishing)} →
               </Link>
             </div>
@@ -138,11 +160,17 @@ export default async function GuidePage({ params }: Params) {
         )}
 
         <div className="mt-12 pt-6 border-t border-ink/[0.07] flex flex-wrap gap-3">
-          <Link href="/guias" className="bg-paper text-ink px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift">
+          <Link
+            href="/guias"
+            className="bg-paper text-ink px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift"
+          >
             ← Más guías
           </Link>
           {guide.typeFishing && (
-            <Link href={`/categories/${guide.typeFishing}`} className="bg-ink text-paper px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift hover:bg-accent hover:border-accent">
+            <Link
+              href={`/categories/${guide.typeFishing}`}
+              className="bg-ink text-paper px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift hover:bg-accent hover:border-accent"
+            >
               Ver {fishingLabel(guide.typeFishing)} →
             </Link>
           )}

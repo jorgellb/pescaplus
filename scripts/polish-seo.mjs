@@ -24,23 +24,37 @@ const LIMIT = limitArg > -1 ? Number(process.argv[limitArg + 1]) : Infinity
 
 const NVIDIA_API_KEY = process.env.OPENROUTER_API_KEY
 const NVIDIA_BASE_URL = process.env.OPENROUTER_BASE_URL ?? 'https://openrouter.ai/api/v1'
-const NVIDIA_MODELS = (process.env.OPENROUTER_MODELS?.split(',').map((s) => s.trim()).filter(Boolean)) || [
-  'google/gemma-4-26b-a4b-it:free',
-  'google/gemma-4-31b-it:free',
-]
+const NVIDIA_MODELS = process.env.OPENROUTER_MODELS?.split(',')
+  .map((s) => s.trim())
+  .filter(Boolean) || ['google/gemma-4-26b-a4b-it:free', 'google/gemma-4-31b-it:free']
 const nvidiaOn = NVIDIA_API_KEY && NVIDIA_API_KEY !== 'your_openrouter_api_key'
 
 const LABELS = {
-  anzuelos: 'Anzuelos', lineas: 'Líneas de pesca', senuelos: 'Señuelos', canas: 'Cañas de pesca',
-  carretes: 'Carretes de pesca', electronica: 'Electrónica', embarcaciones: 'Embarcaciones',
-  minuteria: 'Minutería', plomos: 'Plomos', herramientas: 'Herramientas', equipo: 'Equipo de pesca',
+  anzuelos: 'Anzuelos',
+  lineas: 'Líneas de pesca',
+  senuelos: 'Señuelos',
+  canas: 'Cañas de pesca',
+  carretes: 'Carretes de pesca',
+  electronica: 'Electrónica',
+  embarcaciones: 'Embarcaciones',
+  minuteria: 'Minutería',
+  plomos: 'Plomos',
+  herramientas: 'Herramientas',
+  equipo: 'Equipo de pesca',
 }
 
 function extractJson(text) {
-  const c = String(text || '').replace(/```json/gi, '').replace(/```/g, '')
-  const s = c.indexOf('{'), e = c.lastIndexOf('}')
+  const c = String(text || '')
+    .replace(/```json/gi, '')
+    .replace(/```/g, '')
+  const s = c.indexOf('{'),
+    e = c.lastIndexOf('}')
   if (s === -1 || e <= s) return null
-  try { return JSON.parse(c.slice(s, e + 1)) } catch { return null }
+  try {
+    return JSON.parse(c.slice(s, e + 1))
+  } catch {
+    return null
+  }
 }
 let rr = 0
 async function nvidiaJson(instruction) {
@@ -51,15 +65,37 @@ async function nvidiaJson(instruction) {
     const t = setTimeout(() => ctrl.abort(), 20000)
     try {
       const res = await fetch(`${NVIDIA_BASE_URL}/chat/completions`, {
-        method: 'POST', signal: ctrl.signal,
-        headers: { Authorization: `Bearer ${NVIDIA_API_KEY}`, Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, messages: [
-          { role: 'system', content: 'Eres un experto SEO que pule fichas de producto en español y respondes solo con JSON válido.' },
-          { role: 'user', content: instruction },
-        ], max_tokens: 900, temperature: 0.6, top_p: 0.9 }),
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: {
+          Authorization: `Bearer ${NVIDIA_API_KEY}`,
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            {
+              role: 'system',
+              content: 'Eres un experto SEO que pule fichas de producto en español y respondes solo con JSON válido.',
+            },
+            { role: 'user', content: instruction },
+          ],
+          max_tokens: 900,
+          temperature: 0.6,
+          top_p: 0.9,
+        }),
       })
-      if (res.ok) { const d = await res.json(); const p = extractJson(d.choices?.[0]?.message?.content); if (p) return p }
-    } catch { /* next model */ } finally { clearTimeout(t) }
+      if (res.ok) {
+        const d = await res.json()
+        const p = extractJson(d.choices?.[0]?.message?.content)
+        if (p) return p
+      }
+    } catch {
+      /* next model */
+    } finally {
+      clearTimeout(t)
+    }
   }
   return null
 }
@@ -98,7 +134,10 @@ async function main() {
   for (let i = 0; i < n; i++) {
     const p = arr[i]
     const out = await nvidiaJson(promptFor(p))
-    if (!out) { console.log(`  ~ [${i + 1}] sin cambios (IA no respondió): ${p.title.slice(0, 50)}`); continue }
+    if (!out) {
+      console.log(`  ~ [${i + 1}] sin cambios (IA no respondió): ${p.title.slice(0, 50)}`)
+      continue
+    }
     const newTitle = str(out.title, p.title).slice(0, 140)
     console.log(`  #${i + 1} [${p.typeFishing}]`)
     console.log(`     antes: ${p.title}`)
@@ -123,4 +162,7 @@ async function main() {
   execFileSync('node', [join(__dirname, 'reseed-db.mjs')], { stdio: 'inherit' })
 }
 
-main().catch((e) => { console.error('\n❌', e.message); process.exit(1) })
+main().catch((e) => {
+  console.error('\n❌', e.message)
+  process.exit(1)
+})

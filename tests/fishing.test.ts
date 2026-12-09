@@ -1,11 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  FISHING_TYPES,
-  getFishingType,
-  fishingLabel,
-  fishingKeyword,
-  isFishingTypeId,
-} from '@/lib/fishing'
+import { FISHING_TYPES, getFishingType, fishingLabel, fishingKeyword, isFishingTypeId } from '@/lib/fishing'
 
 describe('fishing taxonomy', () => {
   it('has 11 categories with unique ids', () => {

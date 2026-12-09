@@ -5,7 +5,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'PescaPlus — Tienda de pesca online',
     short_name: 'PescaPlus',
-    description: 'Cañas, carretes, señuelos y aparejos de pesca seleccionados por expertos, con guías y un asesor para cada modalidad.',
+    description:
+      'Cañas, carretes, señuelos y aparejos de pesca seleccionados por expertos, con guías y un asesor para cada modalidad.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

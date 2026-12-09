@@ -79,7 +79,11 @@ export async function getAemetBulletin(costa: number, subzonaKeyword: string): P
   } | null
   if (!b?.prediccion?.zona) return EMPTY(true)
 
-  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
   const kw = norm(subzonaKeyword)
   let subNombre = ''
   let subTexto = ''

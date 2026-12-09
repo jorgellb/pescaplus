@@ -6,10 +6,27 @@
  * untouched so ordinary text (e.g. "AT&T") is never mangled.
  */
 const NAMED: Record<string, string> = {
-  aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú',
-  Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú',
-  ntilde: 'ñ', Ntilde: 'Ñ', uuml: 'ü', Uuml: 'Ü', ordm: 'º', ordf: 'ª',
-  deg: '°', nbsp: ' ', quot: '"', apos: "'", amp: '&',
+  aacute: 'á',
+  eacute: 'é',
+  iacute: 'í',
+  oacute: 'ó',
+  uacute: 'ú',
+  Aacute: 'Á',
+  Eacute: 'É',
+  Iacute: 'Í',
+  Oacute: 'Ó',
+  Uacute: 'Ú',
+  ntilde: 'ñ',
+  Ntilde: 'Ñ',
+  uuml: 'ü',
+  Uuml: 'Ü',
+  ordm: 'º',
+  ordf: 'ª',
+  deg: '°',
+  nbsp: ' ',
+  quot: '"',
+  apos: "'",
+  amp: '&',
 }
 
 export function decodeEntities(input: string): string {

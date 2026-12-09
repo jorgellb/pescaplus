@@ -120,7 +120,9 @@ export async function areasInBBox(w: number, s: number, e: number, n: number): P
   if (!isDatabaseConfigured()) return { type: 'FeatureCollection', features: [] }
   try {
     const { prisma } = await import('@/lib/prisma')
-    const rows = await prisma.$queryRaw<{ id: string; name: string; type: string; rulesUrl: string; geojson: string }[]>`
+    const rows = await prisma.$queryRaw<
+      { id: string; name: string; type: string; rulesUrl: string; geojson: string }[]
+    >`
       SELECT id, name, type, "rulesUrl", ST_AsGeoJSON(geom) AS geojson
       FROM "ProtectedArea"
       WHERE geom && ST_MakeEnvelope(${w}::float8, ${s}::float8, ${e}::float8, ${n}::float8, 4326)
@@ -167,7 +169,10 @@ export async function importAreas(areas: AreaImport[]): Promise<{ imported: numb
   let imported = 0
 
   for (const a of areas) {
-    if (!a.name?.trim()) { errors.push('Área sin nombre.'); continue }
+    if (!a.name?.trim()) {
+      errors.push('Área sin nombre.')
+      continue
+    }
     if (!a.sourceName?.trim() || !a.sourceDate?.trim()) {
       errors.push(`"${a.name}": falta la fuente o su fecha.`)
       continue

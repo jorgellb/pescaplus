@@ -37,5 +37,7 @@ export async function anotarRespuestaOpenMeteo(res: Response): Promise<void> {
     /* sin cuerpo legible: pausa por defecto */
   }
   pausaHasta = Math.max(pausaHasta, Date.now() + pausaPara(motivo))
-  console.warn(`[OPEN-METEO] cupo agotado (${motivo || 'sin motivo'}); pausa hasta ${new Date(pausaHasta).toISOString()}`)
+  console.warn(
+    `[OPEN-METEO] cupo agotado (${motivo || 'sin motivo'}); pausa hasta ${new Date(pausaHasta).toISOString()}`,
+  )
 }

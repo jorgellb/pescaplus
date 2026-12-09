@@ -34,7 +34,10 @@ describe('carta — el contenedor no puede depender del orden de las hojas', () 
   })
 
   it('el marco lleva altura inline: como clase no se genera', () => {
-    for (const [nombre, src] of [['NauticalChart', chart], ['ChartLoader', loader]] as const) {
+    for (const [nombre, src] of [
+      ['NauticalChart', chart],
+      ['ChartLoader', loader],
+    ] as const) {
       expect(src, `${nombre}: la altura debe ir inline`).toContain("height: 'calc(100vh - 4rem)'")
       expect(src, `${nombre}: hace falta un suelo de altura`).toContain('minHeight')
     }
@@ -43,7 +46,10 @@ describe('carta — el contenedor no puede depender del orden de las hojas', () 
   it('ningún className usa la utilidad que Tailwind v4 no llega a emitir', () => {
     // Se miran solo los className: los comentarios citan la clase rota a
     // propósito, para explicar por qué no debe volver.
-    for (const [nombre, src] of [['NauticalChart', chart], ['ChartLoader', loader]] as const) {
+    for (const [nombre, src] of [
+      ['NauticalChart', chart],
+      ['ChartLoader', loader],
+    ] as const) {
       const clases = [...src.matchAll(/className="([^"]*)"/g)].map((m) => m[1])
       const rotas = clases.filter((c) => /-\[calc\([^\]]*[^_\s]-[^_\s]/.test(c))
       expect(rotas, `${nombre}: valor arbitrario sin subrayados → no se genera CSS`).toEqual([])

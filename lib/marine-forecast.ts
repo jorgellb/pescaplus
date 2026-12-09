@@ -67,9 +67,45 @@ export interface ModalityProfile {
 }
 
 export const MODALITIES: ModalityProfile[] = [
-  { id: 'tierra', name: 'Tierra', emoji: '🏖️', windOk: 25, windMax: 55, gustMax: 75, waveOk: 2, waveMax: 3.5, navWind: 35, navGust: 55, navWave: 2.5 },
-  { id: 'barco', name: 'Embarcación', emoji: '🚤', windOk: 18, windMax: 40, gustMax: 50, waveOk: 1.0, waveMax: 2.0, navWind: 30, navGust: 45, navWave: 1.25 },
-  { id: 'kayak', name: 'Kayak', emoji: '🛶', windOk: 12, windMax: 26, gustMax: 35, waveOk: 0.6, waveMax: 1.2, navWind: 18, navGust: 28, navWave: 0.8 },
+  {
+    id: 'tierra',
+    name: 'Tierra',
+    emoji: '🏖️',
+    windOk: 25,
+    windMax: 55,
+    gustMax: 75,
+    waveOk: 2,
+    waveMax: 3.5,
+    navWind: 35,
+    navGust: 55,
+    navWave: 2.5,
+  },
+  {
+    id: 'barco',
+    name: 'Embarcación',
+    emoji: '🚤',
+    windOk: 18,
+    windMax: 40,
+    gustMax: 50,
+    waveOk: 1.0,
+    waveMax: 2.0,
+    navWind: 30,
+    navGust: 45,
+    navWave: 1.25,
+  },
+  {
+    id: 'kayak',
+    name: 'Kayak',
+    emoji: '🛶',
+    windOk: 12,
+    windMax: 26,
+    gustMax: 35,
+    waveOk: 0.6,
+    waveMax: 1.2,
+    navWind: 18,
+    navGust: 28,
+    navWave: 0.8,
+  },
 ]
 
 export function getModality(id?: string | null): ModalityProfile {
@@ -137,7 +173,8 @@ export function bestWindow(hours: HourPoint[]): FishingWindow | null {
       const seg = hours.slice(i, j + 1)
       const avg = seg.reduce((s, h) => s + h.score, 0) / seg.length
       const span = j - i + 1
-      if (!best || avg * span > best.avg * best.span) best = { start: hours[i].time, end: hours[j].time + 3600000, avg, span }
+      if (!best || avg * span > best.avg * best.span)
+        best = { start: hours[i].time, end: hours[j].time + 3600000, avg, span }
       i = j + 1
     } else i++
   }
@@ -263,7 +300,8 @@ export function activityFactors(h: ScoredInput, pressure3hAgo: number | null, p:
   const f: ScoreFactor[] = []
   if (h.solunar) f.push({ label: 'Periodo solunar', pts: p.solunar, kind: 'propio' })
   if (h.twilight) f.push({ label: 'Amanecer / atardecer', pts: p.dawnDusk, kind: 'propio' })
-  else if (!h.isDay && p.night > 0) f.push({ label: `Horas nocturnas (${p.name.toLowerCase()})`, pts: p.night, kind: 'propio' })
+  else if (!h.isDay && p.night > 0)
+    f.push({ label: `Horas nocturnas (${p.name.toLowerCase()})`, pts: p.night, kind: 'propio' })
 
   if (h.pressure != null && pressure3hAgo != null) {
     const d = h.pressure - pressure3hAgo
@@ -277,7 +315,8 @@ export function activityFactors(h: ScoredInput, pressure3hAgo: number | null, p:
   if (h.waveM != null) {
     const m = h.waveM
     if (p.wavePref === 'rough') {
-      if (m >= 0.75 && m <= 2.5) f.push({ label: `Rompiente que activa a la ${p.name.toLowerCase()}`, pts: 10, kind: 'modelo' })
+      if (m >= 0.75 && m <= 2.5)
+        f.push({ label: `Rompiente que activa a la ${p.name.toLowerCase()}`, pts: 10, kind: 'modelo' })
       else if (m < 0.4) f.push({ label: 'Mar demasiado plano para la especie', pts: -4, kind: 'modelo' })
     } else if (p.wavePref === 'calm') {
       if (m < 0.75) f.push({ label: 'Agua calmada, ideal para la especie', pts: 8, kind: 'modelo' })
@@ -299,14 +338,22 @@ export function conditionsFactors(h: ScoredInput, m: ModalityProfile): ScoreFact
   const w = h.windKmh
   if (w != null && w > m.windOk) {
     const over = Math.min(1, (w - m.windOk) / Math.max(1, m.windMax - m.windOk))
-    f.push({ label: `Viento de ${Math.round(w)} km/h para ${m.name.toLowerCase()}`, pts: -Math.round(15 + 45 * over), kind: 'modelo' })
+    f.push({
+      label: `Viento de ${Math.round(w)} km/h para ${m.name.toLowerCase()}`,
+      pts: -Math.round(15 + 45 * over),
+      kind: 'modelo',
+    })
   }
   if (h.gustKmh != null && h.gustKmh > m.gustMax) {
     f.push({ label: `Rachas de ${Math.round(h.gustKmh)} km/h`, pts: -20, kind: 'modelo' })
   }
   if (h.waveM != null && h.waveM > m.waveOk) {
     const over = Math.min(1, (h.waveM - m.waveOk) / Math.max(0.1, m.waveMax - m.waveOk))
-    f.push({ label: `Olas de ${h.waveM.toFixed(1)} m para ${m.name.toLowerCase()}`, pts: -Math.round(12 + 38 * over), kind: 'modelo' })
+    f.push({
+      label: `Olas de ${h.waveM.toFixed(1)} m para ${m.name.toLowerCase()}`,
+      pts: -Math.round(12 + 38 * over),
+      kind: 'modelo',
+    })
   }
   if (m.id !== 'tierra' && h.swellPeriod != null && h.swellPeriod >= 12 && (h.swellM ?? 0) >= 0.8) {
     f.push({ label: `Mar de fondo de ${Math.round(h.swellPeriod)} s`, pts: -10, kind: 'modelo' })
@@ -483,7 +530,11 @@ const PREVISION_VACIA: MarineForecast = {
   meta: { fetchedAt: null, gridKm: null, marineGridKm: null },
 }
 
-async function cachedMarineForecast(spot: SpotKey, speciesId: string | null, modalityId: string | null): Promise<MarineForecast> {
+async function cachedMarineForecast(
+  spot: SpotKey,
+  speciesId: string | null,
+  modalityId: string | null,
+): Promise<MarineForecast> {
   try {
     return await cacheMarineForecast(spot, speciesId, modalityId)
   } catch (e) {
@@ -508,11 +559,13 @@ export async function getMarineForecast(
   speciesId?: string | null,
   modalityId?: string | null,
 ): Promise<MarineForecast> {
-  return restampNow(await cachedMarineForecast(
-    { slug: spot.slug, lat: spot.lat, lon: spot.lon, type: spot.type },
-    speciesId ?? null,
-    modalityId ?? null,
-  ))
+  return restampNow(
+    await cachedMarineForecast(
+      { slug: spot.slug, lat: spot.lat, lon: spot.lon, type: spot.type },
+      speciesId ?? null,
+      modalityId ?? null,
+    ),
+  )
 }
 
 /**
@@ -523,18 +576,16 @@ export async function getMarineForecast(
  * exactamente lo mismo. Redondear no pierde nada y evita fabricar miles de
  * entradas de caché idénticas cada vez que alguien arrastra el dedo por el mapa.
  */
-export async function getForecastAt(
-  lat: number,
-  lon: number,
-  modalityId?: string | null,
-): Promise<MarineForecast> {
+export async function getForecastAt(lat: number, lon: number, modalityId?: string | null): Promise<MarineForecast> {
   const rlat = Math.round(lat * 100) / 100
   const rlon = Math.round(lon * 100) / 100
-  return restampNow(await cachedMarineForecast(
-    { slug: `punto:${rlat},${rlon}`, lat: rlat, lon: rlon, type: 'mar' },
-    null,
-    modalityId ?? null,
-  ))
+  return restampNow(
+    await cachedMarineForecast(
+      { slug: `punto:${rlat},${rlon}`, lat: rlat, lon: rlon, type: 'mar' },
+      null,
+      modalityId ?? null,
+    ),
+  )
 }
 
 /** Pressure 3 h before an hour of the list — for recomputing factor breakdowns at render. */

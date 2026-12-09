@@ -56,9 +56,7 @@ describe('normalizeCaCert', () => {
 
   it('no se inventa un certificado cuando el valor no lo es', () => {
     const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    expect(
-      normalizeCaCert('-----BEGIN CERTIFICATE-----nAAAA-----END CERTIFICATE-----'),
-    ).toBeUndefined()
+    expect(normalizeCaCert('-----BEGIN CERTIFICATE-----nAAAA-----END CERTIFICATE-----')).toBeUndefined()
     expect(normalizeCaCert('cualquier cosa')).toBeUndefined()
     expect(aviso).toHaveBeenCalled()
     aviso.mockRestore()

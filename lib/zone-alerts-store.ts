@@ -89,7 +89,10 @@ export async function notifyNewMeetup(meetup: Meetup): Promise<{ recipients: num
     const sp = meetup.targetSpecies ? getSpecies(meetup.targetSpecies) : null
     const species = sp && sp.id !== 'general' ? sp.name.toLowerCase() : null
     const when = `${fmtDayLabel(meetup.dateISO)}${meetup.kind === 'quedada' ? ` a las ${meetup.timeStart}` : ` (${meetup.timeStart.toLowerCase()})`}`
-    const title = meetup.kind === 'llamada' ? `Alguien busca compañía para pescar en ${spotName}` : `Nueva quedada de pesca en ${spotName}`
+    const title =
+      meetup.kind === 'llamada'
+        ? `Alguien busca compañía para pescar en ${spotName}`
+        : `Nueva quedada de pesca en ${spotName}`
     const url = `${SITE_URL}/quedadas/${meetup.id}`
 
     let sent = 0

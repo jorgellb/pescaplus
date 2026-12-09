@@ -57,9 +57,18 @@ export interface SpotActivity {
   lastDateISO: string | null
 }
 
-interface StoredCatch { spotSlug: string; speciesId: string; dateISO: string; qty: number; userId: string | null; createdAt: number }
+interface StoredCatch {
+  spotSlug: string
+  speciesId: string
+  dateISO: string
+  qty: number
+  userId: string | null
+  createdAt: number
+}
 const g = globalThis as unknown as { __pescaplusCatches?: StoredCatch[] }
-function mem() { return (g.__pescaplusCatches ??= []) }
+function mem() {
+  return (g.__pescaplusCatches ??= [])
+}
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
 
@@ -89,8 +98,11 @@ export async function shareCatch(input: CatchInput, userId?: string | null): Pro
    * contexto igualmente. Se distingue con `puntoExacto`.
    */
   const spot = getSpot(input.spotSlug)!
-  const exacto = Number.isFinite(input.lat) && Number.isFinite(input.lon)
-    && Math.abs(input.lat!) <= 90 && Math.abs(input.lon!) <= 180
+  const exacto =
+    Number.isFinite(input.lat) &&
+    Number.isFinite(input.lon) &&
+    Math.abs(input.lat!) <= 90 &&
+    Math.abs(input.lon!) <= 180
   const lat = exacto ? input.lat! : spot.lat
   const lon = exacto ? input.lon! : spot.lon
   const timeISO = input.timeISO && /^\d{2}:\d{2}$/.test(input.timeISO) ? input.timeISO : null
@@ -128,7 +140,10 @@ export async function shareCatch(input: CatchInput, userId?: string | null): Pro
   const technique = limpiar(input.technique, 40)
 
   const row = {
-    spotSlug: input.spotSlug, speciesId: input.speciesId, dateISO: input.dateISO, qty,
+    spotSlug: input.spotSlug,
+    speciesId: input.speciesId,
+    dateISO: input.dateISO,
+    qty,
     userId: userId ?? null,
     ...(exacto ? { lat, lon } : {}),
     ...(timeISO ? { timeISO } : {}),
@@ -194,12 +209,22 @@ export async function getSpotActivity(spotSlug: string, days = RECENT_DAYS): Pro
       return { spotSlug, enough: false, reports: 0, days, species: [], lastDateISO: null }
     }
   }
-  return aggregate(mem().filter((r) => r.spotSlug === spotSlug && r.dateISO >= from), spotSlug)
+  return aggregate(
+    mem().filter((r) => r.spotSlug === spotSlug && r.dateISO >= from),
+    spotSlug,
+  )
 }
 
 /** Same window, narrowed to one species — for the species × zone pages. */
-export async function getSpeciesActivity(spotSlug: string, speciesId: string, days = RECENT_DAYS): Promise<{
-  enough: boolean; reports: number; fish: number; lastDateISO: string | null
+export async function getSpeciesActivity(
+  spotSlug: string,
+  speciesId: string,
+  days = RECENT_DAYS,
+): Promise<{
+  enough: boolean
+  reports: number
+  fish: number
+  lastDateISO: string | null
 }> {
   const all = await getSpotActivity(spotSlug, days)
   const found = all.species.find((s) => s.speciesId === speciesId)
@@ -324,7 +349,11 @@ export interface UserSpotCatches {
  * sigue viviendo solo en el navegador; esto solo ve lo que ya decidiste
  * compartir, igual que el resto del sistema de capturas.
  */
-export async function getUserSpotCatches(userId: string, spotSlug: string, days = 730): Promise<UserSpotCatches | null> {
+export async function getUserSpotCatches(
+  userId: string,
+  spotSlug: string,
+  days = 730,
+): Promise<UserSpotCatches | null> {
   if (!userId || !isDatabaseConfigured()) return null
   const desde = addDaysISO(todayMadridISO(), -days)
   try {
@@ -337,7 +366,10 @@ export async function getUserSpotCatches(userId: string, spotSlug: string, days 
     if (rows.length === 0) return null
     const bySpecies = new Map<string, number>()
     for (const r of rows) bySpecies.set(r.speciesId, (bySpecies.get(r.speciesId) ?? 0) + r.qty)
-    const topSpeciesIds = [...bySpecies.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id)
+    const topSpeciesIds = [...bySpecies.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([id]) => id)
     return { count: rows.length, lastDateISO: rows[0].dateISO, topSpeciesIds }
   } catch (error) {
     console.warn('User spot catches read failed:', error)

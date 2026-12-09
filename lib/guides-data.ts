@@ -43,8 +43,7 @@ export const GUIDE_SEED: Guide[] = [
   {
     id: 'guia-de-carretes-spinning-baitcasting-surfcasting',
     title: 'Guía de carretes: spinning, baitcasting y surfcasting',
-    excerpt:
-      'Los tres tipos de carrete más habituales, para qué sirve cada uno y en qué fijarte antes de comprar.',
+    excerpt: 'Los tres tipos de carrete más habituales, para qué sirve cada uno y en qué fijarte antes de comprar.',
     content: [
       'El carrete es la pieza que más sufre, así que merece la pena entender los tipos y elegir bien.',
       '',
@@ -80,8 +79,7 @@ export const GUIDE_SEED: Guide[] = [
   {
     id: 'mejores-senuelos-para-depredadores',
     title: 'Los mejores señuelos para depredadores y cómo usarlos',
-    excerpt:
-      'Vinilos, minnows, cucharillas y jigs: qué señuelo usar según el momento, la profundidad y la especie.',
+    excerpt: 'Vinilos, minnows, cucharillas y jigs: qué señuelo usar según el momento, la profundidad y la especie.',
     content: [
       'No existe el señuelo perfecto, sino el adecuado para cada situación. Estos son los imprescindibles.',
       '',

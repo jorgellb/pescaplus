@@ -74,7 +74,9 @@ export default function AquiYAhora() {
         setDatos(JSON.parse(raw))
         setCacheado(true)
         setEstado('listo')
-      } catch { /* almacenamiento lleno o bloqueado: da igual */ }
+      } catch {
+        /* almacenamiento lleno o bloqueado: da igual */
+      }
     }
     restaurar()
   }, [])
@@ -96,7 +98,12 @@ export default function AquiYAhora() {
     }
   }, [soltarPantalla])
 
-  useEffect(() => () => { wakeRef.current?.release().catch(() => {}) }, [])
+  useEffect(
+    () => () => {
+      wakeRef.current?.release().catch(() => {})
+    },
+    [],
+  )
 
   /**
    * Consulta un punto CONCRETO, venga del GPS o de la URL.
@@ -120,7 +127,11 @@ export default function AquiYAhora() {
       setDatos(json)
       setCacheado(false)
       setEstado('listo')
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(json)) } catch { /* lleno */ }
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(json))
+      } catch {
+        /* lleno */
+      }
     } catch {
       setEstado('error')
       setError('No he podido consultar ese punto. Si estás sin cobertura, esto es lo último que sabía.')
@@ -188,14 +199,20 @@ export default function AquiYAhora() {
       datos.protegido?.coverage === 'inside' && datos.protegido.areas[0]
         ? `Dentro de ${datos.protegido.areas[0].name} (${datos.protegido.areas[0].authority})`
         : null,
-    ].filter(Boolean).join(' · ').slice(0, 500)
+    ]
+      .filter(Boolean)
+      .join(' · ')
+      .slice(0, 500)
 
     try {
       const res = await fetch('/api/waypoints', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: `Punto ${prof != null ? `${prof.toLocaleString('es-ES', { maximumFractionDigits: 1 })} m` : datos.spot.name}`.slice(0, 80),
+          name: `Punto ${prof != null ? `${prof.toLocaleString('es-ES', { maximumFractionDigits: 1 })} m` : datos.spot.name}`.slice(
+            0,
+            80,
+          ),
           type: 'caladero',
           lat: pos.lat,
           lon: pos.lon,
@@ -221,27 +238,37 @@ export default function AquiYAhora() {
     if (!pos || !datos) return
     const url = `${window.location.origin}/aqui?lat=${pos.lat.toFixed(5)}&lon=${pos.lon.toFixed(5)}`
     const texto = [
-      datos.sonda?.depthM != null ? `${datos.sonda.depthM.toLocaleString('es-ES', { maximumFractionDigits: 1 })} m` : null,
+      datos.sonda?.depthM != null
+        ? `${datos.sonda.depthM.toLocaleString('es-ES', { maximumFractionDigits: 1 })} m`
+        : null,
       datos.fondo?.label,
       `cerca de ${datos.spot.name}`,
-    ].filter(Boolean).join(' · ')
+    ]
+      .filter(Boolean)
+      .join(' · ')
     try {
       if (navigator.share) await navigator.share({ title: 'Un punto en PescaPlus', text: texto, url })
       else await navigator.clipboard.writeText(`${texto}\n${url}`)
       setCompartido(true)
       setTimeout(() => setCompartido(false), 2500)
-    } catch { /* el usuario canceló: no es un error */ }
+    } catch {
+      /* el usuario canceló: no es un error */
+    }
   }, [pos, datos])
 
   /** Acepta "36.01, -5.62" y también "36,01 -5,62" (coma decimal española). */
   const irACoordenadas = useCallback(() => {
     const n = coords.trim().replace(/;/g, ',')
     const m = /^\s*(-?\d+(?:[.,]\d+)?)\s*[,\s]\s*(-?\d+(?:[.,]\d+)?)\s*$/.exec(n)
-    if (!m) { setError('Escribe las coordenadas así: 36.01, -5.62'); return }
+    if (!m) {
+      setError('Escribe las coordenadas así: 36.01, -5.62')
+      return
+    }
     const lat = Number(m[1].replace(',', '.'))
     const lon = Number(m[2].replace(',', '.'))
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
-      setError('Esas coordenadas no son válidas.'); return
+      setError('Esas coordenadas no son válidas.')
+      return
     }
     setError('')
     setPrecision(null)
@@ -260,9 +287,13 @@ export default function AquiYAhora() {
           className="inline-flex items-center gap-2.5 bg-ink text-paper px-7 py-4 text-base font-semibold rounded-full shadow-hard hover-shift hover:bg-accent disabled:opacity-60"
         >
           <Icon name="crosshair" className="w-5 h-5" strokeWidth={2} />
-          {estado === 'localizando' ? 'Situándote…'
-            : estado === 'consultando' ? 'Consultando el fondo…'
-            : datos ? 'Actualizar' : '¿Qué hay bajo mis pies?'}
+          {estado === 'localizando'
+            ? 'Situándote…'
+            : estado === 'consultando'
+              ? 'Consultando el fondo…'
+              : datos
+                ? 'Actualizar'
+                : '¿Qué hay bajo mis pies?'}
         </button>
 
         {datos && (
@@ -270,7 +301,9 @@ export default function AquiYAhora() {
             onClick={alternarPantalla}
             aria-pressed={pantallaOn}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full border transition-colors ${
-              pantallaOn ? 'bg-accent text-paper border-accent' : 'border-ink/15 text-ink/70 hover:border-accent hover:text-accent'
+              pantallaOn
+                ? 'bg-accent text-paper border-accent'
+                : 'border-ink/15 text-ink/70 hover:border-accent hover:text-accent'
             }`}
           >
             <Icon name="sunny" className="w-4 h-4" strokeWidth={2} />
@@ -305,10 +338,15 @@ export default function AquiYAhora() {
           )}
           {guardado === 'sin-sesion' && (
             <span className="text-[13px] text-ink/70">
-              <Link href="/entrar" className="text-accent font-semibold underline">Inicia sesión</Link> para guardar tus marcas.
+              <Link href="/entrar" className="text-accent font-semibold underline">
+                Inicia sesión
+              </Link>{' '}
+              para guardar tus marcas.
             </span>
           )}
-          {guardado === 'error' && <span className="text-[13px] text-ink/70">No se pudo guardar. Inténtalo otra vez.</span>}
+          {guardado === 'error' && (
+            <span className="text-[13px] text-ink/70">No se pudo guardar. Inténtalo otra vez.</span>
+          )}
         </div>
       )}
 
@@ -318,7 +356,9 @@ export default function AquiYAhora() {
         <input
           value={coords}
           onChange={(e) => setCoords(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') irACoordenadas() }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') irACoordenadas()
+          }}
           placeholder="…o pega unas coordenadas: 36.01, -5.62"
           className="flex-1 min-w-[220px] px-4 py-2.5 bg-paper border border-ink/12 rounded-full text-ink placeholder-ink/60 text-sm focus:outline-none focus:border-accent"
         />
@@ -370,11 +410,11 @@ export default function AquiYAhora() {
                   : '—'}
               </p>
               <p className="text-[13px] text-ink/65 mt-2">
-                {datos.sonda?.depthM == null ? datos.sonda?.label ?? 'Sin sonda en este punto' : datos.sonda.relief?.label ?? ''}
+                {datos.sonda?.depthM == null
+                  ? (datos.sonda?.label ?? 'Sin sonda en este punto')
+                  : (datos.sonda.relief?.label ?? '')}
               </p>
-              {datos.sonda?.source && (
-                <p className="text-[11px] text-ink/60 mt-1">{datos.sonda.source}</p>
-              )}
+              {datos.sonda?.source && <p className="text-[11px] text-ink/60 mt-1">{datos.sonda.source}</p>}
             </div>
 
             <div className="border border-ink/[0.07] rounded-2xl bg-paper p-5 shadow-hard">
@@ -418,14 +458,14 @@ export default function AquiYAhora() {
             >
               Previsión completa de {datos.spot.name} →
             </Link>
-                {/* El fondo que acabas de leer, en el mapa: es el gesto
+            {/* El fondo que acabas de leer, en el mapa: es el gesto
                     siguiente cuando ves que tienes 23 m de roca debajo. */}
-                <Link
-                  href={`/carta?zona=${datos.spot.slug}`}
-                  className="inline-block text-[12px] font-bold uppercase tracking-wide text-accent hover:underline mt-1 ml-0 sm:ml-4"
-                >
-                  Ver el fondo en la carta →
-                </Link>
+            <Link
+              href={`/carta?zona=${datos.spot.slug}`}
+              className="inline-block text-[12px] font-bold uppercase tracking-wide text-accent hover:underline mt-1 ml-0 sm:ml-4"
+            >
+              Ver el fondo en la carta →
+            </Link>
           </div>
 
           {/* — Qué entra aquí este mes — */}
@@ -444,9 +484,7 @@ export default function AquiYAhora() {
                     <Link href={`/especies/${e.id}`} className="text-[14px] font-semibold text-ink hover:text-accent">
                       {e.name}
                     </Link>
-                    {e.minSizeNote && (
-                      <p className="text-[12px] text-ink/60 leading-snug mt-0.5">{e.minSizeNote}</p>
-                    )}
+                    {e.minSizeNote && <p className="text-[12px] text-ink/60 leading-snug mt-0.5">{e.minSizeNote}</p>}
                   </li>
                 ))}
               </ul>

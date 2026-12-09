@@ -30,27 +30,32 @@ let peticiones: Peticion[] = []
 
 /** Sustituye `fetch`: guarda cada petición y responde lo que diga `responder`. */
 function interceptar(responder: (p: Peticion) => Response) {
-  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
-    const p = { url: String(url), body: JSON.parse(String(init?.body ?? '{}')) }
-    peticiones.push(p)
-    return responder(p)
-  }))
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const p = { url: String(url), body: JSON.parse(String(init?.body ?? '{}')) }
+      peticiones.push(p)
+      return responder(p)
+    }),
+  )
 }
 
 const noExiste = () => new Response('{"error":{"code":"model_not_found"}}', { status: 404 })
 
 /** Lo que devuelve OpenRouter al gastar las 50 peticiones/día gratis: sin retry-after, con el reinicio en ms. */
-const cupoDiarioAgotado = () => new Response(
-  '{"error":{"message":"Rate limit exceeded: free-models-per-day","code":429}}',
-  { status: 429, headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(Date.now() + 5 * 3600_000) } },
-)
+const cupoDiarioAgotado = () =>
+  new Response('{"error":{"message":"Rate limit exceeded: free-models-per-day","code":429}}', {
+    status: 429,
+    headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(Date.now() + 5 * 3600_000) },
+  })
 
 const respuesta = (texto: string) => Response.json({ choices: [{ message: { content: texto } }] })
 
-const flujo = (texto: string) => new Response(
-  `data: ${JSON.stringify({ choices: [{ delta: { content: texto } }] })}\n\ndata: [DONE]\n\n`,
-  { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
-)
+const flujo = (texto: string) =>
+  new Response(`data: ${JSON.stringify({ choices: [{ delta: { content: texto } }] })}\n\ndata: [DONE]\n\n`, {
+    status: 200,
+    headers: { 'Content-Type': 'text/event-stream' },
+  })
 
 const aOpenRouter = (p: Peticion) => p.url.includes('openrouter.ai')
 
@@ -164,9 +169,13 @@ describe('cadena de modelos de IA', () => {
   })
 
   it('identificar una captura tira de NVIDIA si OpenRouter no tiene cupo', async () => {
-    interceptar((p) => (aOpenRouter(p)
-      ? cupoDiarioAgotado()
-      : respuesta('```json\n{"candidatos": [{"id": "lubina", "seguridad": 95, "evidencia": "cuerpo plateado"}]}\n```')))
+    interceptar((p) =>
+      aOpenRouter(p)
+        ? cupoDiarioAgotado()
+        : respuesta(
+            '```json\n{"candidatos": [{"id": "lubina", "seguridad": 95, "evidencia": "cuerpo plateado"}]}\n```',
+          ),
+    )
     const { identifySpecies } = await cargar()
 
     const r = await identifySpecies('data:image/jpeg;base64,AAAA')

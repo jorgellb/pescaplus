@@ -52,7 +52,11 @@ function producto(parcial: Partial<Product> & Pick<Product, 'id' | 'title'>): Pr
 
 describe('especiesDeProducto', () => {
   it('enlaza las especies que la ficha nombra, en su orden, también en plural', () => {
-    const p = producto({ id: 'a', title: 'Señuelo minnow para lubinas', description: 'Atrae a lucios, percas y lubinas.' })
+    const p = producto({
+      id: 'a',
+      title: 'Señuelo minnow para lubinas',
+      description: 'Atrae a lucios, percas y lubinas.',
+    })
     const e = especiesDeProducto(p)
     expect(e.slice(0, 2).map((x) => x.especie.id)).toEqual(['lubina', 'lucio'])
     expect(e[0].motivo).toBe('menciona')
@@ -77,7 +81,12 @@ describe('especiesDeProducto', () => {
   })
 
   it('un flotador de embarcación no es pesca con flotador', () => {
-    const p = producto({ id: 'd', title: 'Flotadores de pesca hinchables', typeFishing: 'embarcaciones', categories: ['embarcaciones'] })
+    const p = producto({
+      id: 'd',
+      title: 'Flotadores de pesca hinchables',
+      typeFishing: 'embarcaciones',
+      categories: ['embarcaciones'],
+    })
     expect(tecnicasDeProducto(p).map((t) => t.id)).not.toContain('flotador')
   })
 
@@ -87,9 +96,27 @@ describe('especiesDeProducto', () => {
 })
 
 describe('producto → producto', () => {
-  const caña = producto({ id: 'cana-spin', title: 'Caña de spinning carbono 2,10 m', typeFishing: 'canas', categories: ['canas'], subcategories: ['spinning'] })
-  const carreteSpin = producto({ id: 'carrete-spin', title: 'Carrete de spinning 3000', typeFishing: 'carretes', categories: ['carretes'], reviews: 10 })
-  const carreteMar = producto({ id: 'carrete-mar', title: 'Carrete de surfcasting 8000', typeFishing: 'carretes', categories: ['carretes'], reviews: 9000 })
+  const caña = producto({
+    id: 'cana-spin',
+    title: 'Caña de spinning carbono 2,10 m',
+    typeFishing: 'canas',
+    categories: ['canas'],
+    subcategories: ['spinning'],
+  })
+  const carreteSpin = producto({
+    id: 'carrete-spin',
+    title: 'Carrete de spinning 3000',
+    typeFishing: 'carretes',
+    categories: ['carretes'],
+    reviews: 10,
+  })
+  const carreteMar = producto({
+    id: 'carrete-mar',
+    title: 'Carrete de surfcasting 8000',
+    typeFishing: 'carretes',
+    categories: ['carretes'],
+    reviews: 9000,
+  })
 
   it('el complemento comparte técnica aunque otro venda más', () => {
     const [c] = complementosDe(caña, [caña, carreteSpin, carreteMar])
@@ -100,8 +127,20 @@ describe('producto → producto', () => {
 
   it('los parecidos no repiten el mismo artículo dado de alta dos veces', () => {
     const p = producto({ id: 'g1', title: 'Giratorios de 3 vías', typeFishing: 'minuteria', categories: ['minuteria'] })
-    const copias = ['g2', 'g3', 'g4'].map((id) => producto({ id, title: 'Giratorios de 3 vías para minutería', typeFishing: 'minuteria', categories: ['minuteria'] }))
-    const otro = producto({ id: 'g5', title: 'Giratorios con grapa', typeFishing: 'minuteria', categories: ['minuteria'] })
+    const copias = ['g2', 'g3', 'g4'].map((id) =>
+      producto({
+        id,
+        title: 'Giratorios de 3 vías para minutería',
+        typeFishing: 'minuteria',
+        categories: ['minuteria'],
+      }),
+    )
+    const otro = producto({
+      id: 'g5',
+      title: 'Giratorios con grapa',
+      typeFishing: 'minuteria',
+      categories: ['minuteria'],
+    })
     const r = productosParecidos(p, [p, ...copias, otro])
     expect(r.map((x) => x.id)).toEqual(['g2', 'g5'])
   })
@@ -118,7 +157,10 @@ describe('producto → producto', () => {
     const todos = [...CATALOG]
     const entrada = new Map(todos.map((p) => [p.id, 0]))
     for (const p of todos) {
-      const destinos = new Set([...productosParecidos(p, todos).map((o) => o.id), ...complementosDe(p, todos).map((c) => c.product.id)])
+      const destinos = new Set([
+        ...productosParecidos(p, todos).map((o) => o.id),
+        ...complementosDe(p, todos).map((c) => c.product.id),
+      ])
       const { anterior, siguiente } = vecinosDe(p, todos)
       if (anterior) destinos.add(anterior.id)
       if (siguiente) destinos.add(siguiente.id)
@@ -160,7 +202,12 @@ describe('nudos y especies, en los dos sentidos', () => {
   })
 
   it('por técnica solo entra material de las categorías que pide la especie', () => {
-    const emerillon = producto({ id: 'em', title: 'Emerillón para spinning', typeFishing: 'minuteria', categories: ['minuteria'] })
+    const emerillon = producto({
+      id: 'em',
+      title: 'Emerillón para spinning',
+      typeFishing: 'minuteria',
+      categories: ['minuteria'],
+    })
     expect(productosParaEspecie(getSpecies('lubina'), [emerillon])).toEqual([])
   })
 })
@@ -201,7 +248,11 @@ describe('zonasRepartidas', () => {
 })
 
 describe('guías', () => {
-  const guia = { title: 'Señuelos para depredadores', content: 'Para la lubina, vinilos de spinning a primera hora.', typeFishing: 'senuelos' }
+  const guia = {
+    title: 'Señuelos para depredadores',
+    content: 'Para la lubina, vinilos de spinning a primera hora.',
+    typeFishing: 'senuelos',
+  }
 
   it('enlaza las especies de las que habla la guía', () => {
     expect(especiesDeGuia(guia).map((e) => e.especie.id)).toContain('lubina')

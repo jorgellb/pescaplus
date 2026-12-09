@@ -28,8 +28,16 @@ export async function GET(request: NextRequest) {
   const rawLon = request.nextUrl.searchParams.get('lon')
   const lat = Number(rawLat)
   const lon = Number(rawLon)
-  if (rawLat === null || rawLon === null || !Number.isFinite(lat) || !Number.isFinite(lon)
-      || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+  if (
+    rawLat === null ||
+    rawLon === null ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lon) ||
+    lat < -90 ||
+    lat > 90 ||
+    lon < -180 ||
+    lon > 180
+  ) {
     return NextResponse.json({ success: false, error: 'Coordenadas no válidas.' }, { status: 400 })
   }
 
@@ -64,7 +72,8 @@ export async function GET(request: NextRequest) {
       },
       // Se dice en la respuesta, no solo en la interfaz: quien use esta API
       // desde fuera merece la misma advertencia.
-      aviso: 'No se publican tallas mínimas, cupos ni vedas: cambian por temporada y comunidad. Confírmalos en el organismo enlazado antes de salir.',
+      aviso:
+        'No se publican tallas mínimas, cupos ni vedas: cambian por temporada y comunidad. Confírmalos en el organismo enlazado antes de salir.',
     },
     { headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' } },
   )

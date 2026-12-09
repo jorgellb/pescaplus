@@ -12,12 +12,14 @@ const schema = z.object({
 
 export async function POST(request: NextRequest) {
   const limit = rateLimit(`quedalerta:${clientIp(request)}`, 8, 10 * 60_000)
-  if (!limit.ok) return NextResponse.json({ success: false, error: 'Demasiados intentos. Espera unos minutos.' }, { status: 429 })
+  if (!limit.ok)
+    return NextResponse.json({ success: false, error: 'Demasiados intentos. Espera unos minutos.' }, { status: 429 })
 
   const parsed = schema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ success: false, error: 'Revisa el email.' }, { status: 400 })
   if (parsed.data.website) return NextResponse.json({ success: true })
-  if (!getSpot(parsed.data.spotSlug)) return NextResponse.json({ success: false, error: 'Zona no válida.' }, { status: 400 })
+  if (!getSpot(parsed.data.spotSlug))
+    return NextResponse.json({ success: false, error: 'Zona no válida.' }, { status: 400 })
 
   try {
     await subscribeZoneAlert(parsed.data)

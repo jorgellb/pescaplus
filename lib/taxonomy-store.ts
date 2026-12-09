@@ -56,8 +56,13 @@ const EMPTY: TaxonomyOverride = { names: {}, subs: {}, seo: {}, metaTitle: {}, m
 const globalForTaxonomy = globalThis as unknown as { __pescaplusTaxonomy?: TaxonomyOverride }
 
 function slugify(value: string): string {
-  return value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 40)
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+    .slice(0, 40)
 }
 
 /** Validate + normalize an incoming override so we never persist junk. */
@@ -116,7 +121,9 @@ export function sanitizeOverride(raw: unknown): TaxonomyOverride {
     ['metaTitle', metaTitle, 70],
     ['metaDescription', metaDescription, 180],
   ] as const) {
-    for (const [clave, valor] of Object.entries((input as Record<string, unknown>)[campo] as Record<string, unknown> ?? {})) {
+    for (const [clave, valor] of Object.entries(
+      ((input as Record<string, unknown>)[campo] as Record<string, unknown>) ?? {},
+    )) {
       if (typeof valor !== 'string') continue
       const limpio = valor.replace(/\s+/g, ' ').trim().slice(0, tope)
       if (!limpio) continue

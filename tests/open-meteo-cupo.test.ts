@@ -75,7 +75,10 @@ describe('getDayBoard y el cupo de Open-Meteo', () => {
 
   it('si Open-Meteo corta, enseña el último dato bueno y su hora real', async () => {
     let cortado = false
-    vi.stubGlobal('fetch', vi.fn(async (u: string) => (cortado ? cupoAgotado() : respuestaBuena(String(u)))))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (u: string) => (cortado ? cupoAgotado() : respuestaBuena(String(u)))),
+    )
     const { getDayBoard } = await cargarTablero()
 
     const bueno = await getDayBoard()
@@ -92,7 +95,10 @@ describe('getDayBoard y el cupo de Open-Meteo', () => {
 
   it('un dato de más de 12 horas ya no se enseña', async () => {
     let cortado = false
-    vi.stubGlobal('fetch', vi.fn(async (u: string) => (cortado ? cupoAgotado() : respuestaBuena(String(u)))))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (u: string) => (cortado ? cupoAgotado() : respuestaBuena(String(u)))),
+    )
     const { getDayBoard } = await cargarTablero()
 
     const bueno = await getDayBoard()
@@ -129,7 +135,11 @@ describe('pausa compartida tras un 429', () => {
     vi.spyOn(Date, 'now').mockReturnValue(t0)
 
     expect(openMeteoEnPausa()).toBe(false)
-    await anotarRespuestaOpenMeteo(new Response('{"reason":"Minutely API request limit exceeded. Please try again in one minute."}', { status: 429 }))
+    await anotarRespuestaOpenMeteo(
+      new Response('{"reason":"Minutely API request limit exceeded. Please try again in one minute."}', {
+        status: 429,
+      }),
+    )
     expect(openMeteoEnPausa()).toBe(true)
     vi.spyOn(Date, 'now').mockReturnValue(t0 + 61_000)
     expect(openMeteoEnPausa()).toBe(false)
@@ -183,18 +193,28 @@ describe('getMarineForecast no guarda un parte vacío', () => {
       }
     })
     let caido = true
-    const horas = Array.from({ length: 48 }, (_, i) => new Date(Date.now() + i * 3_600_000).toISOString().slice(0, 13) + ':00')
+    const horas = Array.from(
+      { length: 48 },
+      (_, i) => new Date(Date.now() + i * 3_600_000).toISOString().slice(0, 13) + ':00',
+    )
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
         caido
           ? new Response('caído', { status: 503 })
-          : Response.json({ utc_offset_seconds: 0, latitude: 36.7, longitude: -6.4, hourly: { time: horas, wind_speed_10m: horas.map(() => 10) } }),
+          : Response.json({
+              utc_offset_seconds: 0,
+              latitude: 36.7,
+              longitude: -6.4,
+              hourly: { time: horas, wind_speed_10m: horas.map(() => 10) },
+            }),
       ),
     )
     vi.resetModules()
     const { getMarineForecast } = await import('@/lib/marine-forecast')
-    const spot = { slug: 'chipiona', name: 'Chipiona', lat: 36.7369, lon: -6.4372, type: 'mar' } as Parameters<typeof getMarineForecast>[0]
+    const spot = { slug: 'chipiona', name: 'Chipiona', lat: 36.7369, lon: -6.4372, type: 'mar' } as Parameters<
+      typeof getMarineForecast
+    >[0]
 
     expect((await getMarineForecast(spot)).available).toBe(false)
     caido = false

@@ -17,12 +17,7 @@ const TRACKING_ID = process.env.ALIEXPRESS_TRACKING_ID ?? 'pescaplus'
 const GATEWAY = process.env.ALIEXPRESS_GATEWAY ?? 'https://api-sg.aliexpress.com/sync'
 
 export function isAliExpressConfigured(): boolean {
-  return Boolean(
-    APP_KEY &&
-      APP_SECRET &&
-      APP_KEY !== 'your_app_key' &&
-      APP_SECRET !== 'your_app_secret',
-  )
+  return Boolean(APP_KEY && APP_SECRET && APP_KEY !== 'your_app_key' && APP_SECRET !== 'your_app_secret')
 }
 
 function signParams(params: Record<string, string>, secret: string): string {
@@ -38,10 +33,7 @@ function signParams(params: Record<string, string>, secret: string): string {
  * gateway wraps every successful response in. Returns the envelope body (which
  * contains `resp_result`), or the raw JSON for error responses.
  */
-async function callApi(
-  method: string,
-  businessParams: Record<string, string>,
-): Promise<Record<string, unknown>> {
+async function callApi(method: string, businessParams: Record<string, string>): Promise<Record<string, unknown>> {
   if (!isAliExpressConfigured()) {
     throw new Error('AliExpress API is not configured')
   }
@@ -240,7 +232,9 @@ export async function generarEnlacesCortos(productIds: string[]): Promise<Map<st
       source_values: productIds.map((id) => `https://www.aliexpress.com/item/${id}.html`).join(','),
       tracking_id: TRACKING_ID,
     })) as {
-      resp_result?: { result?: { promotion_links?: { promotion_link?: { promotion_link?: string; source_value?: string }[] } } }
+      resp_result?: {
+        result?: { promotion_links?: { promotion_link?: { promotion_link?: string; source_value?: string }[] } }
+      }
     }
     // La respuesta no respeta el orden de la petición: se empareja por la URL de origen.
     for (const l of data.resp_result?.result?.promotion_links?.promotion_link ?? []) {
@@ -257,10 +251,7 @@ export async function generarEnlacesCortos(productIds: string[]): Promise<Map<st
  * Batch-fetch several products by id (aliexpress.affiliate.productdetail.get
  * accepts a comma-separated list). Used by the price/link refresh job.
  */
-export async function getAliExpressProductsByIds(
-  productIds: string[],
-  typeFishing = 'general',
-): Promise<Product[]> {
+export async function getAliExpressProductsByIds(productIds: string[], typeFishing = 'general'): Promise<Product[]> {
   if (productIds.length === 0) return []
   try {
     const data = (await callApi('aliexpress.affiliate.productdetail.get', {

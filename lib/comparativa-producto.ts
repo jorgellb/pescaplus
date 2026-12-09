@@ -30,8 +30,32 @@ const MAX_ALTERNATIVAS = 4
 
 /** Palabras que, tras un número al principio, son medidas o variantes, no unidades. */
 const NO_SON_UNIDADES = new Set([
-  'm', 'mm', 'cm', 'metros', 'g', 'gr', 'gramos', 'kg', 'lb', 'lbs', 'oz', 'hebras', 'hilos', 'colores', 'tamanos',
-  'tallas', 'secciones', 'tramos', 'rodamientos', 'velocidades', 'pulgadas', 'pies', 'anos', 'horas', 'modos', 'niveles',
+  'm',
+  'mm',
+  'cm',
+  'metros',
+  'g',
+  'gr',
+  'gramos',
+  'kg',
+  'lb',
+  'lbs',
+  'oz',
+  'hebras',
+  'hilos',
+  'colores',
+  'tamanos',
+  'tallas',
+  'secciones',
+  'tramos',
+  'rodamientos',
+  'velocidades',
+  'pulgadas',
+  'pies',
+  'anos',
+  'horas',
+  'modos',
+  'niveles',
 ])
 
 function sinTildes(texto: string): string {
@@ -168,7 +192,8 @@ export function compararProducto(p: Product, otros: readonly Product[], grupo: s
    */
   const elegidas = new Map<string, { producto: Product; motivo: string }>()
   const elegir = (producto: Product | undefined, motivo: string) => {
-    if (producto && !elegidas.has(producto.id) && elegidas.size < MAX_ALTERNATIVAS) elegidas.set(producto.id, { producto, motivo })
+    if (producto && !elegidas.has(producto.id) && elegidas.size < MAX_ALTERNATIVAS)
+      elegidas.set(producto.id, { producto, motivo })
   }
   elegir(masBaratos[0], 'El más barato')
   elegir([...resto].sort((a, b) => b.reviews - a.reviews)[0], 'El más vendido')
@@ -241,7 +266,9 @@ export function resumenComparativa(c: Comparativa): string[] {
   const precio = enLaMitadBuena(c.precio.puesto, c.total)
     ? puesto(c.precio.puesto, c.total, 'barato', 'caro')
     : puesto(c.precio.puestoCaro, c.total, 'caro', null)
-  const ventas = enLaMitadBuena(c.ventas.puesto, c.total) ? ` y ${puesto(c.ventas.puesto, c.total, 'vendido', null)}` : ''
+  const ventas = enLaMitadBuena(c.ventas.puesto, c.total)
+    ? ` y ${puesto(c.ventas.puesto, c.total, 'vendido', null)}`
+    : ''
   frases.push(`De los ${c.total} artículos que comparamos en ${c.grupo}, es ${precio}${ventas}.`)
   frases.push(`La mitad cuesta ${precioEnTexto(c.precio.mediana, c.moneda)} o menos.`)
 
@@ -251,7 +278,9 @@ export function resumenComparativa(c: Comparativa): string[] {
     const cada = unidad === 'par' ? 'el par' : 'la unidad'
     frases.push(
       `Trae ${cuantas}: sale a ${precioUnitarioEnTexto(precio, c.moneda)} ${cada}` +
-        (n ? `, ${puesto(n, deCuantos, 'barato', 'caro')} por ${unidad} de los ${deCuantos} que dicen cuántas traen.` : '.'),
+        (n
+          ? `, ${puesto(n, deCuantos, 'barato', 'caro')} por ${unidad} de los ${deCuantos} que dicen cuántas traen.`
+          : '.'),
     )
   }
 

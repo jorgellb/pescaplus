@@ -88,11 +88,17 @@ export interface Tecnica {
  * en decenas de fichas.
  */
 export const TECNICAS: Tecnica[] = [
-  { id: 'eging', nombre: 'eging', enProducto: /\b(eging|egi|jibioneras?|poteras?|squid ?jigs?)\b/, enEspecie: /eging|jibioner|potera/ },
+  {
+    id: 'eging',
+    nombre: 'eging',
+    enProducto: /\b(eging|egi|jibioneras?|poteras?|squid ?jigs?)\b/,
+    enEspecie: /eging|jibioner|potera/,
+  },
   {
     id: 'jigging',
     nombre: 'jigging',
-    enProducto: /\b(jigging|micro ?jig(ging)?|slow ?jig(ging)?|metal ?jigs?|jigs? de metal|plantillas? de metal|inchiku|kabura|tenya)\b/,
+    enProducto:
+      /\b(jigging|micro ?jig(ging)?|slow ?jig(ging)?|metal ?jigs?|jigs? de metal|plantillas? de metal|inchiku|kabura|tenya)\b/,
     enEspecie: /jigging|jigs/,
   },
   { id: 'surfcasting', nombre: 'surfcasting', enProducto: /\bsurf ?casting\b/, enEspecie: /surfcasting/ },
@@ -106,7 +112,12 @@ export const TECNICAS: Tecnica[] = [
     enEspecie: /popper|stickbait|paseante|needle|superficie/,
   },
   { id: 'pulpera', nombre: 'pulpera', enProducto: /\bpulperas?\b/, enEspecie: /pulpera/ },
-  { id: 'mosca', nombre: 'pesca a mosca', enProducto: /\b(pesca (a|con) mosca|moscas? de pesca|fly ?fishing|ninfas?|streamers?)\b/, enEspecie: /mosca/ },
+  {
+    id: 'mosca',
+    nombre: 'pesca a mosca',
+    enProducto: /\b(pesca (a|con) mosca|moscas? de pesca|fly ?fishing|ninfas?|streamers?)\b/,
+    enEspecie: /mosca/,
+  },
   {
     id: 'flotador',
     nombre: 'pesca con flotador',
@@ -144,13 +155,15 @@ export const MAX_ESPECIES = 6
  * anzuelos, cañas y plomos. Es la misma regla que `productosParaEspecie`, así
  * los enlaces coinciden en los dos sentidos.
  */
-export function especiesDeProducto(p: Pick<Product, 'title' | 'description' | 'typeFishing' | 'categories'>, max = MAX_ESPECIES): EspecieDelProducto[] {
+export function especiesDeProducto(
+  p: Pick<Product, 'title' | 'description' | 'typeFishing' | 'categories'>,
+  max = MAX_ESPECIES,
+): EspecieDelProducto[] {
   const texto = textoDe(p)
-  const nombradas = TODAS_LAS_ESPECIES
-    .map((especie) => {
-      const posiciones = (PATRONES.get(especie.id) ?? []).map((re) => texto.search(re)).filter((i) => i >= 0)
-      return { especie, donde: posiciones.length ? Math.min(...posiciones) : -1 }
-    })
+  const nombradas = TODAS_LAS_ESPECIES.map((especie) => {
+    const posiciones = (PATRONES.get(especie.id) ?? []).map((re) => texto.search(re)).filter((i) => i >= 0)
+    return { especie, donde: posiciones.length ? Math.min(...posiciones) : -1 }
+  })
     .filter((x) => x.donde >= 0)
     .sort((a, b) => a.donde - b.donde)
     .map(({ especie }): EspecieDelProducto => ({ especie, motivo: 'menciona' }))
@@ -176,9 +189,47 @@ export function especiesDeProducto(p: Pick<Product, 'title' | 'description' | 't
 
 /** Palabras que no dicen nada de qué producto es («de», «pesca», «calidad»…). */
 const VACIAS = new Set([
-  'de', 'del', 'la', 'el', 'los', 'las', 'y', 'o', 'para', 'con', 'en', 'por', 'un', 'una', 'sin', 'tu', 'tus', 'su',
-  'pesca', 'pescar', 'pescador', 'alta', 'calidad', 'premium', 'nuevo', 'nueva', 'profesional', 'mejor', 'set', 'kit',
-  'pack', 'piezas', 'unidades', 'uds', 'pcs', 'lote', 'ideal', 'ideales', 'resistente', 'resistentes', 'accesorios',
+  'de',
+  'del',
+  'la',
+  'el',
+  'los',
+  'las',
+  'y',
+  'o',
+  'para',
+  'con',
+  'en',
+  'por',
+  'un',
+  'una',
+  'sin',
+  'tu',
+  'tus',
+  'su',
+  'pesca',
+  'pescar',
+  'pescador',
+  'alta',
+  'calidad',
+  'premium',
+  'nuevo',
+  'nueva',
+  'profesional',
+  'mejor',
+  'set',
+  'kit',
+  'pack',
+  'piezas',
+  'unidades',
+  'uds',
+  'pcs',
+  'lote',
+  'ideal',
+  'ideales',
+  'resistente',
+  'resistentes',
+  'accesorios',
 ])
 
 function palabrasDelTitulo(titulo: string): Set<string> {
@@ -207,7 +258,11 @@ function huella(p: Product): Huella {
     h = {
       p,
       palabras: palabrasDelTitulo(p.title),
-      especies: new Set(especiesDeProducto(p).filter((e) => e.motivo === 'menciona').map((e) => e.especie.id)),
+      especies: new Set(
+        especiesDeProducto(p)
+          .filter((e) => e.motivo === 'menciona')
+          .map((e) => e.especie.id),
+      ),
       tecnicas: new Set(tecnicasDeProducto(p).map((t) => t.id)),
       cats: new Set([String(p.typeFishing), ...(p.categories ?? [])]),
     }
@@ -345,7 +400,11 @@ export function complementosDe(p: Product, todos: Product[], max = 3): Complemen
     if (!candidatos.length) continue
     const puntua = (o: Product) => {
       const ho = huella(o)
-      return 3 * comunes(hp.tecnicas, ho.tecnicas) + 2 * comunes(hp.especies, ho.especies) + comunes(new Set(p.subcategories), new Set(o.subcategories))
+      return (
+        3 * comunes(hp.tecnicas, ho.tecnicas) +
+        2 * comunes(hp.especies, ho.especies) +
+        comunes(new Set(p.subcategories), new Set(o.subcategories))
+      )
     }
     candidatos.sort((a, b) => puntua(b) - puntua(a) || popularidad(b) - popularidad(a) || ordenEstable(a, b))
     const tope = puntua(candidatos[0])
@@ -355,7 +414,9 @@ export function complementosDe(p: Product, todos: Product[], max = 3): Complemen
     salida.push({
       product: mejor,
       categoria,
-      motivo: tecnica ? `${POR_QUE_COMPLEMENTO[categoria] ?? 'Para completar el equipo'} · ${tecnica.nombre}` : POR_QUE_COMPLEMENTO[categoria] ?? 'Para completar el equipo',
+      motivo: tecnica
+        ? `${POR_QUE_COMPLEMENTO[categoria] ?? 'Para completar el equipo'} · ${tecnica.nombre}`
+        : (POR_QUE_COMPLEMENTO[categoria] ?? 'Para completar el equipo'),
     })
   }
   return salida
@@ -443,9 +504,11 @@ export function especiesDeNudo(f: Ficha): string[] {
 export function nudosDeProducto(p: Product, max = 3): Ficha[] {
   const cats = huella(p).cats
   const especies = huella(p).especies
-  return FICHAS
-    .filter((f) => f.gearCats.some((c) => cats.has(c)))
-    .map((f) => ({ f, s: 2 * especiesDeNudo(f).filter((id) => especies.has(id)).length + (f.gearCats[0] === p.typeFishing ? 1 : 0) }))
+  return FICHAS.filter((f) => f.gearCats.some((c) => cats.has(c)))
+    .map((f) => ({
+      f,
+      s: 2 * especiesDeNudo(f).filter((id) => especies.has(id)).length + (f.gearCats[0] === p.typeFishing ? 1 : 0),
+    }))
     .sort((a, b) => b.s - a.s || a.f.dificultad - b.f.dificultad)
     .slice(0, max)
     .map(({ f }) => f)
@@ -489,10 +552,17 @@ export function productosParaEspecie(sp: SpeciesProfile, todos: Product[], max =
     // Por técnica ya solo llegan las especies que piden ese material: un
     // emerillón de spinning no es «material para la lubina».
     if (!e) continue
-    encontrados.push({ product, motivo: e.motivo, tecnica: e.tecnica, peso: (e.motivo === 'menciona' ? 0 : 100) + orden(String(product.typeFishing)) })
+    encontrados.push({
+      product,
+      motivo: e.motivo,
+      tecnica: e.tecnica,
+      peso: (e.motivo === 'menciona' ? 0 : 100) + orden(String(product.typeFishing)),
+    })
   }
   // Variedad: no ocho señuelos seguidos. Se reparte por categoría en turnos.
-  encontrados.sort((a, b) => a.peso - b.peso || popularidad(b.product) - popularidad(a.product) || ordenEstable(a.product, b.product))
+  encontrados.sort(
+    (a, b) => a.peso - b.peso || popularidad(b.product) - popularidad(a.product) || ordenEstable(a.product, b.product),
+  )
   const porCategoria = new Map<string, typeof encontrados>()
   for (const e of encontrados) {
     const k = `${e.motivo}:${e.product.typeFishing}`
@@ -530,7 +600,10 @@ export function temporada(sp: Pick<SpeciesProfile, 'bestMonths'>): string {
     largo++
   }
   if (largo === meses.length) return largo === 1 ? MESES[inicio - 1] : `${MESES[inicio - 1]}–${MESES[fin - 1]}`
-  return [...meses].sort((a, b) => a - b).map((m) => MESES[m - 1]).join(', ')
+  return [...meses]
+    .sort((a, b) => a - b)
+    .map((m) => MESES[m - 1])
+    .join(', ')
 }
 
 /* ------------------------------------------------------------------------ */
@@ -541,7 +614,15 @@ type Texto = { title: string; content: string; typeFishing: string }
 
 /** Las especies de las que habla una guía, con la misma regla que un producto. */
 export function especiesDeGuia(g: Texto, max = 8): EspecieDelProducto[] {
-  return especiesDeProducto({ title: g.title, description: g.content, typeFishing: g.typeFishing, categories: g.typeFishing ? [g.typeFishing] : [] }, max)
+  return especiesDeProducto(
+    {
+      title: g.title,
+      description: g.content,
+      typeFishing: g.typeFishing,
+      categories: g.typeFishing ? [g.typeFishing] : [],
+    },
+    max,
+  )
 }
 
 /**
@@ -551,7 +632,9 @@ export function especiesDeGuia(g: Texto, max = 8): EspecieDelProducto[] {
 export function productosParaGuia(g: Texto, todos: Product[], max = 4): Product[] {
   if (!g.typeFishing) return []
   const especies = new Set(especiesDeGuia(g, TODAS_LAS_ESPECIES.length).map((e) => e.especie.id))
-  const tecnicas = new Set(tecnicasDeProducto({ title: g.title, description: g.content, typeFishing: g.typeFishing }).map((t) => t.id))
+  const tecnicas = new Set(
+    tecnicasDeProducto({ title: g.title, description: g.content, typeFishing: g.typeFishing }).map((t) => t.id),
+  )
   return todos
     .filter((p) => p.inStock && (p.typeFishing === g.typeFishing || p.categories?.includes(g.typeFishing)))
     .map((p) => ({ p, s: 2 * comunes(huella(p).especies, especies) + 2 * comunes(huella(p).tecnicas, tecnicas) }))

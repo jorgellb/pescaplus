@@ -43,7 +43,9 @@ export default function SpeciesPatterns() {
   useEffect(() => {
     fetch('/api/mis-patrones')
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.success) setDatos(d) })
+      .then((d) => {
+        if (d?.success) setDatos(d)
+      })
       .catch(() => {})
       .finally(() => setCargando(false))
   }, [])
@@ -61,7 +63,10 @@ export default function SpeciesPatterns() {
   return (
     <section className="bg-paper border border-ink/[0.07] rounded-2xl shadow-hard p-5 space-y-4">
       <div>
-        <h2 className="font-display uppercase text-xl leading-none inline-flex items-center gap-2"><Icon name="microscope" className="w-5 h-5" strokeWidth={1.7} />Con qué condiciones pican</h2>
+        <h2 className="font-display uppercase text-xl leading-none inline-flex items-center gap-2">
+          <Icon name="microscope" className="w-5 h-5" strokeWidth={1.7} />
+          Con qué condiciones pican
+        </h2>
         <p className="text-[12.5px] text-ink/60 mt-1">
           De tus {datos.selladas} capturas compartidas, con la marea, el fondo y el mar que había en cada una.
         </p>
@@ -85,8 +90,8 @@ export default function SpeciesPatterns() {
 
           {p.sondaM && (
             <Fila etiqueta="Sonda">
-              entre <strong>{num(p.sondaM.min)}</strong> y <strong>{num(p.sondaM.max)} m</strong>
-              , la mitad por {num(p.sondaM.mediana)} m
+              entre <strong>{num(p.sondaM.min)}</strong> y <strong>{num(p.sondaM.max)} m</strong>, la mitad por{' '}
+              {num(p.sondaM.mediana)} m
             </Fila>
           )}
           {p.fondo && (
@@ -96,8 +101,8 @@ export default function SpeciesPatterns() {
           )}
           {p.coeficiente && (
             <Fila etiqueta="Coeficiente">
-              de <strong>{num(p.coeficiente.min, 0)}</strong> a <strong>{num(p.coeficiente.max, 0)}</strong>
-              , mediana {num(p.coeficiente.mediana, 0)}
+              de <strong>{num(p.coeficiente.min, 0)}</strong> a <strong>{num(p.coeficiente.max, 0)}</strong>, mediana{' '}
+              {num(p.coeficiente.mediana, 0)}
             </Fila>
           )}
           {p.franja && (
@@ -117,7 +122,9 @@ export default function SpeciesPatterns() {
           )}
 
           {p.avisos.map((a) => (
-            <p key={a} className="text-[12px] text-amber-900">{a}</p>
+            <p key={a} className="text-[12px] text-amber-900">
+              {a}
+            </p>
           ))}
         </div>
       ))}
@@ -128,9 +135,9 @@ export default function SpeciesPatterns() {
         con números.
       */}
       <p className="text-[12px] text-ink/60 leading-relaxed">
-        Esto describe <strong>cuándo has pescado tú</strong>, no cuándo pica el pez. Si sales sobre todo
-        con marea viva, tus capturas saldrán con marea viva aunque no tenga nada que ver.
-        Con más salidas en condiciones variadas, más dice.
+        Esto describe <strong>cuándo has pescado tú</strong>, no cuándo pica el pez. Si sales sobre todo con marea viva,
+        tus capturas saldrán con marea viva aunque no tenga nada que ver. Con más salidas en condiciones variadas, más
+        dice.
       </p>
     </section>
   )

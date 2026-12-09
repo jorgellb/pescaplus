@@ -90,7 +90,10 @@ export function limpiarDescripcion(texto: string): string {
   const resultado = parrafos.map(recomponer).filter(Boolean).join('\n\n')
   if (!resultado) return recomponer(corregido)
   // Mayúscula inicial: quitar «de 9 km» al principio de una frase la puede dejar en minúscula.
-  return pecesEnMinuscula(resultado).replace(/(^|[.!?]\s+)([a-záéíóúñ])/g, (_, antes: string, letra: string) => antes + letra.toUpperCase())
+  return pecesEnMinuscula(resultado).replace(
+    /(^|[.!?]\s+)([a-záéíóúñ])/g,
+    (_, antes: string, letra: string) => antes + letra.toUpperCase(),
+  )
 }
 
 /**
@@ -98,7 +101,8 @@ export function limpiarDescripcion(texto: string): string {
  * inglesa. En castellano son nombres comunes. Solo en medio de la frase (tras
  * minúscula, cifra o coma); al principio de frase la mayúscula es la correcta.
  */
-const PECES = /(?<=[a-záéíóúñ0-9,;:)] )(Black Bass|Lucioperca|Lucio|Lubina|Dorada|Sargo|Trucha|Perca|Carpa|Barbo|Boga|Herrera|Anjova|Caballa|Palomet[oó]n|Pargo|Dent[oó]n|Corvina|Calamar(?:es)?|Sepia|Jurel|Siluro|At[uú]n|Bonito|Llampuga|Serviola|Mero|Robalo|Lenguado|Rodaballo|Congrio|Mojarra|Chopa|Baila|Lisa|Salm[oó]n|Black-?bass)\b/g
+const PECES =
+  /(?<=[a-záéíóúñ0-9,;:)] )(Black Bass|Lucioperca|Lucio|Lubina|Dorada|Sargo|Trucha|Perca|Carpa|Barbo|Boga|Herrera|Anjova|Caballa|Palomet[oó]n|Pargo|Dent[oó]n|Corvina|Calamar(?:es)?|Sepia|Jurel|Siluro|At[uú]n|Bonito|Llampuga|Serviola|Mero|Robalo|Lenguado|Rodaballo|Congrio|Mojarra|Chopa|Baila|Lisa|Salm[oó]n|Black-?bass)\b/g
 
 function pecesEnMinuscula(texto: string): string {
   return texto.replace(PECES, (pez) => pez.toLowerCase().replace('black-bass', 'black bass'))
@@ -146,8 +150,16 @@ function* medidas(texto: string): Generator<[number, string, string]> {
 function enBase(n: number, unidad: string): string {
   const u = unidad.replace(/s$/, '')
   const [dimension, factor] =
-    u === 'mm' ? ['l', 1] : u === 'cm' ? ['l', 10] : u === 'm' || u === 'metro' ? ['l', 1000]
-      : u === 'g' || u === 'gr' || u === 'gramo' ? ['p', 1] : u === 'kg' ? ['p', 1000]
-        : [u, 1]
+    u === 'mm'
+      ? ['l', 1]
+      : u === 'cm'
+        ? ['l', 10]
+        : u === 'm' || u === 'metro'
+          ? ['l', 1000]
+          : u === 'g' || u === 'gr' || u === 'gramo'
+            ? ['p', 1]
+            : u === 'kg'
+              ? ['p', 1000]
+              : [u, 1]
   return `${dimension}:${Math.round(n * Number(factor) * 1000) / 1000}`
 }

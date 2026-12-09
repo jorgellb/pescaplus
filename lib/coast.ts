@@ -81,9 +81,15 @@ export function windRelation(windFromDeg: number, seawardDeg: number): WindRelat
 export function windRelationLabel(rel: WindRelation): { label: string; hint: string } {
   switch (rel) {
     case 'onshore':
-      return { label: 'Viento de mar (onshore)', hint: 'Empuja comida a la orilla y riza el agua: bueno para depredadores, lances más cortos.' }
+      return {
+        label: 'Viento de mar (onshore)',
+        hint: 'Empuja comida a la orilla y riza el agua: bueno para depredadores, lances más cortos.',
+      }
     case 'offshore':
-      return { label: 'Viento de tierra (offshore)', hint: 'Mar peinado y lances largos, pero menos actividad en la rompiente.' }
+      return {
+        label: 'Viento de tierra (offshore)',
+        hint: 'Mar peinado y lances largos, pero menos actividad en la rompiente.',
+      }
     default:
       return { label: 'Viento cruzado', hint: 'Lance incómodo con viento lateral: ajusta el peso del aparejo.' }
   }

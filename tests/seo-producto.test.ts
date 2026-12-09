@@ -61,7 +61,10 @@ describe('tituloSeo', () => {
   })
 
   it('si el corte deja sitio, la marca vuelve', () => {
-    const t = tituloSeo({ title: 'x', seoTitle: 'Señuelos blandos 5-7 cm para perca y lubina | Spiker TPE y TPR con brillo UV' })
+    const t = tituloSeo({
+      title: 'x',
+      seoTitle: 'Señuelos blandos 5-7 cm para perca y lubina | Spiker TPE y TPR con brillo UV',
+    })
     expect(t).toBe('Señuelos blandos 5-7 cm para perca y lubina · PescaPlus')
   })
 
@@ -73,7 +76,10 @@ describe('tituloSeo', () => {
   })
 
   it('no toma por pausa los dos puntos ni la coma de una cifra', () => {
-    const t = recortarPorPalabras('Carrete giratorio ultraligero ratio 5,2:1 arrastre 26LB metal CNC agua dulce y salada', 60)
+    const t = recortarPorPalabras(
+      'Carrete giratorio ultraligero ratio 5,2:1 arrastre 26LB metal CNC agua dulce y salada',
+      60,
+    )
     expect(t).toBe('Carrete giratorio ultraligero ratio 5,2:1 arrastre 26LB')
   })
 
@@ -97,8 +103,10 @@ describe('descripcionSeo', () => {
 
   it('si se queda corta, completa con la descripción visible sin repetirse', () => {
     const d = descripcionSeo({
-      seoDescription: 'Anzuelos de acero inoxidable, resistentes y afilados. Compra ahora y mejora tus capturas en la próxima jornada de pesca con PescaPlus, la tienda especialist',
-      description: 'Anzuelos de acero inoxidable muy resistentes y afilados. Pack de 50 unidades con caja de transporte. Válidos para mar y río.',
+      seoDescription:
+        'Anzuelos de acero inoxidable, resistentes y afilados. Compra ahora y mejora tus capturas en la próxima jornada de pesca con PescaPlus, la tienda especialist',
+      description:
+        'Anzuelos de acero inoxidable muy resistentes y afilados. Pack de 50 unidades con caja de transporte. Válidos para mar y río.',
     })
     expect(d.length).toBeGreaterThanOrEqual(70)
     expect(d.length).toBeLessThanOrEqual(DESCRIPCION_MAX)
@@ -107,7 +115,10 @@ describe('descripcionSeo', () => {
   })
 
   it('no parte «4.1:1» ni «0.8 mm» como si fueran fin de frase', () => {
-    const d = descripcionSeo({ seoDescription: 'Carrete con ratio 4.1:1 y línea de 0.8 mm. Freno de 10 kg para peces grandes.', description: '' })
+    const d = descripcionSeo({
+      seoDescription: 'Carrete con ratio 4.1:1 y línea de 0.8 mm. Freno de 10 kg para peces grandes.',
+      description: '',
+    })
     expect(d).toBe('Carrete con ratio 4.1:1 y línea de 0.8 mm. Freno de 10 kg para peces grandes.')
   })
 
@@ -146,8 +157,19 @@ describe('preguntasDeProducto', () => {
       ...base,
       nombradas: ['la lubina', 'el lucio'],
       tecnicas: [{ nombre: 'spinning', especies: ['la corvina'] }],
-      nudos: [{ name: 'Nudo palomar', para: 'Atar un anzuelo con la máxima resistencia.', resistencia: '95-100 % de la línea' }],
-      alternativas: { cuantas: 12, desde: '3,50 €', donde: 'Señuelos › Duros', ranking: 'Los mejores señuelos de pesca de 2026' },
+      nudos: [
+        {
+          name: 'Nudo palomar',
+          para: 'Atar un anzuelo con la máxima resistencia.',
+          resistencia: '95-100 % de la línea',
+        },
+      ],
+      alternativas: {
+        cuantas: 12,
+        desde: '3,50 €',
+        donde: 'Señuelos › Duros',
+        ranking: 'Los mejores señuelos de pesca de 2026',
+      },
     })
     const texto = faqs.map((f) => `${f.q} ${f.a}`).join(' ')
     expect(texto).toContain('la lubina y el lucio')
@@ -162,13 +184,20 @@ describe('preguntasDeProducto', () => {
       ...base,
       alternativas: { cuantas: 12, desde: '3,50 €', donde: 'Señuelos › Duros', ranking: null },
       comparativa: {
-        frases: ['De los 13 artículos de duros que comparamos, es el 4.º más barato.', 'La mitad cuesta 11,20 € o menos.'],
+        frases: [
+          'De los 13 artículos de duros que comparamos, es el 4.º más barato.',
+          'La mitad cuesta 11,20 € o menos.',
+        ],
         masBarato: { nombre: 'Minnow Shad 90', precio: '3,50 €' },
       },
     })
     const precio = faqs.find((f) => f.q === '¿Está bien de precio Señuelo Minnow 110?')
-    expect(precio?.a).toBe('De los 13 artículos de duros que comparamos, es el 4.º más barato. La mitad cuesta 11,20 € o menos.')
-    expect(faqs.find((f) => f.q === '¿Hay algo parecido más barato que Señuelo Minnow 110?')?.a).toContain('Minnow Shad 90, a 3,50 €')
+    expect(precio?.a).toBe(
+      'De los 13 artículos de duros que comparamos, es el 4.º más barato. La mitad cuesta 11,20 € o menos.',
+    )
+    expect(faqs.find((f) => f.q === '¿Hay algo parecido más barato que Señuelo Minnow 110?')?.a).toContain(
+      'Minnow Shad 90, a 3,50 €',
+    )
     // La comparativa sustituye a la respuesta genérica de alternativas.
     expect(faqs.some((f) => f.q === '¿Qué alternativas hay?')).toBe(false)
   })

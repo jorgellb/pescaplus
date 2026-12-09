@@ -44,7 +44,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { especie, zona } = await params
   const sp = SEA_SPECIES.find((s) => s.id === especie)
   const spot = getSpot(zona)
-  if (!sp || !spot || !isSpeciesZone(especie, zona)) return { title: 'Página no encontrada', robots: { index: false, follow: false } }
+  if (!sp || !spot || !isSpeciesZone(especie, zona))
+    return { title: 'Página no encontrada', robots: { index: false, follow: false } }
   const n = sp.name.toLowerCase()
   return {
     title: `Cómo pescar ${n} en ${spot.name}: temporada, cebo y mejores horas`,
@@ -69,12 +70,9 @@ export default async function SpeciesZonePage({ params }: Params) {
   const n = sp.name.toLowerCase()
 
   // The calmest of the species' best months here (from real ERA5 climatology).
-  const bestCalmMonth =
-    climate
-      ? sp.bestMonths
-          .map((m) => ({ m, ok: climate[m - 1]?.ok ?? 0 }))
-          .sort((a, b) => b.ok - a.ok)[0]
-      : null
+  const bestCalmMonth = climate
+    ? sp.bestMonths.map((m) => ({ m, ok: climate[m - 1]?.ok ?? 0 })).sort((a, b) => b.ok - a.ok)[0]
+    : null
 
   const otherSpecies = speciesForZone(spot).filter((x) => x.id !== sp.id)
   /**
@@ -91,9 +89,16 @@ export default async function SpeciesZonePage({ params }: Params) {
    */
   const guide = getZoneGuide(spot.slug)
 
-  const otherZones = zonesForSpecies(sp.id, spot, 9).filter((z) => z.slug !== spot.slug).slice(0, 8)
+  const otherZones = zonesForSpecies(sp.id, spot, 9)
+    .filter((z) => z.slug !== spot.slug)
+    .slice(0, 8)
 
-  const waveWord = sp.wavePref === 'rough' ? 'con mar movida y algo de rompiente' : sp.wavePref === 'calm' ? 'con mar tranquila y poca ola' : 'con mar moderada'
+  const waveWord =
+    sp.wavePref === 'rough'
+      ? 'con mar movida y algo de rompiente'
+      : sp.wavePref === 'calm'
+        ? 'con mar tranquila y poca ola'
+        : 'con mar moderada'
   const windWord = `viento flojo o moderado (${sp.windSweet[0]}–${sp.windSweet[1]} km/h la mueven bien)`
 
   const faqs: { q: string; a: string }[] = [
@@ -139,20 +144,32 @@ export default async function SpeciesZonePage({ params }: Params) {
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
           <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-5">
-            <Link href="/" className="hover:text-accent">Inicio</Link> <span className="mx-1">/</span>{' '}
-            <Link href="/pesca" className="hover:text-accent">Qué pescar</Link> <span className="mx-1">/</span>{' '}
-            <Link href={`/especies/${sp.id}`} className="hover:text-accent">{sp.name}</Link> <span className="mx-1">/</span>{' '}
-            <span className="text-ink">{spot.name}</span>
+            <Link href="/" className="hover:text-accent">
+              Inicio
+            </Link>{' '}
+            <span className="mx-1">/</span>{' '}
+            <Link href="/pesca" className="hover:text-accent">
+              Qué pescar
+            </Link>{' '}
+            <span className="mx-1">/</span>{' '}
+            <Link href={`/especies/${sp.id}`} className="hover:text-accent">
+              {sp.name}
+            </Link>{' '}
+            <span className="mx-1">/</span> <span className="text-ink">{spot.name}</span>
           </nav>
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3 inline-flex items-center gap-1.5"><Icon name="rod" className="w-3.5 h-3.5" strokeWidth={1.8} />Guía de pesca · {sp.name}</p>
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3 inline-flex items-center gap-1.5">
+            <Icon name="rod" className="w-3.5 h-3.5" strokeWidth={1.8} />
+            Guía de pesca · {sp.name}
+          </p>
           <h1 className="font-display uppercase text-3xl sm:text-4xl md:text-5xl leading-[1.02] text-ink">
             Pesca de {n} en {spot.name}
           </h1>
           <p className="text-ink/70 text-[15px] max-w-2xl mt-4 leading-relaxed">
             {sp.name} en {spot.name} ({spot.region}), sobre {facts.sea}
-            {facts.orientation ? `, costa orientada al ${facts.orientation}` : ''}. {sp.tagline}. Su temporada fuerte aquí va de{' '}
-            <strong className="text-ink">{monthsPhrase(sp.bestMonths)}</strong>, con el agua entre {sp.seaTempC[0]} y {sp.seaTempC[1]} °C.
-            Aquí tienes cuándo, cómo y con qué {PRONOMBRE[sp.article]}, más la previsión de mejores horas de la zona.
+            {facts.orientation ? `, costa orientada al ${facts.orientation}` : ''}. {sp.tagline}. Su temporada fuerte
+            aquí va de <strong className="text-ink">{monthsPhrase(sp.bestMonths)}</strong>, con el agua entre{' '}
+            {sp.seaTempC[0]} y {sp.seaTempC[1]} °C. Aquí tienes cuándo, cómo y con qué {PRONOMBRE[sp.article]}, más la
+            previsión de mejores horas de la zona.
           </p>
 
           {/* Quick facts */}
@@ -175,13 +192,15 @@ export default async function SpeciesZonePage({ params }: Params) {
               href={`/mejores-horas/${spot.slug}?especie=${sp.id}`}
               className="inline-flex items-center gap-2 bg-accent text-paper px-5 py-2.5 text-sm font-semibold border border-accent rounded-full shadow-hard hover-shift hover:bg-ink hover:border-ink"
             >
-              <Icon name="chartUp" className="w-4 h-4" strokeWidth={1.8} />Ver mejores horas para {n} en {spot.name}
+              <Icon name="chartUp" className="w-4 h-4" strokeWidth={1.8} />
+              Ver mejores horas para {n} en {spot.name}
             </Link>
             <Link
               href={`/mejores-horas/${spot.slug}/planificador`}
               className="inline-flex items-center gap-2 bg-paper text-ink px-5 py-2.5 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift hover:bg-ink hover:text-paper"
             >
-              <Icon name="calendar" className="w-4 h-4" strokeWidth={1.8} />Planificador anual
+              <Icon name="calendar" className="w-4 h-4" strokeWidth={1.8} />
+              Planificador anual
             </Link>
           </div>
         </div>
@@ -191,7 +210,10 @@ export default async function SpeciesZonePage({ params }: Params) {
         {/* Señal de la comunidad: lo único que no sale de un modelo. */}
         {activity.enough && (
           <div className="border border-accent/25 rounded-2xl bg-accent/[0.04] p-5">
-            <h2 className="font-display text-xl text-ink inline-flex items-center gap-2"><Icon name="fish" className="w-4 h-4" strokeWidth={1.8} />Se está pescando ahora mismo</h2>
+            <h2 className="font-display text-xl text-ink inline-flex items-center gap-2">
+              <Icon name="fish" className="w-4 h-4" strokeWidth={1.8} />
+              Se está pescando ahora mismo
+            </h2>
             <p className="text-[15px] text-ink/80 mt-1.5">
               Pescadores han compartido <strong>{activity.reports} capturas</strong> de {n} en {spot.name}
               {activity.fish > activity.reports && <> ({activity.fish} ejemplares)</>} en las últimas tres semanas.
@@ -203,29 +225,47 @@ export default async function SpeciesZonePage({ params }: Params) {
         )}
         {/* CUÁNDO */}
         <div className="space-y-3">
-          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">¿Cuándo pescar {n} en {spot.name}?</h2>
+          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">
+            ¿Cuándo pescar {n} en {spot.name}?
+          </h2>
           <div className="flex flex-wrap gap-1.5">
             {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
               const on = sp.bestMonths.includes(m)
               return (
-                <span key={m} className={`font-mono text-[11px] font-bold uppercase tracking-wide rounded-lg px-2.5 py-1.5 border ${on ? 'bg-accent text-paper border-accent' : 'bg-paper text-ink/60 border-ink/[0.07]'}`}>
+                <span
+                  key={m}
+                  className={`font-mono text-[11px] font-bold uppercase tracking-wide rounded-lg px-2.5 py-1.5 border ${on ? 'bg-accent text-paper border-accent' : 'bg-paper text-ink/60 border-ink/[0.07]'}`}
+                >
                   {MONTHS_SHORT[m - 1]}
                 </span>
               )
             })}
           </div>
           <p className="text-[15px] text-ink/80 leading-relaxed">
-            {elSpecies(sp, true)} entra mejor de <strong className="text-ink">{monthsPhrase(sp.bestMonths)}</strong>, con el agua entre {sp.seaTempC[0]} y {sp.seaTempC[1]} °C.
+            {elSpecies(sp, true)} entra mejor de <strong className="text-ink">{monthsPhrase(sp.bestMonths)}</strong>,
+            con el agua entre {sp.seaTempC[0]} y {sp.seaTempC[1]} °C.
             {bestCalmMonth && (
-              <> En {spot.name}, de esos meses <strong className="text-ink">{MONTHS_SHORT[bestCalmMonth.m - 1].toLowerCase()}</strong> suele dar el mar más tratable ({bestCalmMonth.ok}% de días buenos según el histórico {CLIMATE_YEARS}), buen momento para planificar la salida.</>
+              <>
+                {' '}
+                En {spot.name}, de esos meses{' '}
+                <strong className="text-ink">{MONTHS_SHORT[bestCalmMonth.m - 1].toLowerCase()}</strong> suele dar el mar
+                más tratable ({bestCalmMonth.ok}% de días buenos según el histórico {CLIMATE_YEARS}), buen momento para
+                planificar la salida.
+              </>
             )}{' '}
-            Cuadra el día con el <Link href={`/mejores-horas/${spot.slug}/planificador`} className="text-accent underline">planificador de 12 meses</Link> y la actividad solunar.
+            Cuadra el día con el{' '}
+            <Link href={`/mejores-horas/${spot.slug}/planificador`} className="text-accent underline">
+              planificador de 12 meses
+            </Link>{' '}
+            y la actividad solunar.
           </p>
         </div>
 
         {/* CÓMO */}
         <div className="space-y-3">
-          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">¿Cómo pescar {n} aquí?</h2>
+          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">
+            ¿Cómo pescar {n} aquí?
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {[
               { k: 'Dónde buscarla', v: sp.habitat },
@@ -245,16 +285,20 @@ export default async function SpeciesZonePage({ params }: Params) {
 
         {/* CONDICIONES */}
         <div className="space-y-3">
-          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">Condiciones y previsión en {spot.name}</h2>
+          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">
+            Condiciones y previsión en {spot.name}
+          </h2>
           <p className="text-[15px] text-ink/80 leading-relaxed">
-            {elSpecies(sp, true)} responde mejor {waveWord} y con {windWord}. En {spot.name} eso depende del día: nuestra previsión cruza viento, oleaje,
-            mareas y solunar para puntuar cada hora pensando en esta especie. Antes de coger los bártulos, mira la ventana del día.
+            {elSpecies(sp, true)} responde mejor {waveWord} y con {windWord}. En {spot.name} eso depende del día:
+            nuestra previsión cruza viento, oleaje, mareas y solunar para puntuar cada hora pensando en esta especie.
+            Antes de coger los bártulos, mira la ventana del día.
           </p>
           <Link
             href={`/mejores-horas/${spot.slug}?especie=${sp.id}`}
             className="inline-flex items-center gap-2 bg-ink text-paper px-5 py-2.5 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift hover:bg-accent hover:border-accent"
           >
-<Icon name="chartUp" className="w-4 h-4" strokeWidth={1.8} />Previsión hora a hora para {n} en {spot.name}
+            <Icon name="chartUp" className="w-4 h-4" strokeWidth={1.8} />
+            Previsión hora a hora para {n} en {spot.name}
           </Link>
         </div>
 
@@ -277,7 +321,10 @@ export default async function SpeciesZonePage({ params }: Params) {
                 ))}
               </ul>
             )}
-            <Link href={`/mejores-horas/${spot.slug}`} className="inline-block text-[12px] font-bold uppercase tracking-wide text-accent hover:underline pt-1">
+            <Link
+              href={`/mejores-horas/${spot.slug}`}
+              className="inline-block text-[12px] font-bold uppercase tracking-wide text-accent hover:underline pt-1"
+            >
               Todo sobre {spot.name} →
             </Link>
           </div>
@@ -285,28 +332,47 @@ export default async function SpeciesZonePage({ params }: Params) {
 
         {/* NORMATIVA */}
         <div className="space-y-3">
-          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">Talla mínima y normativa</h2>
+          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">
+            Talla mínima y normativa
+          </h2>
           <p className="text-[15px] text-ink/80 leading-relaxed">
-            Talla orientativa: <strong className="text-ink">{sp.minSizeNote}</strong>. La talla mínima legal y las vedas las fija{' '}
+            Talla orientativa: <strong className="text-ink">{sp.minSizeNote}</strong>. La talla mínima legal y las vedas
+            las fija{' '}
             {regulation ? (
               <>
                 <strong className="text-ink">{regulation.authority}</strong> ({spot.region}) — consulta la{' '}
-                <a href={regulation.licenseUrl} target="_blank" rel="noopener noreferrer" className="text-accent underline">normativa y licencia oficial</a>
+                <a
+                  href={regulation.licenseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent underline"
+                >
+                  normativa y licencia oficial
+                </a>
               </>
             ) : (
               'tu comunidad autónoma'
             )}
             . Referencia estatal de tallas:{' '}
-            <a href={NATIONAL_SIZES_URL} target="_blank" rel="noopener noreferrer" className="text-accent underline">Ministerio de Pesca</a>. Devuelve siempre lo que no llegue a talla.
+            <a href={NATIONAL_SIZES_URL} target="_blank" rel="noopener noreferrer" className="text-accent underline">
+              Ministerio de Pesca
+            </a>
+            . Devuelve siempre lo que no llegue a talla.
           </p>
         </div>
 
         {/* EQUIPO */}
         <div className="space-y-3">
-          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">Equipo para {elSpecies(sp)}</h2>
+          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">
+            Equipo para {elSpecies(sp)}
+          </h2>
           <div className="flex flex-wrap gap-2">
             {sp.gearCats.map((c) => (
-              <Link key={c} href={`/categories/${c}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-paper bg-ink hover:bg-accent px-3.5 py-2 rounded-lg transition-colors">
+              <Link
+                key={c}
+                href={`/categories/${c}`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-paper bg-ink hover:bg-accent px-3.5 py-2 rounded-lg transition-colors"
+              >
                 {categoryName(taxonomy, c)} →
               </Link>
             ))}
@@ -348,13 +414,20 @@ export default async function SpeciesZonePage({ params }: Params) {
 
         {/* FAQ */}
         <div className="space-y-3">
-          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">Preguntas frecuentes</h2>
+          <h2 className="font-display uppercase text-2xl md:text-3xl text-ink border-b border-ink/[0.07] pb-3">
+            Preguntas frecuentes
+          </h2>
           <div className="space-y-2">
             {faqs.map((f) => (
-              <details key={f.q} className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 [&_summary]:list-none">
+              <details
+                key={f.q}
+                className="group border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 [&_summary]:list-none"
+              >
                 <summary className="flex items-center justify-between gap-3 cursor-pointer text-[15px] font-bold text-ink">
                   {f.q}
-                  <span className="flex-shrink-0 text-accent transition-transform group-open:rotate-45 text-lg leading-none">+</span>
+                  <span className="flex-shrink-0 text-accent transition-transform group-open:rotate-45 text-lg leading-none">
+                    +
+                  </span>
                 </summary>
                 <p className="mt-2 text-[14px] text-ink/80 leading-relaxed">{f.a}</p>
               </details>
@@ -369,7 +442,11 @@ export default async function SpeciesZonePage({ params }: Params) {
               <h2 className="font-display uppercase text-xl text-ink">Otras especies en {spot.name}</h2>
               <div className="flex flex-wrap gap-2">
                 {otherSpecies.map((x) => (
-                  <Link key={x.id} href={`/pesca/${x.id}/${spot.slug}`} className="px-3 py-1.5 text-sm font-semibold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors">
+                  <Link
+                    key={x.id}
+                    href={`/pesca/${x.id}/${spot.slug}`}
+                    className="px-3 py-1.5 text-sm font-semibold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors"
+                  >
                     {x.name}
                   </Link>
                 ))}
@@ -381,7 +458,11 @@ export default async function SpeciesZonePage({ params }: Params) {
               <h2 className="font-display uppercase text-xl text-ink">{sp.name} en otras zonas</h2>
               <div className="flex flex-wrap gap-2">
                 {otherZones.map((z) => (
-                  <Link key={z.slug} href={`/pesca/${sp.id}/${z.slug}`} className="px-3 py-1.5 text-sm font-semibold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors">
+                  <Link
+                    key={z.slug}
+                    href={`/pesca/${sp.id}/${z.slug}`}
+                    className="px-3 py-1.5 text-sm font-semibold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors"
+                  >
                     {z.name}
                   </Link>
                 ))}
@@ -391,9 +472,19 @@ export default async function SpeciesZonePage({ params }: Params) {
         </div>
 
         <p className="text-[13px] text-ink/60 leading-relaxed border-t border-ink/[0.07] pt-6">
-          ¿Buscas más? Ficha completa de la <Link href={`/especies/${sp.id}`} className="text-accent underline">{n}</Link>, previsión de{' '}
-          <Link href={`/mejores-horas/${spot.slug}`} className="text-accent underline">pesca en {spot.name}</Link> y el mapa del día en{' '}
-          <Link href="/donde-pescar" className="text-accent underline">¿dónde pescar?</Link>.
+          ¿Buscas más? Ficha completa de la{' '}
+          <Link href={`/especies/${sp.id}`} className="text-accent underline">
+            {n}
+          </Link>
+          , previsión de{' '}
+          <Link href={`/mejores-horas/${spot.slug}`} className="text-accent underline">
+            pesca en {spot.name}
+          </Link>{' '}
+          y el mapa del día en{' '}
+          <Link href="/donde-pescar" className="text-accent underline">
+            ¿dónde pescar?
+          </Link>
+          .
         </p>
       </section>
     </Layout>

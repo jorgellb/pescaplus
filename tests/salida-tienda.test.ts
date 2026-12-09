@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { decidirSalida, senalesDe, origenDeLaSalida, paginaPuente, type SenalesSalida } from '@/lib/salida-tienda'
 
-const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36'
+const CHROME =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36'
 
 const senales = (s: Partial<SenalesSalida> = {}): SenalesSalida => ({
   ua: CHROME,
@@ -27,7 +28,9 @@ describe('decidirSalida: quién pasa directo a la tienda', () => {
   })
 
   it('una precarga del navegador no es un clic: recibe el puente, que salta cuando la persona pulsa', () => {
-    expect(decidirSalida(senales({ secFetchSite: 'same-origin', secFetchMode: 'navigate', secPurpose: 'prefetch' }))).toBe('puente')
+    expect(
+      decidirSalida(senales({ secFetchSite: 'same-origin', secFetchMode: 'navigate', secPurpose: 'prefetch' })),
+    ).toBe('puente')
   })
 
   it('un bot que se identifica como tal se para, sin script que ejecutar', () => {
@@ -46,7 +49,9 @@ describe('decidirSalida: quién pasa directo a la tienda', () => {
   it('el salto confirmado no vale si viene de fuera de la web, y nunca vuelve al puente', () => {
     expect(decidirSalida(senales({ confirmada: true, secFetchSite: 'cross-site' }))).toBe('parada')
     expect(decidirSalida(senales({ confirmada: true, secFetchSite: 'none' }))).toBe('parada')
-    expect(decidirSalida(senales({ confirmada: true, secFetchSite: 'same-origin', secPurpose: 'prefetch;prerender' }))).toBe('parada')
+    expect(
+      decidirSalida(senales({ confirmada: true, secFetchSite: 'same-origin', secPurpose: 'prefetch;prerender' })),
+    ).toBe('parada')
   })
 })
 
@@ -76,7 +81,9 @@ describe('senalesDe', () => {
 
 describe('origenDeLaSalida: qué página produjo el clic', () => {
   it('sale del Referer cuando se pulsa directo', () => {
-    expect(origenDeLaSalida(new URL('https://pescaplus.es/go/1'), 'https://pescaplus.es/mejores/carretes?x=1')).toBe('/mejores/carretes')
+    expect(origenDeLaSalida(new URL('https://pescaplus.es/go/1'), 'https://pescaplus.es/mejores/carretes?x=1')).toBe(
+      '/mejores/carretes',
+    )
   })
 
   it('tras el puente, la página la trae el propio enlace', () => {

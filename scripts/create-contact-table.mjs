@@ -36,7 +36,12 @@ async function run() {
 }
 
 for (let i = 1; i <= 3; i++) {
-  try { await run(); process.exit(0) }
-  catch (e) { console.log(`intento ${i} falló: ${e.message}`); await new Promise((r) => setTimeout(r, 2000)) }
+  try {
+    await run()
+    process.exit(0)
+  } catch (e) {
+    console.log(`intento ${i} falló: ${e.message}`)
+    await new Promise((r) => setTimeout(r, 2000))
+  }
 }
 process.exit(1)

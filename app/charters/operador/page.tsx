@@ -57,13 +57,39 @@ export default async function OperatorPage({ searchParams }: Params) {
       <Layout>
         <section className="bg-paper border-b border-ink/[0.07]">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3"><Icon name="anchor" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={2} /> Panel de operador{operator.verified
-              ? <> · verificado <Icon name="checkCircle" className="w-3.5 h-3.5 inline -mt-0.5 text-accent" strokeWidth={2} /></>
-              : ' · pendiente'}</p>
-            <h1 className="font-display uppercase text-3xl sm:text-4xl leading-[1.02] text-ink">{operator.businessName || operator.name}</h1>
-            {nuevo === '1' && <p className="text-ink/70 text-sm max-w-2xl mt-3">¡Registrado! <strong>Guarda este enlace privado</strong> — es tu acceso al panel. Verificaremos tu licencia y seguro y podrás publicar salidas.</p>}
-            {stripe === 'done' && stripeReady && <p className="text-accent text-sm max-w-2xl mt-3 inline-flex items-start gap-1.5"><Icon name="checkCircle" className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={2} />Stripe conectado. Ya puedes recibir reservas pagadas por adelantado.</p>}
-            {stripe === 'done' && !stripeReady && <p className="text-ink/70 text-sm max-w-2xl mt-3">Stripe está terminando de revisar tus datos. Vuelve a este enlace en unos minutos para comprobar si ya está activo.</p>}
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">
+              <Icon name="anchor" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={2} /> Panel de operador
+              {operator.verified ? (
+                <>
+                  {' '}
+                  · verificado{' '}
+                  <Icon name="checkCircle" className="w-3.5 h-3.5 inline -mt-0.5 text-accent" strokeWidth={2} />
+                </>
+              ) : (
+                ' · pendiente'
+              )}
+            </p>
+            <h1 className="font-display uppercase text-3xl sm:text-4xl leading-[1.02] text-ink">
+              {operator.businessName || operator.name}
+            </h1>
+            {nuevo === '1' && (
+              <p className="text-ink/70 text-sm max-w-2xl mt-3">
+                ¡Registrado! <strong>Guarda este enlace privado</strong> — es tu acceso al panel. Verificaremos tu
+                licencia y seguro y podrás publicar salidas.
+              </p>
+            )}
+            {stripe === 'done' && stripeReady && (
+              <p className="text-accent text-sm max-w-2xl mt-3 inline-flex items-start gap-1.5">
+                <Icon name="checkCircle" className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={2} />
+                Stripe conectado. Ya puedes recibir reservas pagadas por adelantado.
+              </p>
+            )}
+            {stripe === 'done' && !stripeReady && (
+              <p className="text-ink/70 text-sm max-w-2xl mt-3">
+                Stripe está terminando de revisar tus datos. Vuelve a este enlace en unos minutos para comprobar si ya
+                está activo.
+              </p>
+            )}
           </div>
         </section>
         <section className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
@@ -87,14 +113,28 @@ export default async function OperatorPage({ searchParams }: Params) {
     <Layout>
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
-          <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-5"><Link href="/charters" className="hover:text-accent">Chárters</Link> <span className="mx-1">/</span> <span className="text-ink">Patrones</span></nav>
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3"><Icon name="anchor" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={2} /> Para patrones profesionales</p>
-          <h1 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[1.02] text-ink">Llena tus salidas<br />los días que importan</h1>
-          <p className="text-ink/70 text-[15px] max-w-2xl mt-4 leading-relaxed">
-            Publica tus chárters gratis, sin cuota ni exclusividad. Cada salida sale acompañada de la
-            previsión real de ese día en tu puerto — que es lo que hace que un pescador se decida.
+          <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-5">
+            <Link href="/charters" className="hover:text-accent">
+              Chárters
+            </Link>{' '}
+            <span className="mx-1">/</span> <span className="text-ink">Patrones</span>
+          </nav>
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">
+            <Icon name="anchor" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={2} /> Para patrones profesionales
           </p>
-          <a href="#alta" className="inline-flex items-center gap-2 bg-ink text-paper px-6 py-3 text-sm font-semibold rounded-full shadow-hard hover-shift hover:bg-accent mt-7">
+          <h1 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[1.02] text-ink">
+            Llena tus salidas
+            <br />
+            los días que importan
+          </h1>
+          <p className="text-ink/70 text-[15px] max-w-2xl mt-4 leading-relaxed">
+            Publica tus chárters gratis, sin cuota ni exclusividad. Cada salida sale acompañada de la previsión real de
+            ese día en tu puerto — que es lo que hace que un pescador se decida.
+          </p>
+          <a
+            href="#alta"
+            className="inline-flex items-center gap-2 bg-ink text-paper px-6 py-3 text-sm font-semibold rounded-full shadow-hard hover-shift hover:bg-accent mt-7"
+          >
             <Icon name="anchor" className="w-4 h-4" strokeWidth={2} /> Darme de alta
           </a>
         </div>

@@ -112,7 +112,14 @@ export async function analiticaCompleta(dias = 30): Promise<AnaliticaCompleta> {
    * desaparecería justo la información útil, que es qué se lee y NO convierte.
    */
   const paginas = await prisma.$queryRaw<
-    { path: string; visitas: bigint; visitantes: bigint; segundos: number | null; scroll: number | null; afiliados: bigint }[]
+    {
+      path: string
+      visitas: bigint
+      visitantes: bigint
+      segundos: number | null
+      scroll: number | null
+      afiliados: bigint
+    }[]
   >(Prisma.sql`
     WITH v AS (
       SELECT path, count(*) AS visitas, count(DISTINCT visitor) AS visitantes
@@ -192,7 +199,12 @@ export async function analiticaCompleta(dias = 30): Promise<AnaliticaCompleta> {
       // páginas vistas, cuántas acabaron en un clic hacia la tienda».
       ctrPct: visitas ? Math.round((n(cab?.afiliados) / visitas) * 1000) / 10 : 0,
     },
-    serie: serieBruta.map((r) => ({ dia: r.dia, visitas: n(r.visitas), visitantes: n(r.visitantes), afiliados: n(r.afiliados) })),
+    serie: serieBruta.map((r) => ({
+      dia: r.dia,
+      visitas: n(r.visitas),
+      visitantes: n(r.visitantes),
+      afiliados: n(r.afiliados),
+    })),
     paginas: paginas.map((r) => ({
       path: r.path,
       visitas: n(r.visitas),
@@ -308,7 +320,9 @@ export async function embudo(dias = 30): Promise<Embudo> {
    * único visitante obsesivo con cuarenta páginas desplaza la media y hace creer
    * que hace falta mucho recorrido para vender.
    */
-  const [pasos] = await prisma.$queryRaw<{ mediana: number | null; media: number | null; muestras: bigint }[]>(Prisma.sql`
+  const [pasos] = await prisma.$queryRaw<
+    { mediana: number | null; media: number | null; muestras: bigint }[]
+  >(Prisma.sql`
     WITH clic AS (
       SELECT visitor, min("createdAt") AS momento FROM "Event"
       WHERE type = 'afiliado' AND "createdAt" >= ${desde} AND visitor <> '' GROUP BY visitor

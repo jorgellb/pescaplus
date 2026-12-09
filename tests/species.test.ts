@@ -37,16 +37,16 @@ describe('concordancia del nombre de especie', () => {
   })
 
   it('ninguna ficha dice "de la" delante de un nombre masculino', () => {
-    const mal = SEA_SPECIES
-      .filter((sp) => sp.article === 'el' && deSpecies(sp).startsWith('de la '))
-      .map((sp) => sp.name)
+    const mal = SEA_SPECIES.filter((sp) => sp.article === 'el' && deSpecies(sp).startsWith('de la ')).map(
+      (sp) => sp.name,
+    )
     expect(mal).toEqual([])
   })
 
   it('cada especie declara su artículo', () => {
-    const sinArticulo = SEA_SPECIES
-      .filter((sp) => !['el', 'la', 'los', 'las'].includes(sp.article))
-      .map((sp) => sp.name)
+    const sinArticulo = SEA_SPECIES.filter((sp) => !['el', 'la', 'los', 'las'].includes(sp.article)).map(
+      (sp) => sp.name,
+    )
     expect(sinArticulo).toEqual([])
   })
 })

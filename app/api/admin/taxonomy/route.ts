@@ -10,7 +10,12 @@ export async function GET(request: NextRequest) {
   if (!isRequestAuthenticated(request)) {
     return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
   }
-  return NextResponse.json({ success: true, taxonomy: await getTaxonomy(), seo: await allSeoTexts(), ...(await allSeoMeta()) })
+  return NextResponse.json({
+    success: true,
+    taxonomy: await getTaxonomy(),
+    seo: await allSeoTexts(),
+    ...(await allSeoMeta()),
+  })
 }
 
 /** Save taxonomy overrides (category renames + subcategory CRUD). Admin only. */

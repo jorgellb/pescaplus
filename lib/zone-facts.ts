@@ -22,10 +22,22 @@ export interface ZoneFacts {
 }
 
 const COMPASS_WORDS: Record<string, string> = {
-  N: 'norte', NNE: 'norte-nordeste', NE: 'nordeste', ENE: 'este-nordeste',
-  E: 'este', ESE: 'este-sudeste', SE: 'sudeste', SSE: 'sur-sudeste',
-  S: 'sur', SSO: 'sur-sudoeste', SO: 'sudoeste', OSO: 'oeste-sudoeste',
-  O: 'oeste', ONO: 'oeste-noroeste', NO: 'noroeste', NNO: 'norte-noroeste',
+  N: 'norte',
+  NNE: 'norte-nordeste',
+  NE: 'nordeste',
+  ENE: 'este-nordeste',
+  E: 'este',
+  ESE: 'este-sudeste',
+  SE: 'sudeste',
+  SSE: 'sur-sudeste',
+  S: 'sur',
+  SSO: 'sur-sudoeste',
+  SO: 'sudoeste',
+  OSO: 'oeste-sudoeste',
+  O: 'oeste',
+  ONO: 'oeste-noroeste',
+  NO: 'noroeste',
+  NNO: 'norte-noroeste',
 }
 const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO']
 
@@ -80,11 +92,12 @@ export function buildZoneFacts(s: FishingSpot): ZoneFacts {
     }
     // Always give the writer 2 staple species of that sea as secondary targets.
     if (speciesLines.length < 3) {
-      const staples = sea.includes('Cantábrico') || sea.includes('rías')
-        ? ['lubina', 'sargo', 'calamares']
-        : sea.includes('golfo de Cádiz') || sea.includes('Gibraltar')
-          ? ['dorada', 'corvina', 'lubina']
-          : ['dorada', 'sargo', 'calamares']
+      const staples =
+        sea.includes('Cantábrico') || sea.includes('rías')
+          ? ['lubina', 'sargo', 'calamares']
+          : sea.includes('golfo de Cádiz') || sea.includes('Gibraltar')
+            ? ['dorada', 'corvina', 'lubina']
+            : ['dorada', 'sargo', 'calamares']
       for (const id of staples) {
         const sp = SEA_SPECIES.find((x) => x.id === id)!
         const line = `${sp.name} (${monthsLabel(sp.bestMonths)}; ${sp.technique.toLowerCase()})`

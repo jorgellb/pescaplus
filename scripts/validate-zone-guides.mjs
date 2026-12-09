@@ -13,7 +13,9 @@ const SPANISH = /\b(el|la|los|las|de|con|para|que|una)\b/gi
 
 let files = 0
 const problems = []
-for (const f of readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
+for (const f of readdirSync(dir)
+  .filter((x) => x.endsWith('.json'))
+  .sort()) {
   files++
   const slug = f.replace(/\.json$/, '')
   const g = JSON.parse(readFileSync(join(dir, f), 'utf8'))

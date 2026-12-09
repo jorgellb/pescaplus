@@ -1,6 +1,6 @@
-import type { NextConfig } from "next";
-import fusion from "./lib/productos-fusionados.json";
-import retiro from "./lib/productos-retirados.json";
+import type { NextConfig } from 'next'
+import fusion from './lib/productos-fusionados.json'
+import retiro from './lib/productos-retirados.json'
 
 // Content-Security-Policy tuned to what the storefront actually needs:
 // same-origin everything, inline styles/scripts (Next runtime + JSON-LD, no
@@ -20,23 +20,23 @@ const csp = [
   // MapLibre crea su worker desde un blob.
   "worker-src 'self' blob:",
   // El mapa de viento/oleaje en vivo de la ficha de zona es un iframe de Windy.
-  "frame-src https://embed.windy.com",
+  'frame-src https://embed.windy.com',
   "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
-  "upgrade-insecure-requests",
-].join("; ");
+  'upgrade-insecure-requests',
+].join('; ')
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), browsing-topics=()" },
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-  { key: "X-DNS-Prefetch-Control", value: "on" },
-];
+  { key: 'Content-Security-Policy', value: csp },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self), browsing-topics=()' },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+  { key: 'X-DNS-Prefetch-Control', value: 'on' },
+]
 
 const nextConfig: NextConfig = {
   // Don't advertise the framework/version.
@@ -53,7 +53,7 @@ const nextConfig: NextConfig = {
    * OJO: `public/` y `.next/static` NO entran en standalone; hay que copiarlos
    * a mano en el Dockerfile o el sitio arranca sin estilos ni imágenes.
    */
-  output: "standalone",
+  output: 'standalone',
   /**
    * Lo que el servidor NUNCA lee, fuera de .next/standalone.
    *
@@ -65,15 +65,15 @@ const nextConfig: NextConfig = {
    * .dockerignore), pero el resto sí. public/ lo copia el Dockerfile aparte.
    */
   outputFileTracingExcludes: {
-    "/*": [
-      "./android/**/*",
-      "./ios/**/*",
-      "./resources/**/*",
-      "./copias/**/*",
-      "./.datos/**/*",
-      "./tests/**/*",
-      "./scripts/**/*",
-      "./public/**/*",
+    '/*': [
+      './android/**/*',
+      './ios/**/*',
+      './resources/**/*',
+      './copias/**/*',
+      './.datos/**/*',
+      './tests/**/*',
+      './scripts/**/*',
+      './public/**/*',
     ],
   },
   // Pin the workspace root to this app so the extra lockfile in the parent
@@ -84,11 +84,11 @@ const nextConfig: NextConfig = {
   images: {
     // Optimize product images from the AliExpress CDNs (and legacy Unsplash).
     remotePatterns: [
-      { protocol: "https", hostname: "*.aliexpress-media.com" },
-      { protocol: "https", hostname: "**.alicdn.com" },
-      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: 'https', hostname: '*.aliexpress-media.com' },
+      { protocol: 'https', hostname: '**.alicdn.com' },
+      { protocol: 'https', hostname: 'images.unsplash.com' },
     ],
-    formats: ["image/avif", "image/webp"],
+    formats: ['image/avif', 'image/webp'],
     /*
      * Un año, en vez de las 4 horas que trae Next por defecto.
      *
@@ -110,7 +110,7 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 31536000,
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: '/:path*', headers: securityHeaders }]
   },
   /**
    * Fichas fusionadas: el duplicado que se borra lleva a la ficha que se queda.
@@ -122,7 +122,7 @@ const nextConfig: NextConfig = {
    * funcionando. La salida a la tienda (/go/) es temporal: no se cachea.
    */
   async redirects() {
-    const retirados: Record<string, string> = retiro.retirados;
+    const retirados: Record<string, string> = retiro.retirados
     /*
      * Fichas retiradas (el artículo ya no existe en la tienda): llevan a su
      * tipo. Es un 308 y no un 404 porque quien llega desde Google o desde sus
@@ -132,14 +132,14 @@ const nextConfig: NextConfig = {
     const deRetirados = Object.entries(retirados).flatMap(([id, a]) => [
       { source: `/products/${id}`, destination: a, permanent: true },
       { source: `/go/${id}`, destination: a, permanent: false },
-    ]);
+    ])
     // Una fusionada cuya ficha buena se ha retirado va directa al final, sin dos saltos.
     const deFusionados = Object.entries(fusion.fusionados).flatMap(([de, a]) => [
       { source: `/products/${de}`, destination: retirados[a] ?? `/products/${a}`, permanent: true },
       { source: `/go/${de}`, destination: retirados[a] ?? `/go/${a}`, permanent: false },
-    ]);
-    return [...deRetirados, ...deFusionados];
+    ])
+    return [...deRetirados, ...deFusionados]
   },
-};
+}
 
-export default nextConfig;
+export default nextConfig

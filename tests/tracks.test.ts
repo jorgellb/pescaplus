@@ -1,15 +1,29 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import {
-  createTrack, listTracks, getTrack, renameTrack, deleteTrack, deleteAllTracks, validateTrack,
+  createTrack,
+  listTracks,
+  getTrack,
+  renameTrack,
+  deleteTrack,
+  deleteAllTracks,
+  validateTrack,
 } from '@/lib/tracks-store'
 import {
-  rejectReason, decimate, trackDistance, trackDuration, formatDistance, formatDuration,
-  MAX_ACCURACY_M, type TrackPoint,
+  rejectReason,
+  decimate,
+  trackDistance,
+  trackDuration,
+  formatDistance,
+  formatDuration,
+  MAX_ACCURACY_M,
+  type TrackPoint,
 } from '@/lib/track-types'
 import { trackToGPX, trackFromGPX } from '@/lib/gpx'
 
 const g = globalThis as unknown as Record<string, unknown[]>
-beforeEach(() => { g.__pescaplusTracks = [] })
+beforeEach(() => {
+  g.__pescaplusTracks = []
+})
 
 const A = 'usuario-a'
 const B = 'usuario-b'
@@ -18,7 +32,10 @@ const T0 = Date.UTC(2026, 6, 27, 6, 0, 0)
 /** Una derrota corta saliendo de Tarifa hacia el sur. */
 function derrota(n = 5, paso = 0.002): TrackPoint[] {
   return Array.from({ length: n }, (_, i) => ({
-    lat: 36.0 - i * paso, lon: -5.61, t: T0 + i * 60_000, acc: 8,
+    lat: 36.0 - i * paso,
+    lon: -5.61,
+    t: T0 + i * 60_000,
+    acc: 8,
   }))
 }
 
@@ -83,7 +100,15 @@ describe('rutas — validación y métricas', () => {
     expect(validateTrack({ name: '', points: derrota() })).toMatch(/nombre/i)
     expect(validateTrack({ name: 'X', points: [] })).toMatch(/puntos/i)
     expect(validateTrack({ name: 'X', points: derrota(1) })).toMatch(/puntos/i)
-    expect(validateTrack({ name: 'X', points: [{ lat: 99, lon: 0, t: 1 }, { lat: 0, lon: 0, t: 2 }] })).toMatch(/no válidas/i)
+    expect(
+      validateTrack({
+        name: 'X',
+        points: [
+          { lat: 99, lon: 0, t: 1 },
+          { lat: 0, lon: 0, t: 2 },
+        ],
+      }),
+    ).toMatch(/no válidas/i)
     expect(validateTrack({ name: 'X', points: derrota() })).toBeNull()
   })
 

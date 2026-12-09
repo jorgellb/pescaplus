@@ -18,16 +18,25 @@ async function cargar(env: Record<string, string | undefined>) {
   }
   vi.resetModules()
   const mod = await import('@/lib/admin-auth')
-  return { mod, restaurar: () => { process.env = previo } }
+  return {
+    mod,
+    restaurar: () => {
+      process.env = previo
+    },
+  }
 }
 
 const restauradores: (() => void)[] = []
-afterEach(() => { restauradores.splice(0).forEach((f) => f()) })
+afterEach(() => {
+  restauradores.splice(0).forEach((f) => f())
+})
 
 describe('sesión de admin', () => {
   it('la firma caduca, y una vieja deja de valer', async () => {
     const { mod, restaurar } = await cargar({
-      NODE_ENV: 'test', ADMIN_PASSWORD: 'secreta', ADMIN_SESSION_SECRET: 'firma-larga',
+      NODE_ENV: 'test',
+      ADMIN_PASSWORD: 'secreta',
+      ADMIN_SESSION_SECRET: 'firma-larga',
     })
     restauradores.push(restaurar)
 
@@ -42,7 +51,9 @@ describe('sesión de admin', () => {
 
   it('rechaza firmas manipuladas y fechas del futuro', async () => {
     const { mod, restaurar } = await cargar({
-      NODE_ENV: 'test', ADMIN_PASSWORD: 'secreta', ADMIN_SESSION_SECRET: 'firma-larga',
+      NODE_ENV: 'test',
+      ADMIN_PASSWORD: 'secreta',
+      ADMIN_SESSION_SECRET: 'firma-larga',
     })
     restauradores.push(restaurar)
 
@@ -77,7 +88,9 @@ describe('sesión de admin', () => {
     // cualquiera podría calcular una cookie válida. Un aviso en pantalla no es
     // un control, así que aquí se deniega de verdad.
     const { mod, restaurar } = await cargar({
-      NODE_ENV: 'production', ADMIN_PASSWORD: undefined, ADMIN_SESSION_SECRET: undefined,
+      NODE_ENV: 'production',
+      ADMIN_PASSWORD: undefined,
+      ADMIN_SESSION_SECRET: undefined,
     })
     restauradores.push(restaurar)
 
@@ -88,7 +101,9 @@ describe('sesión de admin', () => {
 
   it('en producción con secretos definidos, funciona con normalidad', async () => {
     const { mod, restaurar } = await cargar({
-      NODE_ENV: 'production', ADMIN_PASSWORD: 'la-buena', ADMIN_SESSION_SECRET: 'firma-larga',
+      NODE_ENV: 'production',
+      ADMIN_PASSWORD: 'la-buena',
+      ADMIN_SESSION_SECRET: 'firma-larga',
     })
     restauradores.push(restaurar)
 
@@ -100,7 +115,9 @@ describe('sesión de admin', () => {
 
   it('en desarrollo sigue abriéndose con la contraseña por defecto', async () => {
     const { mod, restaurar } = await cargar({
-      NODE_ENV: 'development', ADMIN_PASSWORD: undefined, ADMIN_SESSION_SECRET: undefined,
+      NODE_ENV: 'development',
+      ADMIN_PASSWORD: undefined,
+      ADMIN_SESSION_SECRET: undefined,
     })
     restauradores.push(restaurar)
 

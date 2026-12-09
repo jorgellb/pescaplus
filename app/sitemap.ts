@@ -167,5 +167,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     /* guides store unavailable */
   }
 
-  return [...staticRoutes, ...categoryRoutes, ...speciesRoutes, ...nudoRoutes, ...spotRoutes, ...speciesZoneRoutes, ...subcategoryRoutes, ...roundupRoutes, ...guideRoutes]
+  return [
+    ...staticRoutes,
+    ...categoryRoutes,
+    ...speciesRoutes,
+    ...nudoRoutes,
+    ...spotRoutes,
+    ...speciesZoneRoutes,
+    ...subcategoryRoutes,
+    ...roundupRoutes,
+    ...guideRoutes,
+  ]
 }

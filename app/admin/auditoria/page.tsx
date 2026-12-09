@@ -69,7 +69,9 @@ export default function AdminAuditPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-ink/[0.07] pb-4">
         <div>
           <h1 className="font-display uppercase text-3xl md:text-4xl text-ink leading-none">Auditoría</h1>
-          <p className="text-ink/60 text-sm mt-1">Qué se ha creado, editado o borrado desde el panel — con fecha e IP de origen.</p>
+          <p className="text-ink/60 text-sm mt-1">
+            Qué se ha creado, editado o borrado desde el panel — con fecha e IP de origen.
+          </p>
         </div>
         <select
           value={entityFilter}
@@ -77,7 +79,9 @@ export default function AdminAuditPage() {
           className="px-3 py-2 bg-paper border border-ink/25 rounded-lg text-ink text-sm focus:outline-none focus:border-accent"
         >
           {entityOptions.map((e) => (
-            <option key={e} value={e}>{e === 'todas' ? 'Todas las entidades' : ENTITY_LABEL[e] || e}</option>
+            <option key={e} value={e}>
+              {e === 'todas' ? 'Todas las entidades' : ENTITY_LABEL[e] || e}
+            </option>
           ))}
         </select>
       </div>
@@ -85,7 +89,9 @@ export default function AdminAuditPage() {
       {loading ? (
         <div className="py-24 text-center text-ink/60 text-sm">Cargando registro…</div>
       ) : visible.length === 0 ? (
-        <div className="py-20 text-center text-ink/60 text-sm border border-ink/10 bg-white rounded-2xl">Todavía no hay acciones registradas.</div>
+        <div className="py-20 text-center text-ink/60 text-sm border border-ink/10 bg-white rounded-2xl">
+          Todavía no hay acciones registradas.
+        </div>
       ) : (
         <div className="overflow-x-auto border border-ink/10 rounded-2xl bg-white">
           <table className="w-full text-sm min-w-[680px]">
@@ -101,14 +107,21 @@ export default function AdminAuditPage() {
             <tbody>
               {visible.map((e) => (
                 <tr key={e.id} className="border-b border-ink/10 last:border-0 hover:bg-ink/[0.02]">
-                  <td className="px-4 py-3 text-ink/60 whitespace-nowrap font-mono text-xs">{formatDate(e.createdAt)}</td>
+                  <td className="px-4 py-3 text-ink/60 whitespace-nowrap font-mono text-xs">
+                    {formatDate(e.createdAt)}
+                  </td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${ACTION_CLASS[e.action]}`}>
-                      <Icon name={ACTION_ICON[e.action]} className="w-3 h-3" strokeWidth={2.2} />{ACTION_LABEL[e.action]}
+                    <span
+                      className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${ACTION_CLASS[e.action]}`}
+                    >
+                      <Icon name={ACTION_ICON[e.action]} className="w-3 h-3" strokeWidth={2.2} />
+                      {ACTION_LABEL[e.action]}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-ink/70">{ENTITY_LABEL[e.entity] || e.entity}</td>
-                  <td className="px-4 py-3 text-ink/80 max-w-[360px] truncate">{e.summary || <span className="text-ink/60">—</span>}</td>
+                  <td className="px-4 py-3 text-ink/80 max-w-[360px] truncate">
+                    {e.summary || <span className="text-ink/60">—</span>}
+                  </td>
                   <td className="px-4 py-3 text-ink/60 font-mono text-xs">{e.ip || '—'}</td>
                 </tr>
               ))}
@@ -119,7 +132,8 @@ export default function AdminAuditPage() {
 
       {!loading && entries.length > 0 && (
         <p className="text-[11px] text-ink/60 inline-flex items-center gap-1.5">
-          <Icon name="clipboard" className="w-3.5 h-3.5" strokeWidth={1.8} />{entries.length} acciones registradas
+          <Icon name="clipboard" className="w-3.5 h-3.5" strokeWidth={1.8} />
+          {entries.length} acciones registradas
         </p>
       )}
     </div>

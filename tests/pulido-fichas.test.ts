@@ -18,11 +18,14 @@ let peticiones: Peticion[] = []
 
 function responderCon(...contenidos: object[]) {
   let i = 0
-  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
-    peticiones.push({ url: String(url), body: JSON.parse(String(init?.body ?? '{}')) })
-    const c = contenidos[Math.min(i++, contenidos.length - 1)]
-    return Response.json({ choices: [{ message: { content: JSON.stringify(c) } }] })
-  }))
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      peticiones.push({ url: String(url), body: JSON.parse(String(init?.body ?? '{}')) })
+      const c = contenidos[Math.min(i++, contenidos.length - 1)]
+      return Response.json({ choices: [{ message: { content: JSON.stringify(c) } }] })
+    }),
+  )
 }
 
 async function cargar() {
@@ -85,7 +88,10 @@ describe('polishProductSeo', () => {
   })
 
   it('rechaza la que empieza por «Descubre» y se queda con la corregida', async () => {
-    responderCon({ ...buena, description: `Descubre este ${buena.description[0].toLowerCase()}${buena.description.slice(1)}` }, buena)
+    responderCon(
+      { ...buena, description: `Descubre este ${buena.description[0].toLowerCase()}${buena.description.slice(1)}` },
+      buena,
+    )
     const r = await pulir(await cargar())
     expect(peticiones).toHaveLength(2)
     const correccion = peticiones[1].body.messages?.find((m) => m.role === 'user')?.content ?? ''
@@ -95,14 +101,20 @@ describe('polishProductSeo', () => {
   })
 
   it('quita las frases de relleno que cuelen, sin gastar otra petición', async () => {
-    responderCon({ ...buena, description: `${buena.description} Encuentra más opciones en nuestra sección de [carretes](/categories/carretes).` })
+    responderCon({
+      ...buena,
+      description: `${buena.description} Encuentra más opciones en nuestra sección de [carretes](/categories/carretes).`,
+    })
     const r = await pulir(await cargar())
     expect(peticiones).toHaveLength(1)
     expect(r.description).toBe(buena.description)
   })
 
   it('rechaza la regla de los números de anzuelo y las tablas que no existen', async () => {
-    const invertida = { ...buena, description: `${buena.description} Elige la medida según la boca del pez: números bajos para especies pequeñas.` }
+    const invertida = {
+      ...buena,
+      description: `${buena.description} Elige la medida según la boca del pez: números bajos para especies pequeñas.`,
+    }
     responderCon(invertida, buena)
     const r = await pulir(await cargar())
     expect(peticiones).toHaveLength(2)

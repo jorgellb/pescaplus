@@ -61,7 +61,10 @@ export function depthRange(p: SpeciesProfile): [number, number] | null {
  * sustrato, y el fondo que hay debajo es arenoso.
  */
 const PISTAS: { clave: RegExp; sustrato: string }[] = [
-  { clave: /roca|rocos|piedra|escoller|espigó|espigo|cueva|cantil|veril|pecio|bolos|hura|bajos|estructura/i, sustrato: 'Roca o fondo duro' },
+  {
+    clave: /roca|rocos|piedra|escoller|espigó|espigo|cueva|cantil|veril|pecio|bolos|hura|bajos|estructura/i,
+    sustrato: 'Roca o fondo duro',
+  },
   { clave: /arena|arenal|pradera|playa/i, sustrato: 'Arena' },
   { clave: /fango/i, sustrato: 'Fango' },
   { clave: /mixto/i, sustrato: 'Sedimento mixto' },
@@ -152,10 +155,9 @@ function evaluar(p: SpeciesProfile, punto: Punto): Coincidencia | null {
  * para decidir qué llevarse al barco.
  */
 export function especiesCompatibles(punto: Punto, max = 6): Coincidencia[] {
-  return SEA_SPECIES
-    .map((p) => evaluar(p, punto))
+  return SEA_SPECIES.map((p) => evaluar(p, punto))
     .filter((c): c is Coincidencia => c !== null && c.encajan > c.comprobados / 2)
-    .sort((a, b) => (b.encajan - a.encajan) || (b.comprobados - a.comprobados) || a.name.localeCompare(b.name, 'es'))
+    .sort((a, b) => b.encajan - a.encajan || b.comprobados - a.comprobados || a.name.localeCompare(b.name, 'es'))
     .slice(0, max)
 }
 

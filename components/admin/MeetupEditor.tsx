@@ -40,7 +40,8 @@ function toForm(m: AdminMeetup): FormState {
   }
 }
 
-const field = 'w-full px-3 py-2.5 bg-paper border border-ink/25 rounded-lg text-ink placeholder-ink/60 focus:outline-none focus:border-accent text-sm transition-colors'
+const field =
+  'w-full px-3 py-2.5 bg-paper border border-ink/25 rounded-lg text-ink placeholder-ink/60 focus:outline-none focus:border-accent text-sm transition-colors'
 const labelCls = 'text-[11px] font-bold uppercase tracking-widest text-ink/60'
 
 export default function MeetupEditor({ meetup, onClose, onSaved }: MeetupEditorProps) {
@@ -69,7 +70,11 @@ export default function MeetupEditor({ meetup, onClose, onSaved }: MeetupEditorP
       status: form.status,
     }
     try {
-      const res = await fetch(`/api/admin/quedadas/${meetup.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      const res = await fetch(`/api/admin/quedadas/${meetup.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
       const data = await res.json()
       if (data.success) onSaved()
       else setError(data.error || 'No se pudo guardar')
@@ -81,21 +86,36 @@ export default function MeetupEditor({ meetup, onClose, onSaved }: MeetupEditorP
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/30 backdrop-blur-sm p-4 sm:p-8" onClick={onClose}>
-      <div className="w-full max-w-2xl my-4 bg-white border border-ink/10 rounded-xl shadow-hard-lg" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/30 backdrop-blur-sm p-4 sm:p-8"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl my-4 bg-white border border-ink/10 rounded-xl shadow-hard-lg"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between px-6 py-4 border-b border-ink/[0.07] sticky top-0 bg-white z-10">
           <div>
             <h2 className="font-display uppercase text-xl text-ink">Editar quedada</h2>
-            <p className="text-xs text-ink/60 mt-0.5">{meetup.hostName} · {meetup.spotSlug}</p>
+            <p className="text-xs text-ink/60 mt-0.5">
+              {meetup.hostName} · {meetup.spotSlug}
+            </p>
           </div>
-          <button onClick={onClose} className="text-ink/60 hover:text-ink"><Icon name="close" className="w-5 h-5" strokeWidth={2} /></button>
+          <button onClick={onClose} className="text-ink/60 hover:text-ink">
+            <Icon name="close" className="w-5 h-5" strokeWidth={2} />
+          </button>
         </div>
 
         <div className="p-6 space-y-5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="space-y-1">
               <label className={labelCls}>Fecha</label>
-              <input type="date" value={form.dateISO} onChange={(e) => set('dateISO', e.target.value)} className={field} />
+              <input
+                type="date"
+                value={form.dateISO}
+                onChange={(e) => set('dateISO', e.target.value)}
+                className={field}
+              />
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Hora / franja</label>
@@ -103,11 +123,23 @@ export default function MeetupEditor({ meetup, onClose, onSaved }: MeetupEditorP
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Duración (h)</label>
-              <input type="number" min={0.5} max={24} step={0.5} value={form.durationH} onChange={(e) => set('durationH', e.target.value)} className={field} />
+              <input
+                type="number"
+                min={0.5}
+                max={24}
+                step={0.5}
+                value={form.durationH}
+                onChange={(e) => set('durationH', e.target.value)}
+                className={field}
+              />
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Modalidad</label>
-              <select value={form.modality} onChange={(e) => set('modality', e.target.value as FormState['modality'])} className={field}>
+              <select
+                value={form.modality}
+                onChange={(e) => set('modality', e.target.value as FormState['modality'])}
+                className={field}
+              >
                 <option value="tierra">Tierra</option>
                 <option value="kayak">Kayak</option>
                 <option value="barco">Barco</option>
@@ -118,15 +150,32 @@ export default function MeetupEditor({ meetup, onClose, onSaved }: MeetupEditorP
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="space-y-1">
               <label className={labelCls}>Plazas máx.</label>
-              <input type="number" min={1} max={30} value={form.maxPlaces} onChange={(e) => set('maxPlaces', e.target.value)} className={field} />
+              <input
+                type="number"
+                min={1}
+                max={30}
+                value={form.maxPlaces}
+                onChange={(e) => set('maxPlaces', e.target.value)}
+                className={field}
+              />
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Mínimo para confirmar</label>
-              <input type="number" min={1} value={form.minToConfirm} onChange={(e) => set('minToConfirm', e.target.value)} className={field} />
+              <input
+                type="number"
+                min={1}
+                value={form.minToConfirm}
+                onChange={(e) => set('minToConfirm', e.target.value)}
+                className={field}
+              />
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Estado</label>
-              <select value={form.status} onChange={(e) => set('status', e.target.value as FormState['status'])} className={field}>
+              <select
+                value={form.status}
+                onChange={(e) => set('status', e.target.value as FormState['status'])}
+                className={field}
+              >
                 <option value="open">Abierta</option>
                 <option value="confirmed">Confirmada</option>
                 <option value="cancelled">Cancelada</option>
@@ -137,7 +186,11 @@ export default function MeetupEditor({ meetup, onClose, onSaved }: MeetupEditorP
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className={labelCls}>Especie objetivo</label>
-              <input value={form.targetSpecies} onChange={(e) => set('targetSpecies', e.target.value)} className={field} />
+              <input
+                value={form.targetSpecies}
+                onChange={(e) => set('targetSpecies', e.target.value)}
+                className={field}
+              />
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Nivel</label>
@@ -151,14 +204,21 @@ export default function MeetupEditor({ meetup, onClose, onSaved }: MeetupEditorP
           </div>
           <div className="space-y-1">
             <label className={labelCls}>Notas</label>
-            <textarea value={form.notes} onChange={(e) => set('notes', e.target.value)} rows={3} className={`${field} resize-y`} />
+            <textarea
+              value={form.notes}
+              onChange={(e) => set('notes', e.target.value)}
+              rows={3}
+              className={`${field} resize-y`}
+            />
           </div>
 
           {meetup.rsvps.length > 0 && (
             <div className="border border-ink/10 rounded-lg p-3 space-y-1.5 bg-paper">
               <p className={labelCls}>Apuntados ({meetup.rsvps.length})</p>
               {meetup.rsvps.map((r) => (
-                <p key={r.id} className="text-xs text-ink/70">{r.name} · {r.places} plaza(s)</p>
+                <p key={r.id} className="text-xs text-ink/70">
+                  {r.name} · {r.places} plaza(s)
+                </p>
               ))}
             </div>
           )}
@@ -167,8 +227,14 @@ export default function MeetupEditor({ meetup, onClose, onSaved }: MeetupEditorP
         </div>
 
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-ink/[0.07] sticky bottom-0 bg-white">
-          <button onClick={onClose} className="text-sm font-semibold text-ink/60 hover:text-ink px-4 py-2.5">Cancelar</button>
-          <button onClick={save} disabled={saving} className="bg-ink text-paper hover:bg-accent font-bold text-sm px-6 py-2.5 border border-ink/10 rounded-xl transition-colors disabled:opacity-40">
+          <button onClick={onClose} className="text-sm font-semibold text-ink/60 hover:text-ink px-4 py-2.5">
+            Cancelar
+          </button>
+          <button
+            onClick={save}
+            disabled={saving}
+            className="bg-ink text-paper hover:bg-accent font-bold text-sm px-6 py-2.5 border border-ink/10 rounded-xl transition-colors disabled:opacity-40"
+          >
             {saving ? 'Guardando…' : 'Guardar'}
           </button>
         </div>

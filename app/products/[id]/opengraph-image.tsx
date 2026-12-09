@@ -29,72 +29,79 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const titleSize = title.length > 64 ? 62 : title.length > 40 ? 78 : 96
 
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          background: PAPER,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: 56,
-          border: `16px solid ${INK}`,
-          boxSizing: 'border-box',
-          fontFamily: 'sans-serif',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <Boya tamano={44} />
-            <div style={{ fontSize: 30, fontWeight: 800, color: INK, letterSpacing: -1, display: 'flex' }}>
-              Pesca<span style={{ color: ACCENT }}>Plus</span>
-            </div>
-          </div>
-          <div
-            style={{
-              background: INK,
-              color: PAPER,
-              fontSize: 24,
-              fontWeight: 800,
-              padding: '10px 22px',
-              textTransform: 'uppercase',
-              letterSpacing: 1,
-            }}
-          >
-            {modality}
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        background: PAPER,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: 56,
+        border: `16px solid ${INK}`,
+        boxSizing: 'border-box',
+        fontFamily: 'sans-serif',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <Boya tamano={44} />
+          <div style={{ fontSize: 30, fontWeight: 800, color: INK, letterSpacing: -1, display: 'flex' }}>
+            Pesca<span style={{ color: ACCENT }}>Plus</span>
           </div>
         </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 1050 }}>
-          <div style={{ fontSize: titleSize, fontWeight: 900, color: INK, lineHeight: 1.02, letterSpacing: -2, display: 'flex' }}>
-            {title}
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-          {price ? (
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-              <div style={{ fontSize: 84, fontWeight: 900, color: INK, letterSpacing: -2 }}>{price}</div>
-            </div>
-          ) : (
-            <div />
-          )}
-          <div
-            style={{
-              background: ACCENT,
-              color: PAPER,
-              fontSize: 28,
-              fontWeight: 800,
-              padding: '14px 26px',
-              textTransform: 'uppercase',
-            }}
-          >
-            Ver ficha →
-          </div>
+        <div
+          style={{
+            background: INK,
+            color: PAPER,
+            fontSize: 24,
+            fontWeight: 800,
+            padding: '10px 22px',
+            textTransform: 'uppercase',
+            letterSpacing: 1,
+          }}
+        >
+          {modality}
         </div>
       </div>
-    ),
+
+      <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 1050 }}>
+        <div
+          style={{
+            fontSize: titleSize,
+            fontWeight: 900,
+            color: INK,
+            lineHeight: 1.02,
+            letterSpacing: -2,
+            display: 'flex',
+          }}
+        >
+          {title}
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        {price ? (
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+            <div style={{ fontSize: 84, fontWeight: 900, color: INK, letterSpacing: -2 }}>{price}</div>
+          </div>
+        ) : (
+          <div />
+        )}
+        <div
+          style={{
+            background: ACCENT,
+            color: PAPER,
+            fontSize: 28,
+            fontWeight: 800,
+            padding: '14px 26px',
+            textTransform: 'uppercase',
+          }}
+        >
+          Ver ficha →
+        </div>
+      </div>
+    </div>,
     { ...size },
   )
 }

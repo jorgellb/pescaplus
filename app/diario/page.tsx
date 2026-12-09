@@ -14,12 +14,15 @@ export default function DiarioPage() {
     <Layout>
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">● Herramienta de pescador</p>
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">
+            ● Herramienta de pescador
+          </p>
           <h1 className="font-display uppercase text-4xl sm:text-5xl leading-[1.02] text-ink">Diario de capturas</h1>
           <p className="text-ink/60 text-sm max-w-2xl mt-3">
             Apunta cada captura y deja que el diario cruce tus salidas con la astronomía del día: fase lunar, actividad
-            solunar y coeficiente de marea. A partir de tres capturas verás <strong className="text-ink">tus propios
-            patrones</strong>. Privado de verdad: todo se guarda en tu navegador y no se envía a ningún servidor.
+            solunar y coeficiente de marea. A partir de tres capturas verás{' '}
+            <strong className="text-ink">tus propios patrones</strong>. Privado de verdad: todo se guarda en tu
+            navegador y no se envía a ningún servidor.
           </p>
         </div>
       </section>

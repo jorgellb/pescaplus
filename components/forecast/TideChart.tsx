@@ -3,7 +3,15 @@ import { fmtTime } from '@/lib/solunar-format'
 import { INK, ACCENT } from '@/lib/forecast-format'
 
 /** Smooth tide curve for one day, interpolated (cosine) between the extremes. */
-export default function TideChart({ extremes, dayStart, now }: { extremes: TideExtreme[]; dayStart: number; now: number }) {
+export default function TideChart({
+  extremes,
+  dayStart,
+  now,
+}: {
+  extremes: TideExtreme[]
+  dayStart: number
+  now: number
+}) {
   if (extremes.length < 2) return null
   const W = 720
   const H = 170
@@ -39,7 +47,7 @@ export default function TideChart({ extremes, dayStart, now }: { extremes: TideE
       }
     }
     const f = (t - a.time) / (b.time - a.time)
-    return a.height + (b.height - a.height) * (1 - Math.cos(Math.PI * f)) / 2
+    return a.height + ((b.height - a.height) * (1 - Math.cos(Math.PI * f))) / 2
   }
 
   const N = 96
@@ -59,22 +67,55 @@ export default function TideChart({ extremes, dayStart, now }: { extremes: TideE
       {dayExtremes.map((e, i) => (
         <g key={i}>
           <circle cx={x(e.time)} cy={y(e.height)} r={3.5} fill={ACCENT} />
-          <text x={x(e.time)} y={e.type === 'alta' ? y(e.height) - 7 : y(e.height) + 15} textAnchor="middle" fontSize={10} fontFamily="monospace" fill={INK} fillOpacity={0.75}>
+          <text
+            x={x(e.time)}
+            y={e.type === 'alta' ? y(e.height) - 7 : y(e.height) + 15}
+            textAnchor="middle"
+            fontSize={10}
+            fontFamily="monospace"
+            fill={INK}
+            fillOpacity={0.75}
+          >
             {fmtTime(e.time)}
           </text>
-          <text x={x(e.time)} y={e.type === 'alta' ? y(e.height) - 18 : y(e.height) + 26} textAnchor="middle" fontSize={8} fontFamily="monospace" fill={INK} fillOpacity={0.4}>
+          <text
+            x={x(e.time)}
+            y={e.type === 'alta' ? y(e.height) - 18 : y(e.height) + 26}
+            textAnchor="middle"
+            fontSize={8}
+            fontFamily="monospace"
+            fill={INK}
+            fillOpacity={0.4}
+          >
             {e.height.toFixed(1)}m
           </text>
         </g>
       ))}
       {now >= dayStart && now <= dayEnd && (
         <>
-          <line x1={x(now)} x2={x(now)} y1={padT} y2={padT + innerH} stroke={ACCENT} strokeWidth={1.5} strokeDasharray="3 3" />
+          <line
+            x1={x(now)}
+            x2={x(now)}
+            y1={padT}
+            y2={padT + innerH}
+            stroke={ACCENT}
+            strokeWidth={1.5}
+            strokeDasharray="3 3"
+          />
           <circle cx={x(now)} cy={y(interp(now))} r={4} fill={ACCENT} stroke="#ffffff" strokeWidth={1.5} />
         </>
       )}
       {[0, 6, 12, 18, 24].map((hh) => (
-        <text key={hh} x={x(dayStart + hh * 3600000)} y={H - 6} textAnchor="middle" fontSize={10} fontFamily="monospace" fill={INK} fillOpacity={0.45}>
+        <text
+          key={hh}
+          x={x(dayStart + hh * 3600000)}
+          y={H - 6}
+          textAnchor="middle"
+          fontSize={10}
+          fontFamily="monospace"
+          fill={INK}
+          fillOpacity={0.45}
+        >
           {String(hh % 24).padStart(2, '0')}
         </text>
       ))}

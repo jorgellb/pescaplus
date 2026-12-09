@@ -16,7 +16,20 @@ export const metadata: Metadata = {
 }
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
-const MONTH_NAMES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const MONTH_NAMES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+]
 
 export default function CalendarioPage() {
   const today = todayMadridISO()
@@ -25,7 +38,8 @@ export default function CalendarioPage() {
   // Weekday of day 1 (Mon = 0 … Sun = 6)
   const firstWeekday = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7
 
-  const cells: ({ iso: string; day: number; illum: number; phase: number; prime: boolean; isToday: boolean } | null)[] = []
+  const cells: ({ iso: string; day: number; illum: number; phase: number; prime: boolean; isToday: boolean } | null)[] =
+    []
   for (let i = 0; i < firstWeekday; i++) cells.push(null)
   for (let day = 1; day <= daysInMonth; day++) {
     const iso = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`
@@ -47,12 +61,19 @@ export default function CalendarioPage() {
     <Layout>
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">● Herramienta de pescador</p>
-          <h1 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[1.02] text-ink">Calendario del pescador</h1>
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">
+            ● Herramienta de pescador
+          </p>
+          <h1 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[1.02] text-ink">
+            Calendario del pescador
+          </h1>
           <p className="text-ink/60 text-sm max-w-2xl mt-3">
-            Fases lunares del mes, los mejores días según la luna y los mejores meses para pescar cada especie. Planifica
-            tus salidas y combínalo con las{' '}
-            <Link href="/mejores-horas" className="text-accent underline">mejores horas de pesca</Link> de tu zona.
+            Fases lunares del mes, los mejores días según la luna y los mejores meses para pescar cada especie.
+            Planifica tus salidas y combínalo con las{' '}
+            <Link href="/mejores-horas" className="text-accent underline">
+              mejores horas de pesca
+            </Link>{' '}
+            de tu zona.
           </p>
         </div>
       </section>
@@ -65,7 +86,12 @@ export default function CalendarioPage() {
           </h2>
           <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
             {WEEKDAYS.map((w) => (
-              <div key={w} className="text-center font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 py-1">{w}</div>
+              <div
+                key={w}
+                className="text-center font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 py-1"
+              >
+                {w}
+              </div>
             ))}
             {cells.map((c, i) =>
               c === null ? (
@@ -74,7 +100,11 @@ export default function CalendarioPage() {
                 <div
                   key={c.iso}
                   className={`aspect-square rounded-xl border flex flex-col items-center justify-center gap-0.5 ${
-                    c.isToday ? 'border-accent bg-accent/10' : c.prime ? 'border-accent/30 bg-accent/[0.04]' : 'border-ink/[0.07] bg-paper'
+                    c.isToday
+                      ? 'border-accent bg-accent/10'
+                      : c.prime
+                        ? 'border-accent/30 bg-accent/[0.04]'
+                        : 'border-ink/[0.07] bg-paper'
                   }`}
                 >
                   <span className="text-[11px] font-bold text-ink/60">{c.day}</span>
@@ -84,33 +114,42 @@ export default function CalendarioPage() {
             )}
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[12px] text-ink/60">
-            <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded border border-accent bg-accent/10" /> Hoy</span>
-            <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded border border-accent/30 bg-accent/[0.04]" /> Mejores días (luna nueva o llena)</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded border border-accent bg-accent/10" /> Hoy
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded border border-accent/30 bg-accent/[0.04]" /> Mejores días (luna nueva o
+              llena)
+            </span>
           </div>
           {primeDays.length > 0 && (
             <p className="text-sm text-ink/70">
               Los días de <strong>luna nueva y llena</strong> concentran la mayor actividad solunar. Este mes destacan:{' '}
-              <span className="font-bold text-ink">
-                {primeDays.map((c) => c.day).join(', ')}
-              </span>{' '}
-              de {MONTH_NAMES[currentMonthIdx]}.
+              <span className="font-bold text-ink">{primeDays.map((c) => c.day).join(', ')}</span> de{' '}
+              {MONTH_NAMES[currentMonthIdx]}.
             </p>
           )}
         </div>
 
         {/* Best months by species */}
         <div className="space-y-4">
-          <h2 className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3">Mejores meses por especie</h2>
+          <h2 className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3">
+            Mejores meses por especie
+          </h2>
           <div className="space-y-3">
             {SPECIES_SEASONS.map((sp) => (
               <div key={sp.name} className="border border-ink/[0.07] rounded-xl bg-paper p-4">
                 <div className="flex items-center justify-between gap-3 mb-2">
                   <h3 className="font-bold text-ink">
                     {/* A la FICHA, no a la tienda: quien mira el calendario está decidiendo
-                      * a qué ir, no qué comprar todavía. */}
-                    <Link href={`/especies/${sp.id}`} className="hover:text-accent transition-colors">{sp.name}</Link>
+                     * a qué ir, no qué comprar todavía. */}
+                    <Link href={`/especies/${sp.id}`} className="hover:text-accent transition-colors">
+                      {sp.name}
+                    </Link>
                   </h3>
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-ink/60">{sp.water === 'mar' ? 'Mar' : 'Agua dulce'}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-ink/60">
+                    {sp.water === 'mar' ? 'Mar' : 'Agua dulce'}
+                  </span>
                 </div>
                 <div className="grid grid-cols-12 gap-1 mb-2">
                   {MONTHS_ABBR.map((mo, idx) => {
@@ -133,7 +172,9 @@ export default function CalendarioPage() {
               </div>
             ))}
           </div>
-          <p className="text-[12px] text-ink/60">La franja resaltada marca el mes actual. Orientativo para planificar.</p>
+          <p className="text-[12px] text-ink/60">
+            La franja resaltada marca el mes actual. Orientativo para planificar.
+          </p>
         </div>
 
         {/* Vedas note */}
@@ -141,14 +182,20 @@ export default function CalendarioPage() {
           <h2 className="font-display uppercase text-2xl text-ink leading-none">Vedas, tallas y licencias</h2>
           <p className="text-[15px] text-ink/80 leading-relaxed">
             Las <strong>vedas</strong> (épocas de veda de freza), las <strong>tallas mínimas</strong> y la{' '}
-            <strong>licencia de pesca</strong> las regula <strong>cada comunidad autónoma</strong>, por lo que cambian según
-            dónde pesques. Antes de salir, comprueba siempre la normativa vigente de tu comunidad y del coto o tramo
-            concreto. Pescar de forma responsable protege el recurso para todos.
+            <strong>licencia de pesca</strong> las regula <strong>cada comunidad autónoma</strong>, por lo que cambian
+            según dónde pesques. Antes de salir, comprueba siempre la normativa vigente de tu comunidad y del coto o
+            tramo concreto. Pescar de forma responsable protege el recurso para todos.
           </p>
           <p className="text-sm text-ink/60">
             ¿Dudas sobre qué equipo necesitas para una especie o temporada? Pregunta a nuestro{' '}
-            <Link href="/advice" className="text-accent underline">asesor de pesca</Link> o revisa nuestras{' '}
-            <Link href="/guias" className="text-accent underline">guías</Link>.
+            <Link href="/advice" className="text-accent underline">
+              asesor de pesca
+            </Link>{' '}
+            o revisa nuestras{' '}
+            <Link href="/guias" className="text-accent underline">
+              guías
+            </Link>
+            .
           </p>
         </div>
       </section>

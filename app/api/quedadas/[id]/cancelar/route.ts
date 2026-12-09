@@ -17,7 +17,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
   try {
     const ok = await cancelMeetup(id, parsed.data.manageToken)
-    if (!ok) return NextResponse.json({ success: false, error: 'No autorizado o quedada inexistente.' }, { status: 403 })
+    if (!ok)
+      return NextResponse.json({ success: false, error: 'No autorizado o quedada inexistente.' }, { status: 403 })
     return NextResponse.json({ success: true })
   } catch (error) {
     return NextResponse.json({ success: false, error: (error as Error).message }, { status: 500 })

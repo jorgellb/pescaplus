@@ -227,7 +227,9 @@ export function descripcionDeTipo(nombre: string, modelos: number, desde: number
   // «Los más elegidos» y «compara» solo tienen sentido con dos o más.
   const frases = [
     `${nombre}: ${resumenDeTipo(modelos, desde)}.`,
-    ...(modelos > 1 && destacados.length > 1 ? [`Los más elegidos: ${enumerar(destacados.map((d) => recortarPorPalabras(d, 38)))}.`] : []),
+    ...(modelos > 1 && destacados.length > 1
+      ? [`Los más elegidos: ${enumerar(destacados.map((d) => recortarPorPalabras(d, 38)))}.`]
+      : []),
     ...(modelos > 1 ? ['Compara y elige el tuyo.'] : []),
   ]
   let salida = ''

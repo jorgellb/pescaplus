@@ -6,7 +6,8 @@ import { rateLimit, clientIp, tooManyRequests } from '@/lib/rate-limit'
 import { logAdminAction } from '@/lib/admin-audit'
 
 export async function GET(request: NextRequest) {
-  if (!isRequestAuthenticated(request)) return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
+  if (!isRequestAuthenticated(request))
+    return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
   const users = await adminListUsers()
   return NextResponse.json({ success: true, users })
 }
@@ -19,7 +20,8 @@ const createSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
-  if (!isRequestAuthenticated(request)) return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
+  if (!isRequestAuthenticated(request))
+    return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
   const ip = clientIp(request)
   const limit = rateLimit(`admin-mutate:${ip}`, 60, 60_000)
   if (!limit.ok) return tooManyRequests(limit.retryAfter)

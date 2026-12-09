@@ -72,7 +72,9 @@ export function useTrackRecorder(sondaActual?: () => number | null) {
   // En un efecto y no en el cuerpo del render: escribir una referencia mientras
   // React renderiza no es seguro con el render concurrente. Al manejador del GPS
   // le vale igual, porque se dispara mucho después de cualquier render.
-  useEffect(() => { sonda.current = sondaActual }, [sondaActual])
+  useEffect(() => {
+    sonda.current = sondaActual
+  }, [sondaActual])
 
   // Se lee al crear el estado, no en un efecto: es un hecho del aparato, y así
   // no hay un primer render que diga "no hay nada" antes de encontrarlo.
@@ -103,7 +105,9 @@ export function useTrackRecorder(sondaActual?: () => number | null) {
 
   const pedirWakeLock = useCallback(async () => {
     try {
-      const nav = navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } }
+      const nav = navigator as Navigator & {
+        wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> }
+      }
       if (!nav.wakeLock) return
       wakeLock.current = await nav.wakeLock.request('screen')
     } catch {
@@ -144,7 +148,10 @@ export function useTrackRecorder(sondaActual?: () => number | null) {
         setKnots(pos.coords.speed != null && Number.isFinite(pos.coords.speed) ? pos.coords.speed * 1.94384 : null)
 
         const motivo = rejectReason(ultimoPunto.current, p)
-        if (motivo) { setWaiting(motivo); return }
+        if (motivo) {
+          setWaiting(motivo)
+          return
+        }
         setWaiting(null)
         ultimoPunto.current = p
         setPoints((prev) => {
@@ -177,23 +184,40 @@ export function useTrackRecorder(sondaActual?: () => number | null) {
     setError(null)
     setWaiting('esperando al GPS')
     setRecovered(false)
-    try { window.localStorage.removeItem(ALMACEN) } catch { /* da igual */ }
-    if (arrancarWatch()) { setStatus('grabando'); void pedirWakeLock() }
+    try {
+      window.localStorage.removeItem(ALMACEN)
+    } catch {
+      /* da igual */
+    }
+    if (arrancarWatch()) {
+      setStatus('grabando')
+      void pedirWakeLock()
+    }
   }, [arrancarWatch, pedirWakeLock])
 
   /** Retomar la grabación que quedó a medias tras una recarga. */
   const retomar = useCallback(() => {
     const guardado = leerGuardado()
-    if (!guardado) { setRecovered(false); return }
+    if (!guardado) {
+      setRecovered(false)
+      return
+    }
     setPoints(guardado.points)
     ultimoPunto.current = guardado.points[guardado.points.length - 1] ?? null
     setRecovered(false)
     setError(null)
-    if (arrancarWatch()) { setStatus('grabando'); void pedirWakeLock() }
+    if (arrancarWatch()) {
+      setStatus('grabando')
+      void pedirWakeLock()
+    }
   }, [arrancarWatch, pedirWakeLock])
 
   const descartarRecuperada = useCallback(() => {
-    try { window.localStorage.removeItem(ALMACEN) } catch { /* da igual */ }
+    try {
+      window.localStorage.removeItem(ALMACEN)
+    } catch {
+      /* da igual */
+    }
     setRecovered(false)
   }, [])
 
@@ -201,13 +225,19 @@ export function useTrackRecorder(sondaActual?: () => number | null) {
     parar()
     setStatus('pausa')
     setWaiting(null)
-    setPoints((p) => { persistir(p, true); return p })
+    setPoints((p) => {
+      persistir(p, true)
+      return p
+    })
   }, [parar, persistir])
 
   const continuar = useCallback(() => {
     // Tras una pausa el barco puede haberse movido: no se une el tramo nuevo con
     // el viejo a ciegas, se deja que el filtro decida como con cualquier punto.
-    if (arrancarWatch()) { setStatus('grabando'); void pedirWakeLock() }
+    if (arrancarWatch()) {
+      setStatus('grabando')
+      void pedirWakeLock()
+    }
   }, [arrancarWatch, pedirWakeLock])
 
   /** Cierra la grabación y devuelve los puntos para guardarlos. */
@@ -222,7 +252,11 @@ export function useTrackRecorder(sondaActual?: () => number | null) {
   const limpiar = useCallback(() => {
     setPoints([])
     ultimoPunto.current = null
-    try { window.localStorage.removeItem(ALMACEN) } catch { /* da igual */ }
+    try {
+      window.localStorage.removeItem(ALMACEN)
+    } catch {
+      /* da igual */
+    }
   }, [])
 
   // El bloqueo de pantalla se pierde al minimizar; hay que volver a pedirlo.

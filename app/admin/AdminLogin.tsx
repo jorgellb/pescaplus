@@ -43,9 +43,7 @@ export default function AdminLogin({ usingDefaultPassword }: { usingDefaultPassw
               Pesca<span className="text-accent">Plus</span>
             </span>
           </div>
-          <p className="text-xs font-bold uppercase tracking-widest text-accent">
-            Panel de administración
-          </p>
+          <p className="text-xs font-bold uppercase tracking-widest text-accent">Panel de administración</p>
         </div>
 
         <form
@@ -68,9 +66,7 @@ export default function AdminLogin({ usingDefaultPassword }: { usingDefaultPassw
           </div>
 
           {error && (
-            <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-              {error}
-            </p>
+            <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">{error}</p>
           )}
 
           <button
@@ -84,15 +80,19 @@ export default function AdminLogin({ usingDefaultPassword }: { usingDefaultPassw
           {usingDefaultPassword && (
             <p className="text-[11px] text-amber-400/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 leading-relaxed inline-flex items-start gap-1.5">
               <Icon name="warning" className="w-3.5 h-3.5 shrink-0 mt-0.5" strokeWidth={2} />
-              <span>No hay <code className="font-mono">ADMIN_PASSWORD</code> configurada. Contraseña de
-              desarrollo: <code className="font-mono font-bold">pescaplus-admin</code>. Define
-              <code className="font-mono"> ADMIN_PASSWORD</code> antes de desplegar.</span>
+              <span>
+                No hay <code className="font-mono">ADMIN_PASSWORD</code> configurada. Contraseña de desarrollo:{' '}
+                <code className="font-mono font-bold">pescaplus-admin</code>. Define
+                <code className="font-mono"> ADMIN_PASSWORD</code> antes de desplegar.
+              </span>
             </p>
           )}
         </form>
 
         <p className="text-center text-xs text-ink/60">
-          <Link href="/" className="hover:text-accent transition-colors">← Volver a la tienda</Link>
+          <Link href="/" className="hover:text-accent transition-colors">
+            ← Volver a la tienda
+          </Link>
         </p>
       </div>
     </div>

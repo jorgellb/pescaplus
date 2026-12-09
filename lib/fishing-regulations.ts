@@ -17,7 +17,11 @@ export interface RegionRegulation {
 export const REGULATIONS_REVIEWED = 'julio de 2026'
 
 export const REGION_REGULATIONS: RegionRegulation[] = [
-  { region: 'Andalucía', authority: 'Junta de Andalucía', licenseUrl: 'https://www.juntadeandalucia.es/organismos/agriculturapescaaguaydesarrollorural.html' },
+  {
+    region: 'Andalucía',
+    authority: 'Junta de Andalucía',
+    licenseUrl: 'https://www.juntadeandalucia.es/organismos/agriculturapescaaguaydesarrollorural.html',
+  },
   { region: 'Galicia', authority: 'Xunta de Galicia (Consellería do Mar)', licenseUrl: 'https://mar.xunta.gal' },
   { region: 'Asturias', authority: 'Principado de Asturias', licenseUrl: 'https://www.asturias.es' },
   { region: 'Cantabria', authority: 'Gobierno de Cantabria', licenseUrl: 'https://www.cantabria.es' },

@@ -17,7 +17,11 @@ describe('capa normativa — los tres estados', () => {
   })
 
   it('coordenadas inválidas tampoco producen un "estás fuera"', async () => {
-    for (const [lat, lon] of [[NaN, 0], [0, NaN], [999, 999]] as const) {
+    for (const [lat, lon] of [
+      [NaN, 0],
+      [0, NaN],
+      [999, 999],
+    ] as const) {
       const r = await checkPoint(lat, lon)
       expect(r.coverage).not.toBe('outside')
     }

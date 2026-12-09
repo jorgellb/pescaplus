@@ -16,13 +16,19 @@ function mem() {
   return g.__pescaplusCheckins
 }
 
-export async function getCheckinStatus(spotSlug: string, dateISO: string, userId: string | null): Promise<CheckinStatus> {
+export async function getCheckinStatus(
+  spotSlug: string,
+  dateISO: string,
+  userId: string | null,
+): Promise<CheckinStatus> {
   if (isDatabaseConfigured()) {
     try {
       const { prisma } = await import('@/lib/prisma')
       const [count, mine] = await Promise.all([
         prisma.spotCheckin.count({ where: { spotSlug, dateISO } }),
-        userId ? prisma.spotCheckin.findUnique({ where: { userId_spotSlug_dateISO: { userId, spotSlug, dateISO } } }) : null,
+        userId
+          ? prisma.spotCheckin.findUnique({ where: { userId_spotSlug_dateISO: { userId, spotSlug, dateISO } } })
+          : null,
       ])
       return { count, going: !!mine }
     } catch (error) {
@@ -39,7 +45,9 @@ export async function toggleCheckin(userId: string, spotSlug: string, dateISO: s
   if (isDatabaseConfigured()) {
     const { prisma } = await import('@/lib/prisma')
     try {
-      const existing = await prisma.spotCheckin.findUnique({ where: { userId_spotSlug_dateISO: { userId, spotSlug, dateISO } } })
+      const existing = await prisma.spotCheckin.findUnique({
+        where: { userId_spotSlug_dateISO: { userId, spotSlug, dateISO } },
+      })
       if (existing) await prisma.spotCheckin.delete({ where: { id: existing.id } })
       else await prisma.spotCheckin.create({ data: { userId, spotSlug, dateISO } })
       const count = await prisma.spotCheckin.count({ where: { spotSlug, dateISO } })

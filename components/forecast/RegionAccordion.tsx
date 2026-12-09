@@ -9,8 +9,18 @@ import { regionSlug } from '@/lib/region-slug'
  */
 
 const COASTAL_ORDER = [
-  'Galicia', 'Asturias', 'Cantabria', 'País Vasco', 'Andalucía', 'Murcia',
-  'Comunidad Valenciana', 'Cataluña', 'Baleares', 'Canarias', 'Ceuta', 'Melilla',
+  'Galicia',
+  'Asturias',
+  'Cantabria',
+  'País Vasco',
+  'Andalucía',
+  'Murcia',
+  'Comunidad Valenciana',
+  'Cataluña',
+  'Baleares',
+  'Canarias',
+  'Ceuta',
+  'Melilla',
 ]
 
 function groups(): { region: string; spots: FishingSpot[]; coastal: boolean }[] {

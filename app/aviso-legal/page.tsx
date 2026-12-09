@@ -16,8 +16,8 @@ export default function AvisoLegalPage() {
       <p>
         En cumplimiento de la Ley 34/2002 de Servicios de la Sociedad de la Información y de Comercio Electrónico
         (LSSI-CE), se informa de que este sitio web (en adelante, «PescaPlus») es titularidad de{' '}
-        <strong>Jorge Luis López Barrio</strong>, con NIF{' '}
-        <strong>05298279E</strong> y domicilio en <strong>[dirección]</strong>. Puedes contactar a través de nuestro{' '}
+        <strong>Jorge Luis López Barrio</strong>, con NIF <strong>05298279E</strong> y domicilio en{' '}
+        <strong>[dirección]</strong>. Puedes contactar a través de nuestro{' '}
         <Link href="/contacto">formulario de contacto</Link>.
       </p>
 
@@ -30,9 +30,12 @@ export default function AvisoLegalPage() {
       <h2>3. Enlaces de afiliados</h2>
       <p>
         Algunos enlaces de este sitio son de afiliados: si compras a través de ellos, PescaPlus puede percibir una
-        comisión sin ningún coste adicional para ti. <strong>La compra, el pago, el envío y las devoluciones se realizan
-        directamente en la tienda del vendedor</strong>, sujetos a sus propias condiciones. PescaPlus no vende ni envía
-        productos directamente y no interviene en la relación contractual entre el usuario y el vendedor final.
+        comisión sin ningún coste adicional para ti.{' '}
+        <strong>
+          La compra, el pago, el envío y las devoluciones se realizan directamente en la tienda del vendedor
+        </strong>
+        , sujetos a sus propias condiciones. PescaPlus no vende ni envía productos directamente y no interviene en la
+        relación contractual entre el usuario y el vendedor final.
       </p>
 
       <h2>4. Precios y disponibilidad</h2>

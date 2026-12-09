@@ -35,11 +35,31 @@ const USUARIOS = `SELECT id FROM "User" WHERE email LIKE '%@x.es'`
 
 /** En orden de borrado: primero lo que cuelga de lo demás. `esperadas` = lo contado el 2026-11-10. */
 const TABLAS = [
-  { tabla: 'Review', donde: `${VENTANAS} AND "authorUserId" IN (${USUARIOS})`, esperadas: 3, muestra: `"operatorId", rating, "publishedAt"` },
-  { tabla: 'Charter', donde: `${VENTANAS} AND "operatorId" IN (SELECT id FROM "Operator" WHERE ${VENTANAS})`, esperadas: 18, muestra: `"spotSlug", "dateISO", status` },
+  {
+    tabla: 'Review',
+    donde: `${VENTANAS} AND "authorUserId" IN (${USUARIOS})`,
+    esperadas: 3,
+    muestra: `"operatorId", rating, "publishedAt"`,
+  },
+  {
+    tabla: 'Charter',
+    donde: `${VENTANAS} AND "operatorId" IN (SELECT id FROM "Operator" WHERE ${VENTANAS})`,
+    esperadas: 18,
+    muestra: `"spotSlug", "dateISO", status`,
+  },
   { tabla: 'Operator', donde: VENTANAS, esperadas: 14, muestra: `name, email, "spotSlug", verified` },
-  { tabla: 'Meetup', donde: VENTANAS, esperadas: 49, muestra: `"hostName", "hostContact", "spotSlug", "dateISO", status` },
-  { tabla: 'CatchReport', donde: `${VENTANAS} AND "spotSlug" = 'tarifa'`, esperadas: 79, muestra: `"spotSlug", "speciesId", "dateISO", qty` },
+  {
+    tabla: 'Meetup',
+    donde: VENTANAS,
+    esperadas: 49,
+    muestra: `"hostName", "hostContact", "spotSlug", "dateISO", status`,
+  },
+  {
+    tabla: 'CatchReport',
+    donde: `${VENTANAS} AND "spotSlug" = 'tarifa'`,
+    esperadas: 79,
+    muestra: `"spotSlug", "speciesId", "dateISO", qty`,
+  },
   { tabla: 'ForecastCheck', donde: VENTANAS, esperadas: 11, muestra: `"spotSlug", "dateISO", "predWindKmh"` },
   { tabla: 'LoginToken', donde: `email LIKE '%@x.es'`, esperadas: null, muestra: `email` },
   { tabla: 'User', donde: `email LIKE '%@x.es'`, esperadas: 14, muestra: `email, "createdAt"` },
@@ -56,11 +76,13 @@ function copiaReciente() {
   const dir = 'copias'
   if (!existsSync(dir)) return null
   const limite = Date.now() - 2 * 60 * 60 * 1000
-  return readdirSync(dir)
-    .map((d) => join(dir, d))
-    .filter((d) => existsSync(join(d, 'manifiesto.json')) && statSync(join(d, 'manifiesto.json')).mtimeMs > limite)
-    .sort()
-    .pop() ?? null
+  return (
+    readdirSync(dir)
+      .map((d) => join(dir, d))
+      .filter((d) => existsSync(join(d, 'manifiesto.json')) && statSync(join(d, 'manifiesto.json')).mtimeMs > limite)
+      .sort()
+      .pop() ?? null
+  )
 }
 
 if (BORRAR) {
@@ -91,7 +113,9 @@ try {
     const n = rows[0].n
     const ok = t.esperadas === null || n === t.esperadas
     if (!ok) cuadra = false
-    console.log(`  ${ok ? '✓' : '✗'} ${t.tabla.padEnd(14)} ${String(n).padStart(3)}${t.esperadas === null ? '' : `  (esperadas ${t.esperadas})`}`)
+    console.log(
+      `  ${ok ? '✓' : '✗'} ${t.tabla.padEnd(14)} ${String(n).padStart(3)}${t.esperadas === null ? '' : `  (esperadas ${t.esperadas})`}`,
+    )
     const { rows: m } = await db.query(`SELECT ${t.muestra} FROM "${t.tabla}" WHERE ${t.donde} LIMIT 3`)
     for (const fila of m) console.log(`        ${JSON.stringify(fila)}`)
   }

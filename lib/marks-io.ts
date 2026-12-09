@@ -43,13 +43,25 @@ const KNOWN_TYPES = new Set(['caladero', 'bajo', 'naufragio', 'boya', 'rampa', '
  */
 const SIMBOLOS: Record<string, string> = {
   // Garmin
-  'shipwreck': 'naufragio', 'wreck': 'naufragio', 'anchor': 'boya', 'buoy': 'boya',
-  'boat ramp': 'rampa', 'fishing area': 'caladero', 'fish': 'caladero',
-  'danger area': 'peligro', 'shallow water': 'bajo', 'reef': 'bajo', 'rock': 'bajo',
+  shipwreck: 'naufragio',
+  wreck: 'naufragio',
+  anchor: 'boya',
+  buoy: 'boya',
+  'boat ramp': 'rampa',
+  'fishing area': 'caladero',
+  fish: 'caladero',
+  'danger area': 'peligro',
+  'shallow water': 'bajo',
+  reef: 'bajo',
+  rock: 'bajo',
   // Lowrance / Simrad / B&G
-  'wpt_wreck': 'naufragio', 'wpt_fish': 'caladero', 'wpt_danger': 'peligro',
+  wpt_wreck: 'naufragio',
+  wpt_fish: 'caladero',
+  wpt_danger: 'peligro',
   // Humminbird / Raymarine
-  'fishing spot': 'caladero', 'rocks': 'bajo', 'diver down': 'peligro',
+  'fishing spot': 'caladero',
+  rocks: 'bajo',
+  'diver down': 'peligro',
 }
 
 function tipoDe(raw: string): string {
@@ -63,8 +75,11 @@ function tipoDe(raw: string): string {
 function limpiarTexto(v: string): string {
   return v
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
     .replace(/&amp;/g, '&')
     .trim()
 }
@@ -102,8 +117,10 @@ export function parseGPX(xml: string, max = 5000): ParseResult {
     const body = m[3] ?? ''
     const lat = Number(atributo(attrs, 'lat'))
     const lon = Number(atributo(attrs, 'lon'))
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)
-      || Math.abs(lat) > 90 || Math.abs(lon) > 180) { descartados += 1; continue }
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+      descartados += 1
+      continue
+    }
 
     // Un mismo punto puede venir como <wpt> y repetido dentro de una <rte>.
     const clave = `${lat.toFixed(6)},${lon.toFixed(6)}`
@@ -119,7 +136,8 @@ export function parseGPX(xml: string, max = 5000): ParseResult {
     out.push({
       name: etiqueta(body, 'name') || 'Marca importada',
       type: tipo,
-      lat, lon,
+      lat,
+      lon,
       depthM: depth,
       // `cmt` es el comentario del aparato; muchos plotters no escriben `desc`.
       notes: etiqueta(body, 'desc') || etiqueta(body, 'cmt'),
@@ -151,7 +169,9 @@ export function parseCoord(raw: string): number {
   const limpio = s.replace(/[NSEWO]/gi, ' ').trim()
 
   const numeros = limpio
-    .replace(/[°º]/g, ' ').replace(/['′]/g, ' ').replace(/["″]/g, ' ')
+    .replace(/[°º]/g, ' ')
+    .replace(/['′]/g, ' ')
+    .replace(/["″]/g, ' ')
     .replace(/(\d),(\d)/g, '$1.$2')
     .split(/[\s,]+/)
     .filter(Boolean)
@@ -179,7 +199,10 @@ export function formatNautical(lat: number, lon: number): { lat: string; lon: st
     let grados = Math.floor(abs)
     let minutos = (abs - grados) * 60
     // 59,9999' redondea a 60,000': hay que subir el grado en vez de escribirlo.
-    if (Number(minutos.toFixed(3)) >= 60) { grados += 1; minutos = 0 }
+    if (Number(minutos.toFixed(3)) >= 60) {
+      grados += 1
+      minutos = 0
+    }
     const min = minutos.toFixed(3).replace('.', ',').padStart(6, '0')
     return `${String(grados).padStart(digitos, '0')}° ${min}' ${hemisferio}`
   }
@@ -218,12 +241,24 @@ function partir(linea: string, sep: string): string[] {
       while (i < linea.length) {
         if (linea[i] === '"') {
           // Dos comillas seguidas dentro del campo son una comilla literal.
-          if (linea[i + 1] === '"') { valor += '"'; i += 2 } else { i += 1; break }
-        } else { valor += linea[i]; i += 1 }
+          if (linea[i + 1] === '"') {
+            valor += '"'
+            i += 2
+          } else {
+            i += 1
+            break
+          }
+        } else {
+          valor += linea[i]
+          i += 1
+        }
       }
       while (i < linea.length && linea[i] !== sep) i += 1
     } else {
-      while (i < linea.length && linea[i] !== sep) { valor += linea[i]; i += 1 }
+      while (i < linea.length && linea[i] !== sep) {
+        valor += linea[i]
+        i += 1
+      }
       valor = valor.trim()
     }
     out.push(valor)
@@ -245,8 +280,10 @@ export function parseCSV(texto: string, max = 5000): ParseResult {
   if (lineas.length < 2) return { waypoints: [], format: 'csv', warnings: ['El archivo no tiene filas.'] }
 
   const cabecera = lineas[0]
-  const sep = [';', ',', '\t'].reduce((mejor, s) =>
-    partir(cabecera, s).length > partir(cabecera, mejor).length ? s : mejor, ',')
+  const sep = [';', ',', '\t'].reduce(
+    (mejor, s) => (partir(cabecera, s).length > partir(cabecera, mejor).length ? s : mejor),
+    ',',
+  )
 
   const cols = partir(cabecera, sep).map(normaliza)
   const idx: Record<string, number> = {}
@@ -255,7 +292,8 @@ export function parseCSV(texto: string, max = 5000): ParseResult {
   }
   if (idx.lat < 0 || idx.lon < 0) {
     return {
-      waypoints: [], format: 'csv',
+      waypoints: [],
+      format: 'csv',
       warnings: ['No se encuentran las columnas de latitud y longitud. Deben llamarse lat/latitud y lon/longitud.'],
     }
   }
@@ -267,14 +305,17 @@ export function parseCSV(texto: string, max = 5000): ParseResult {
     const campos = partir(linea, sep)
     const lat = parseCoord(campos[idx.lat] ?? '')
     const lon = parseCoord(campos[idx.lon] ?? '')
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)
-      || Math.abs(lat) > 90 || Math.abs(lon) > 180) { descartados += 1; continue }
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+      descartados += 1
+      continue
+    }
 
     const sonda = idx.depth >= 0 ? Number((campos[idx.depth] ?? '').replace(',', '.')) : NaN
     out.push({
       name: (idx.name >= 0 ? campos[idx.name] : '') || 'Marca importada',
       type: tipoDe(idx.type >= 0 ? (campos[idx.type] ?? '') : ''),
-      lat, lon,
+      lat,
+      lon,
       // Se acepta la sonda tanto positiva como negativa: cada aparato usa un
       // convenio y los dos significan lo mismo bajo el agua.
       depthM: Number.isFinite(sonda) && sonda !== 0 ? Math.abs(sonda) : null,
@@ -302,12 +343,15 @@ export function parseKML(xml: string, max = 5000): ParseResult {
     if (!coords) continue
     // KML va lon,lat[,alt] — al revés que casi todo lo demás.
     const [lon, lat, alt] = coords.split(/\s+/)[0].split(',').map(Number)
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)
-      || Math.abs(lat) > 90 || Math.abs(lon) > 180) { descartados += 1; continue }
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+      descartados += 1
+      continue
+    }
     out.push({
       name: etiqueta(body, 'name') || 'Marca importada',
       type: 'otro',
-      lat, lon,
+      lat,
+      lon,
       depthM: Number.isFinite(alt) && alt < 0 ? Math.abs(alt) : null,
       notes: etiqueta(body, 'description'),
       visibility: 'private',
@@ -343,8 +387,11 @@ export function parseMarks(texto: string, nombreArchivo = ''): ParseResult {
   if (formato === 'kml') return parseKML(limpio)
   if (formato === 'csv') return parseCSV(limpio)
   return {
-    waypoints: [], format: null,
-    warnings: ['No se reconoce el formato. Exporta desde tu sonda o GPS en GPX, o usa un CSV con columnas de latitud y longitud.'],
+    waypoints: [],
+    format: null,
+    warnings: [
+      'No se reconoce el formato. Exporta desde tu sonda o GPS en GPX, o usa un CSV con columnas de latitud y longitud.',
+    ],
   }
 }
 
@@ -372,21 +419,30 @@ export interface ExportMark {
 export function toCSV(marks: ExportMark[]): string {
   const num = (n: number, dec: number) => n.toFixed(dec).replace('.', ',')
   const campo = (v: string) => (/[";\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
-  const filas = marks.map((w) => [
-    campo(w.name), num(w.lat, 6), num(w.lon, 6),
-    w.depthM != null ? num(w.depthM, 1) : '',
-    campo(w.type), campo(w.notes ?? ''),
-  ].join(';'))
+  const filas = marks.map((w) =>
+    [
+      campo(w.name),
+      num(w.lat, 6),
+      num(w.lon, 6),
+      w.depthM != null ? num(w.depthM, 1) : '',
+      campo(w.type),
+      campo(w.notes ?? ''),
+    ].join(';'),
+  )
   // Con BOM: sin él, Excel abre las tildes como caracteres raros.
   return '﻿' + ['Nombre;Latitud;Longitud;Sonda;Tipo;Notas', ...filas].join('\r\n')
 }
 
 /** KML para Google Earth. La sonda va como altitud negativa, como en GPX. */
 export function toKML(marks: ExportMark[], nombre = 'Marcas de PescaPlus'): string {
-  const sitios = marks.map((w) => `    <Placemark>
+  const sitios = marks
+    .map(
+      (w) => `    <Placemark>
       <name>${esc(w.name)}</name>
 ${w.notes ? `      <description>${esc(w.notes)}</description>\n` : ''}      <Point><coordinates>${w.lon},${w.lat}${w.depthM != null ? `,${-Math.abs(w.depthM)}` : ''}</coordinates></Point>
-    </Placemark>`).join('\n')
+    </Placemark>`,
+    )
+    .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
@@ -402,8 +458,16 @@ ${sitios}
  * GPX" no le dice nada a quien tiene una sonda delante y ocho menús.
  */
 export const COMPATIBILIDAD: { formato: string; aparatos: string; nota?: string }[] = [
-  { formato: 'GPX', aparatos: 'Garmin (GPSMAP, echoMAP), Lowrance HDS y Elite, Simrad, B&G, Humminbird HELIX y SOLIX, Raymarine (LightHouse 3+), Furuno TZtouch, Navionics, C-MAP, OpenCPN' },
-  { formato: 'CSV', aparatos: 'Hojas de cálculo, programas de PC antiguos y aparatos que solo aceptan texto', nota: 'Con punto y coma y coma decimal, listo para Excel en español' },
+  {
+    formato: 'GPX',
+    aparatos:
+      'Garmin (GPSMAP, echoMAP), Lowrance HDS y Elite, Simrad, B&G, Humminbird HELIX y SOLIX, Raymarine (LightHouse 3+), Furuno TZtouch, Navionics, C-MAP, OpenCPN',
+  },
+  {
+    formato: 'CSV',
+    aparatos: 'Hojas de cálculo, programas de PC antiguos y aparatos que solo aceptan texto',
+    nota: 'Con punto y coma y coma decimal, listo para Excel en español',
+  },
   { formato: 'KML', aparatos: 'Google Earth y aplicaciones que lo admiten' },
 ]
 

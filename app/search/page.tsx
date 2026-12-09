@@ -15,11 +15,7 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic'
 
-export default async function SearchPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string }>
-}) {
+export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams
   const query = (q ?? '').trim()
 
@@ -81,13 +77,16 @@ export default async function SearchPage({
               ask={`Estoy buscando "${query}". ¿Qué me recomiendas y por qué?`}
               className="inline-flex items-center gap-2 self-start bg-accent text-paper px-4 py-2.5 text-xs font-semibold border border-ink/10 rounded-full shadow-hard hover-shift"
             >
-<Icon name="rod" className="w-4 h-4" strokeWidth={1.8} />Pregúntale a nuestro asesor
+              <Icon name="rod" className="w-4 h-4" strokeWidth={1.8} />
+              Pregúntale a nuestro asesor
             </AsesorButton>
           </div>
         )}
 
         {!query ? (
-          <p className="text-ink/60 text-sm">Escribe qué buscas —con tus palabras— y encontramos lo más relevante del catálogo.</p>
+          <p className="text-ink/60 text-sm">
+            Escribe qué buscas —con tus palabras— y encontramos lo más relevante del catálogo.
+          </p>
         ) : results.length === 0 ? (
           <div className="text-center py-16 border border-ink/10 rounded-xl shadow-hard bg-paper max-w-lg mx-auto px-8 space-y-4">
             <Icon name="search" className="w-12 h-12 mx-auto text-ink/40" strokeWidth={1.5} />
@@ -99,7 +98,8 @@ export default async function SearchPage({
               ask={`Estoy buscando "${query}". ¿Qué me recomiendas y por qué?`}
               className="inline-flex items-center gap-2 bg-ink text-paper px-5 py-2.5 text-sm font-semibold border border-ink/10 rounded-full hover:bg-accent transition-colors"
             >
-<Icon name="rod" className="w-4 h-4" strokeWidth={1.8} />Preguntar al asesor
+              <Icon name="rod" className="w-4 h-4" strokeWidth={1.8} />
+              Preguntar al asesor
             </AsesorButton>
           </div>
         ) : (

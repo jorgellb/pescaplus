@@ -67,9 +67,7 @@ export async function POST(request: NextRequest) {
   try {
     // De-duplicate by AliExpress id: update if we've imported this before.
     const existing = (await listProducts()).find((x) => x.sku === p.id)
-    const product = existing
-      ? await updateProduct(existing.id, input)
-      : await createProduct(input)
+    const product = existing ? await updateProduct(existing.id, input) : await createProduct(input)
 
     if (product) {
       revalidatePath(`/categories/${product.typeFishing}`)

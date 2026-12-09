@@ -8,7 +8,16 @@ import { decodeEntities } from '@/lib/text'
  * This keeps generated data separate from the query helpers below.
  */
 
-type SeedOptional = 'images' | 'imageAlts' | 'videoUrl' | 'seoTitle' | 'seoDescription' | 'aiOptimized' | 'subcategory' | 'subcategories' | 'categories'
+type SeedOptional =
+  | 'images'
+  | 'imageAlts'
+  | 'videoUrl'
+  | 'seoTitle'
+  | 'seoDescription'
+  | 'aiOptimized'
+  | 'subcategory'
+  | 'subcategories'
+  | 'categories'
 export type CatalogSeed = Omit<Product, SeedOptional> & Partial<Pick<Product, SeedOptional>>
 
 /** Fill media/SEO defaults so catalog seeds satisfy the full Product shape. */
@@ -18,8 +27,8 @@ export function withProductDefaults(p: CatalogSeed): Product {
     ...p,
     title: decodeEntities(p.title),
     description: decodeEntities(p.description),
-    subcategory: p.subcategory ?? (p.subcategories?.[0] ?? ''),
-    subcategories: p.subcategories?.length ? p.subcategories : (p.subcategory ? [p.subcategory] : []),
+    subcategory: p.subcategory ?? p.subcategories?.[0] ?? '',
+    subcategories: p.subcategories?.length ? p.subcategories : p.subcategory ? [p.subcategory] : [],
     categories: p.categories?.length ? p.categories : [p.typeFishing],
     images,
     imageAlts: (p.imageAlts?.length ? p.imageAlts : []).map(decodeEntities),
@@ -33,10 +42,7 @@ export function withProductDefaults(p: CatalogSeed): Product {
 export const CATALOG: readonly Product[] = CATALOG_SEED.map(withProductDefaults)
 
 function normalizeText(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+  return value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 }
 
 /** Build a URL-safe, human-readable id from a product title. */
@@ -61,9 +67,7 @@ export function filterProducts(products: Product[], filter: ProductFilter = {}):
   let result = products
   if (filter.typeFishing) {
     // A product shows in a category if it's the primary OR one of its extra categories.
-    result = result.filter(
-      (p) => p.typeFishing === filter.typeFishing || p.categories?.includes(filter.typeFishing!),
-    )
+    result = result.filter((p) => p.typeFishing === filter.typeFishing || p.categories?.includes(filter.typeFishing!))
   }
 
   const terms = filter.search ? normalizeText(filter.search).split(/\s+/).filter(Boolean) : []

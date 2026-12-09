@@ -5,7 +5,15 @@ import { SEA_SPECIES } from '@/lib/fishing-species'
 import Icon from '@/components/icons/Icon'
 
 /** Email alert signup for a zone: "avísame cuando haya ventana buena". */
-export default function AlertSignup({ spotSlug, spotName, isSea }: { spotSlug: string; spotName: string; isSea: boolean }) {
+export default function AlertSignup({
+  spotSlug,
+  spotName,
+  isSea,
+}: {
+  spotSlug: string
+  spotName: string
+  isSea: boolean
+}) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [error, setError] = useState('')
 
@@ -35,7 +43,9 @@ export default function AlertSignup({ spotSlug, spotName, isSea }: { spotSlug: s
       <div className="border border-accent/40 bg-accent/[0.06] rounded-2xl p-5 text-center space-y-1">
         <Icon name="bell" className="w-7 h-7 mx-auto text-accent" strokeWidth={1.6} />
         <p className="font-bold text-ink">¡Alerta activada!</p>
-        <p className="text-[13px] text-ink/60">Te avisaremos por email cuando {spotName} tenga una ventana de pesca excelente.</p>
+        <p className="text-[13px] text-ink/60">
+          Te avisaremos por email cuando {spotName} tenga una ventana de pesca excelente.
+        </p>
       </div>
     )
   }
@@ -47,7 +57,8 @@ export default function AlertSignup({ spotSlug, spotName, isSea }: { spotSlug: s
         <p className="font-display uppercase text-lg text-ink leading-none">Avísame cuando esté bueno</p>
       </div>
       <p className="text-[13px] text-ink/60 leading-relaxed">
-        Te mandamos un email cuando {spotName} tenga una ventana de pesca excelente (75+) en los próximos días. Sin spam; baja en un clic.
+        Te mandamos un email cuando {spotName} tenga una ventana de pesca excelente (75+) en los próximos días. Sin
+        spam; baja en un clic.
       </p>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <div className="flex flex-col sm:flex-row gap-2">
@@ -61,10 +72,16 @@ export default function AlertSignup({ spotSlug, spotName, isSea }: { spotSlug: s
           className="flex-1 px-4 py-2.5 bg-paper border border-ink/10 rounded-xl text-ink placeholder-ink/60 focus:outline-none focus:border-accent text-sm"
         />
         {isSea && (
-          <select name="especie" aria-label="Especie (opcional)" className="px-3 py-2.5 bg-paper border border-ink/10 rounded-xl text-sm text-ink/80 focus:outline-none focus:border-accent">
+          <select
+            name="especie"
+            aria-label="Especie (opcional)"
+            className="px-3 py-2.5 bg-paper border border-ink/10 rounded-xl text-sm text-ink/80 focus:outline-none focus:border-accent"
+          >
             <option value="">Cualquier especie</option>
             {SEA_SPECIES.map((sp) => (
-              <option key={sp.id} value={sp.id}>{sp.name}</option>
+              <option key={sp.id} value={sp.id}>
+                {sp.name}
+              </option>
             ))}
           </select>
         )}
@@ -76,7 +93,11 @@ export default function AlertSignup({ spotSlug, spotName, isSea }: { spotSlug: s
           {status === 'sending' ? 'Guardando…' : 'Activar alerta'}
         </button>
       </div>
-      {status === 'error' && <p className="text-sm text-red-700" role="alert">{error}</p>}
+      {status === 'error' && (
+        <p className="text-sm text-red-700" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   )
 }

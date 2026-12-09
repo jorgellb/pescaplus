@@ -56,7 +56,8 @@ export function aemetZoneFor(s: FishingSpot): { costa: number; keyword: string }
     if (s.slug === 'valverde-hierro') return { costa: 43, keyword: 'Hierro' }
     if (s.slug === 'san-sebastian-gomera') return { costa: 43, keyword: 'Gomera' }
     if (['arrecife', 'playa-blanca'].includes(s.slug)) return { costa: 43, keyword: 'Lanzarote' }
-    if (['corralejo', 'puerto-del-rosario', 'morro-jable'].includes(s.slug)) return { costa: 43, keyword: 'Fuerteventura' }
+    if (['corralejo', 'puerto-del-rosario', 'morro-jable'].includes(s.slug))
+      return { costa: 43, keyword: 'Fuerteventura' }
     if (['las-palmas', 'puerto-mogan', 'maspalomas'].includes(s.slug)) return { costa: 43, keyword: 'Gran Canaria' }
     return { costa: 43, keyword: 'Tenerife' }
   }

@@ -27,7 +27,10 @@ describe('fechas recurrentes de chárter', () => {
   })
 
   it('corta en el máximo y lo señala', () => {
-    const { dates, truncated } = expandSeriesDates('2030-01-01', { weekdays: [0, 1, 2, 3, 4, 5, 6], untilISO: '2031-01-01' })
+    const { dates, truncated } = expandSeriesDates('2030-01-01', {
+      weekdays: [0, 1, 2, 3, 4, 5, 6],
+      untilISO: '2031-01-01',
+    })
     expect(dates).toHaveLength(MAX_SERIES_DATES)
     expect(truncated).toBe(true)
   })
@@ -68,18 +71,32 @@ beforeEach(() => {
 
 describe('publicar una serie de salidas', () => {
   async function verifiedOperator() {
-    const op = await registerOperator({ name: 'P', email: 'p@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' })
+    const op = await registerOperator({
+      name: 'P',
+      email: 'p@x.es',
+      spotSlug: 'tarifa',
+      licenseRef: 'L',
+      insuranceRef: 'S',
+    })
     await setOperatorVerified(op.id, true)
     return op
   }
   const base = {
-    spotSlug: 'tarifa', dateISO: '2030-08-03', timeStart: '07:30',
-    modality: 'barco' as const, pricePerPerson: 120, maxPlaces: 4, minToConfirm: 1,
+    spotSlug: 'tarifa',
+    dateISO: '2030-08-03',
+    timeStart: '07:30',
+    modality: 'barco' as const,
+    pricePerPerson: 120,
+    maxPlaces: 4,
+    minToConfirm: 1,
   }
 
   it('crea una salida por fecha, todas con el mismo seriesId', async () => {
     const op = await verifiedOperator()
-    const { charters } = await createCharterSeries(op.id, op.manageToken, base, { weekdays: [6], untilISO: '2030-08-24' })
+    const { charters } = await createCharterSeries(op.id, op.manageToken, base, {
+      weekdays: [6],
+      untilISO: '2030-08-24',
+    })
     expect(charters).toHaveLength(4)
     expect(charters.map((c) => c.dateISO)).toEqual(['2030-08-03', '2030-08-10', '2030-08-17', '2030-08-24'])
     const ids = new Set(charters.map((c) => c.seriesId))
@@ -98,7 +115,10 @@ describe('publicar una serie de salidas', () => {
 
   it('cancelar la serie cancela todas las salidas vivas', async () => {
     const op = await verifiedOperator()
-    const { charters } = await createCharterSeries(op.id, op.manageToken, base, { weekdays: [6], untilISO: '2030-08-24' })
+    const { charters } = await createCharterSeries(op.id, op.manageToken, base, {
+      weekdays: [6],
+      untilISO: '2030-08-24',
+    })
     const seriesId = charters[0].seriesId
 
     expect(await cancelCharterSeries(seriesId, op.id, op.manageToken)).toBe(4)
@@ -111,8 +131,15 @@ describe('publicar una serie de salidas', () => {
   })
 
   it('un operador sin verificar no puede publicar una serie', async () => {
-    const op = await registerOperator({ name: 'P2', email: 'p2@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' })
-    await expect(createCharterSeries(op.id, op.manageToken, base, { weekdays: [6], untilISO: '2030-08-24' }))
-      .rejects.toThrow(/verificad/i)
+    const op = await registerOperator({
+      name: 'P2',
+      email: 'p2@x.es',
+      spotSlug: 'tarifa',
+      licenseRef: 'L',
+      insuranceRef: 'S',
+    })
+    await expect(
+      createCharterSeries(op.id, op.manageToken, base, { weekdays: [6], untilISO: '2030-08-24' }),
+    ).rejects.toThrow(/verificad/i)
   })
 })

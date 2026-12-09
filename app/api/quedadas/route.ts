@@ -34,7 +34,10 @@ const schema = z.object({
 export async function POST(request: NextRequest) {
   const limit = rateLimit(`quedadas:${clientIp(request)}`, 6, 30 * 60_000)
   if (!limit.ok) {
-    return NextResponse.json({ success: false, error: 'Demasiadas quedadas seguidas. Espera unos minutos.' }, { status: 429 })
+    return NextResponse.json(
+      { success: false, error: 'Demasiadas quedadas seguidas. Espera unos minutos.' },
+      { status: 429 },
+    )
   }
 
   const parsed = schema.safeParse(await request.json().catch(() => null))

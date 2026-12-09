@@ -16,7 +16,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const track = await getTrack(id, user.id)
   if (!track) return NextResponse.json({ success: false, error: 'Ruta no encontrada.' }, { status: 404 })
 
-  const nombre = (track.name || 'ruta').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'ruta'
+  const nombre =
+    (track.name || 'ruta')
+      .replace(/[^\p{L}\p{N} _-]/gu, '')
+      .trim()
+      .slice(0, 60) || 'ruta'
   return new NextResponse(trackToGPX(track), {
     headers: {
       'Content-Type': 'application/gpx+xml; charset=utf-8',

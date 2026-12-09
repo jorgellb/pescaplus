@@ -202,7 +202,11 @@ export default function AdvicePage() {
       return (
         <p
           key={idx}
-          className={isBullet ? 'pl-4 py-0.5 text-ink/70 text-sm leading-relaxed' : 'min-h-[1rem] py-1 text-ink/90 text-sm leading-relaxed'}
+          className={
+            isBullet
+              ? 'pl-4 py-0.5 text-ink/70 text-sm leading-relaxed'
+              : 'min-h-[1rem] py-1 text-ink/90 text-sm leading-relaxed'
+          }
           dangerouslySetInnerHTML={{ __html: toSafeHtml(line) }}
         />
       )
@@ -213,7 +217,9 @@ export default function AdvicePage() {
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">● Asesor de pesca</p>
-          <h1 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[1.02] text-ink">Consejos de pesca</h1>
+          <h1 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[1.02] text-ink">
+            Consejos de pesca
+          </h1>
           <p className="text-ink/60 text-sm max-w-xl mt-3">
             Pregunta sobre técnicas, nudos, señuelos recomendados o configuraciones de bajo de línea.
           </p>
@@ -243,28 +249,50 @@ export default function AdvicePage() {
           {messages.length > 0 && (
             <div className="flex items-center justify-between px-4 py-2.5 border-b border-ink/[0.07] bg-paper">
               <span className="font-mono text-[11px] uppercase tracking-widest text-ink/60">Conversación</span>
-              <button onClick={clearConversation} className="font-mono text-[11px] font-bold uppercase text-ink hover:text-accent">Limpiar</button>
+              <button
+                onClick={clearConversation}
+                className="font-mono text-[11px] font-bold uppercase text-ink hover:text-accent"
+              >
+                Limpiar
+              </button>
             </div>
           )}
 
-          <div ref={messagesRef} aria-live="polite" className="flex-1 overflow-y-auto p-4 md:p-6 space-y-5 bg-[#eae6db]">
+          <div
+            ref={messagesRef}
+            aria-live="polite"
+            className="flex-1 overflow-y-auto p-4 md:p-6 space-y-5 bg-[#eae6db]"
+          >
             {messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center gap-4 max-w-sm mx-auto">
-                <span className="w-20 h-20 flex items-center justify-center bg-paper border border-ink/10 rounded-xl shadow-hard text-accent"><Icon name="rod" className="w-9 h-9" strokeWidth={1.4} /></span>
+                <span className="w-20 h-20 flex items-center justify-center bg-paper border border-ink/10 rounded-xl shadow-hard text-accent">
+                  <Icon name="rod" className="w-9 h-9" strokeWidth={1.4} />
+                </span>
                 <div className="space-y-1">
                   <h3 className="font-display uppercase text-xl text-ink">Tu asesor de pesca</h3>
-                  <p className="text-xs text-ink/60 leading-relaxed">Elige una modalidad o escribe tu pregunta abajo.</p>
+                  <p className="text-xs text-ink/60 leading-relaxed">
+                    Elige una modalidad o escribe tu pregunta abajo.
+                  </p>
                 </div>
               </div>
             ) : (
               <div className="space-y-4">
                 {messages.map((message, index) => (
-                  <div key={index} className={`flex items-start gap-3 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div
+                    key={index}
+                    className={`flex items-start gap-3 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
                     {message.role === 'assistant' && (
-                      <div className="flex-shrink-0 w-8 h-8 bg-paper border border-ink/10 rounded-xl flex items-center justify-center text-accent"><Icon name="rod" className="w-4 h-4" strokeWidth={1.8} /></div>
+                      <div className="flex-shrink-0 w-8 h-8 bg-paper border border-ink/10 rounded-xl flex items-center justify-center text-accent">
+                        <Icon name="rod" className="w-4 h-4" strokeWidth={1.8} />
+                      </div>
                     )}
-                    <div className={`flex flex-col gap-2 max-w-[85%] md:max-w-[75%] ${message.role === 'user' ? 'items-end' : 'items-start'}`}>
-                      <div className={`w-full p-4 border border-ink/10 rounded-xl ${message.role === 'user' ? 'bg-accent text-paper' : 'bg-paper'}`}>
+                    <div
+                      className={`flex flex-col gap-2 max-w-[85%] md:max-w-[75%] ${message.role === 'user' ? 'items-end' : 'items-start'}`}
+                    >
+                      <div
+                        className={`w-full p-4 border border-ink/10 rounded-xl ${message.role === 'user' ? 'bg-accent text-paper' : 'bg-paper'}`}
+                      >
                         {message.role === 'user' ? (
                           <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">{message.content}</p>
                         ) : (
@@ -278,7 +306,9 @@ export default function AdvicePage() {
                       </div>
                       {message.role === 'assistant' && message.products && message.products.length > 0 && (
                         <div className="w-full space-y-1.5">
-                          <p className="font-mono text-[10px] uppercase tracking-widest text-ink/60">Productos recomendados</p>
+                          <p className="font-mono text-[10px] uppercase tracking-widest text-ink/60">
+                            Productos recomendados
+                          </p>
                           <div className="flex flex-wrap gap-2">
                             {message.products.map((p) => (
                               <Link
@@ -288,10 +318,17 @@ export default function AdvicePage() {
                                 className="flex items-center gap-2 bg-paper border border-ink/10 rounded-xl p-1.5 pr-3 hover:bg-ink/5 transition-colors max-w-[210px]"
                               >
                                 <span className="relative block w-9 h-9 flex-shrink-0 bg-ink/[0.05] overflow-hidden">
-                                  <ProductImage src={p.imageUrl} alt={p.title} sizes="40px" className="absolute inset-0 w-full h-full object-cover" />
+                                  <ProductImage
+                                    src={p.imageUrl}
+                                    alt={p.title}
+                                    sizes="40px"
+                                    className="absolute inset-0 w-full h-full object-cover"
+                                  />
                                 </span>
                                 <span className="min-w-0">
-                                  <span className="block text-[11px] font-bold text-ink leading-tight line-clamp-1">{p.title}</span>
+                                  <span className="block text-[11px] font-bold text-ink leading-tight line-clamp-1">
+                                    {p.title}
+                                  </span>
                                   <span className="block font-display text-sm text-ink leading-none">
                                     {p.price.toFixed(2)} {p.currency === 'EUR' ? '€' : p.currency}
                                   </span>
@@ -303,13 +340,17 @@ export default function AdvicePage() {
                       )}
                     </div>
                     {message.role === 'user' && (
-                      <div className="flex-shrink-0 w-8 h-8 bg-ink text-paper flex items-center justify-center"><Icon name="person" className="w-4 h-4" strokeWidth={1.8} /></div>
+                      <div className="flex-shrink-0 w-8 h-8 bg-ink text-paper flex items-center justify-center">
+                        <Icon name="person" className="w-4 h-4" strokeWidth={1.8} />
+                      </div>
                     )}
                   </div>
                 ))}
                 {loading && messages[messages.length - 1]?.role !== 'assistant' && (
                   <div className="flex items-start gap-3 justify-start">
-                    <div className="flex-shrink-0 w-8 h-8 bg-paper border border-ink/10 rounded-xl flex items-center justify-center text-accent"><Icon name="rod" className="w-4 h-4" strokeWidth={1.8} /></div>
+                    <div className="flex-shrink-0 w-8 h-8 bg-paper border border-ink/10 rounded-xl flex items-center justify-center text-accent">
+                      <Icon name="rod" className="w-4 h-4" strokeWidth={1.8} />
+                    </div>
                     <div className="bg-paper border border-ink/10 rounded-xl p-4">
                       <div className="flex items-center gap-1.5">
                         <div className="w-2 h-2 bg-accent animate-bounce" />

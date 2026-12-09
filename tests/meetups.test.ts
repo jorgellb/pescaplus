@@ -90,7 +90,14 @@ describe('meetups store — quedadas CRUD (memory path)', () => {
 
   it('splits shared cost dynamically — cheaper per head as the group grows', async () => {
     // Total 60 €, boat for 5 attendees (6 aboard with the host).
-    const m = await createMeetup({ ...base, modality: 'barco', maxPlaces: 5, minToConfirm: 2, costMode: 'reparto', totalCost: 60 })
+    const m = await createMeetup({
+      ...base,
+      modality: 'barco',
+      maxPlaces: 5,
+      minToConfirm: 2,
+      costMode: 'reparto',
+      totalCost: 60,
+    })
     // Just the host aboard → 60/1.
     let c = costInfo(m)
     expect(c.mode).toBe('reparto')
@@ -109,7 +116,13 @@ describe('meetups store — quedadas CRUD (memory path)', () => {
     expect(validateMeetup({ ...base, kind: 'llamada', timeStart: 'Mañana' })).toBeNull()
     expect(validateMeetup({ ...base, kind: 'llamada', timeStart: '' })).toMatch(/franja/i)
 
-    const m = await createMeetup({ ...base, kind: 'llamada', timeStart: 'Flexible', costMode: 'reparto', totalCost: 50 })
+    const m = await createMeetup({
+      ...base,
+      kind: 'llamada',
+      timeStart: 'Flexible',
+      costMode: 'reparto',
+      totalCost: 50,
+    })
     expect(m.kind).toBe('llamada')
     expect(m.timeStart).toBe('Flexible')
     // an open call carries no cost regardless of what was sent
@@ -138,8 +151,13 @@ describe('meetups store — quedadas CRUD (memory path)', () => {
 describe('quedadas — ficha detallada (catálogo compartido con chárters)', () => {
   it('guarda solo ids válidos de técnicas, especies y qué llevar', async () => {
     const m = await createMeetup({
-      hostName: 'Ana', hostContact: 'ana@x.es', spotSlug: 'tarifa',
-      dateISO: '2030-09-09', timeStart: '07:00', modality: 'barco', maxPlaces: 4,
+      hostName: 'Ana',
+      hostContact: 'ana@x.es',
+      spotSlug: 'tarifa',
+      dateISO: '2030-09-09',
+      timeStart: '07:00',
+      modality: 'barco',
+      maxPlaces: 4,
       techniques: ['spinning', 'jigging', 'inventada'],
       species: ['lubina', 'dragon'],
       bring: ['canas', 'licencia', 'ovni'],
@@ -155,8 +173,13 @@ describe('quedadas — ficha detallada (catálogo compartido con chárters)', ()
 
   it('una quedada sin esos campos sigue siendo válida (listas vacías)', async () => {
     const m = await createMeetup({
-      hostName: 'Ana', hostContact: 'ana@x.es', spotSlug: 'tarifa',
-      dateISO: '2030-09-09', timeStart: '07:00', modality: 'tierra', maxPlaces: 2,
+      hostName: 'Ana',
+      hostContact: 'ana@x.es',
+      spotSlug: 'tarifa',
+      dateISO: '2030-09-09',
+      timeStart: '07:00',
+      modality: 'tierra',
+      maxPlaces: 2,
     })
     expect(m.techniques).toEqual([])
     expect(m.bring).toEqual([])

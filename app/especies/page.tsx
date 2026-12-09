@@ -16,17 +16,22 @@ export const metadata: Metadata = {
 
 export default function EspeciesHub() {
   // oxlint-disable-next-line react/purity -- componente de servidor: la fecha se toma una vez por petición, no en cada render del cliente
-  const currentMonth = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', month: 'numeric' }).format(new Date()))
+  const ahora = new Date()
+  const currentMonth = Number(
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', month: 'numeric' }).format(ahora),
+  )
 
   return (
     <Layout>
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">● Guía de especies</p>
-          <h1 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[1.02] text-ink">Especies de mar</h1>
+          <h1 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[1.02] text-ink">
+            Especies de mar
+          </h1>
           <p className="text-ink/60 text-sm max-w-2xl mt-3">
-            Qué se pesca en España, cuándo y cómo: temporada, horas, técnicas, cebos y las zonas donde se busca cada especie.
-            Cada ficha conecta con la previsión de actividad por localidad.
+            Qué se pesca en España, cuándo y cómo: temporada, horas, técnicas, cebos y las zonas donde se busca cada
+            especie. Cada ficha conecta con la previsión de actividad por localidad.
           </p>
           <SelectorAgua activo="mar" />
         </div>
@@ -78,7 +83,9 @@ export default function EspeciesHub() {
                   )}
                 </div>
                 <div className="p-5 flex flex-col gap-3 flex-1">
-                  <h2 className="font-display uppercase text-2xl text-ink leading-none group-hover:text-accent transition-colors">{sp.name}</h2>
+                  <h2 className="font-display uppercase text-2xl text-ink leading-none group-hover:text-accent transition-colors">
+                    {sp.name}
+                  </h2>
                   <p className="text-[13px] text-ink/60 leading-relaxed flex-1">{sp.tagline}.</p>
                   <div className="grid grid-cols-12 gap-[2px]">
                     {MONTHS_SHORT.map((mo, idx) => (
@@ -89,7 +96,9 @@ export default function EspeciesHub() {
                       />
                     ))}
                   </div>
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-accent">Ver ficha →</span>
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-accent">
+                    Ver ficha →
+                  </span>
                 </div>
               </Link>
             )
@@ -98,8 +107,14 @@ export default function EspeciesHub() {
 
         <p className="text-[12px] text-ink/60 mt-6">
           Temporadas y tallas orientativas: la normativa la fija cada administración. Combínalo con las{' '}
-          <Link href="/mejores-horas" className="text-accent underline">mejores horas por localidad</Link> y el{' '}
-          <Link href="/calendario" className="text-accent underline">calendario del pescador</Link>.
+          <Link href="/mejores-horas" className="text-accent underline">
+            mejores horas por localidad
+          </Link>{' '}
+          y el{' '}
+          <Link href="/calendario" className="text-accent underline">
+            calendario del pescador
+          </Link>
+          .
         </p>
       </section>
     </Layout>

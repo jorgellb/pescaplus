@@ -20,18 +20,35 @@ describe('avisos de chárter', () => {
 
 describe('referencia de pago en su propia columna', () => {
   async function setup() {
-    const op = await registerOperator({ name: 'P', email: 'p@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' })
+    const op = await registerOperator({
+      name: 'P',
+      email: 'p@x.es',
+      spotSlug: 'tarifa',
+      licenseRef: 'L',
+      insuranceRef: 'S',
+    })
     await setOperatorVerified(op.id, true)
     const charter = await createCharter(op.id, op.manageToken, {
-      spotSlug: 'tarifa', dateISO: '2030-08-15', timeStart: '08:00', modality: 'barco',
-      pricePerPerson: 100, maxPlaces: 4, minToConfirm: 1,
+      spotSlug: 'tarifa',
+      dateISO: '2030-08-15',
+      timeStart: '08:00',
+      modality: 'barco',
+      pricePerPerson: 100,
+      maxPlaces: 4,
+      minToConfirm: 1,
     })
     return { op, charter }
   }
 
   it('se guarda aparte del mensaje y sirve de clave de idempotencia', async () => {
     const { charter } = await setup()
-    await createPaidBooking(charter.id, { name: 'Ana', contact: 'ana@x.es', people: 1, message: 'Voy con un amigo', paymentRef: 'pi_ABC' })
+    await createPaidBooking(charter.id, {
+      name: 'Ana',
+      contact: 'ana@x.es',
+      people: 1,
+      message: 'Voy con un amigo',
+      paymentRef: 'pi_ABC',
+    })
 
     const after = await getCharter(charter.id)
     const b = after!.bookings[0]

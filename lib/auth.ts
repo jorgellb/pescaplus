@@ -26,11 +26,24 @@ function randomId(): string {
 }
 
 // ---- Memory fallback stores (dev / tests, no DB) --------------------------
-interface MemToken { id: string; email: string; expiresAt: number; usedAt: number | null }
-interface MemSession { id: string; userId: string; expiresAt: number }
+interface MemToken {
+  id: string
+  email: string
+  expiresAt: number
+  usedAt: number | null
+}
+interface MemSession {
+  id: string
+  userId: string
+  expiresAt: number
+}
 const g = globalThis as unknown as { __pescaplusTokens?: MemToken[]; __pescaplusSessions?: MemSession[] }
-function memTokens(): MemToken[] { return (g.__pescaplusTokens ??= []) }
-function memSessions(): MemSession[] { return (g.__pescaplusSessions ??= []) }
+function memTokens(): MemToken[] {
+  return (g.__pescaplusTokens ??= [])
+}
+function memSessions(): MemSession[] {
+  return (g.__pescaplusSessions ??= [])
+}
 
 // ---- Magic link -----------------------------------------------------------
 export interface MagicLinkResult {
@@ -102,7 +115,9 @@ export async function createSession(userId: string, userAgent = ''): Promise<str
   const expiresAt = Date.now() + SESSION_TTL_MS
   if (isDatabaseConfigured()) {
     const { prisma } = await import('@/lib/prisma')
-    await prisma.session.create({ data: { id, userId, userAgent: userAgent.slice(0, 200), expiresAt: new Date(expiresAt) } })
+    await prisma.session.create({
+      data: { id, userId, userAgent: userAgent.slice(0, 200), expiresAt: new Date(expiresAt) },
+    })
   } else {
     memSessions().push({ id, userId, expiresAt })
   }
@@ -133,7 +148,9 @@ export async function destroySession(sessionId: string): Promise<void> {
     try {
       const { prisma } = await import('@/lib/prisma')
       await prisma.session.deleteMany({ where: { id: sessionId } })
-    } catch (error) { console.warn('Session destroy failed:', error) }
+    } catch (error) {
+      console.warn('Session destroy failed:', error)
+    }
   } else {
     g.__pescaplusSessions = memSessions().filter((x) => x.id !== sessionId)
   }

@@ -42,8 +42,12 @@ export interface InboxThread {
 const WRITE_FAIL = 'No se ha podido enviar el mensaje ahora mismo. Inténtalo de nuevo en unos minutos.'
 
 const g = globalThis as unknown as { __pescaplusThreads?: Thread[]; __pescaplusMessages?: Message[] }
-function memT(): Thread[] { return (g.__pescaplusThreads ??= []) }
-function memM(): Message[] { return (g.__pescaplusMessages ??= []) }
+function memT(): Thread[] {
+  return (g.__pescaplusThreads ??= [])
+}
+function memM(): Message[] {
+  return (g.__pescaplusMessages ??= [])
+}
 
 function threadFromRow(row: any): Thread {
   return {
@@ -58,7 +62,13 @@ function threadFromRow(row: any): Thread {
   }
 }
 function messageFromRow(row: any): Message {
-  return { id: row.id, threadId: row.threadId, sender: row.sender, body: row.body, createdAt: row.createdAt instanceof Date ? row.createdAt.getTime() : row.createdAt }
+  return {
+    id: row.id,
+    threadId: row.threadId,
+    sender: row.sender,
+    body: row.body,
+    createdAt: row.createdAt instanceof Date ? row.createdAt.getTime() : row.createdAt,
+  }
 }
 
 /** Find or create the thread for (charter, pescador). operatorId comes from the charter. */
@@ -80,7 +90,16 @@ export async function getOrCreateThread(charterId: string, operatorId: string, u
   const existing = memT().find((t) => t.charterId === charterId && t.userId === userId)
   if (existing) return existing
   const now = Date.now()
-  const t: Thread = { id: `th-${now}-${Math.random().toString(36).slice(2, 8)}`, charterId, operatorId, userId, lastMessageAt: now, unreadUser: 0, unreadOperator: 0, createdAt: now }
+  const t: Thread = {
+    id: `th-${now}-${Math.random().toString(36).slice(2, 8)}`,
+    charterId,
+    operatorId,
+    userId,
+    lastMessageAt: now,
+    unreadUser: 0,
+    unreadOperator: 0,
+    createdAt: now,
+  }
   memT().unshift(t)
   return t
 }
@@ -91,7 +110,9 @@ export async function getThread(threadId: string): Promise<Thread | null> {
       const { prisma } = await import('@/lib/prisma')
       const row = await prisma.thread.findUnique({ where: { id: threadId } })
       return row ? threadFromRow(row) : null
-    } catch (error) { console.warn('Thread read failed:', error) }
+    } catch (error) {
+      console.warn('Thread read failed:', error)
+    }
   }
   return memT().find((t) => t.id === threadId) ?? null
 }
@@ -102,9 +123,14 @@ export async function listMessages(threadId: string, limit = 200): Promise<Messa
       const { prisma } = await import('@/lib/prisma')
       const rows = await prisma.message.findMany({ where: { threadId }, orderBy: { createdAt: 'asc' }, take: limit })
       return rows.map(messageFromRow)
-    } catch (error) { console.warn('Messages read failed:', error) }
+    } catch (error) {
+      console.warn('Messages read failed:', error)
+    }
   }
-  return memM().filter((m) => m.threadId === threadId).sort((a, b) => a.createdAt - b.createdAt).slice(0, limit)
+  return memM()
+    .filter((m) => m.threadId === threadId)
+    .sort((a, b) => a.createdAt - b.createdAt)
+    .slice(0, limit)
 }
 
 /** Resolve this account's role in a thread (or null if it isn't a party). */
@@ -125,7 +151,10 @@ export async function postMessage(threadId: string, sender: Role, body: string):
         prisma.message.create({ data: { threadId, sender, body: text } }),
         prisma.thread.update({
           where: { id: threadId },
-          data: { lastMessageAt: new Date(now), ...(sender === 'user' ? { unreadOperator: { increment: 1 } } : { unreadUser: { increment: 1 } }) },
+          data: {
+            lastMessageAt: new Date(now),
+            ...(sender === 'user' ? { unreadOperator: { increment: 1 } } : { unreadUser: { increment: 1 } }),
+          },
         }),
       ])
       return messageFromRow(msg)
@@ -134,10 +163,20 @@ export async function postMessage(threadId: string, sender: Role, body: string):
       throw new Error(WRITE_FAIL)
     }
   }
-  const m: Message = { id: `msg-${now}-${Math.random().toString(36).slice(2, 6)}`, threadId, sender, body: text, createdAt: now }
+  const m: Message = {
+    id: `msg-${now}-${Math.random().toString(36).slice(2, 6)}`,
+    threadId,
+    sender,
+    body: text,
+    createdAt: now,
+  }
   memM().push(m)
   const t = memT().find((x) => x.id === threadId)
-  if (t) { t.lastMessageAt = now; if (sender === 'user') t.unreadOperator += 1; else t.unreadUser += 1 }
+  if (t) {
+    t.lastMessageAt = now
+    if (sender === 'user') t.unreadOperator += 1
+    else t.unreadUser += 1
+  }
   return m
 }
 
@@ -146,12 +185,20 @@ export async function markThreadRead(threadId: string, side: Role): Promise<void
   if (isDatabaseConfigured()) {
     try {
       const { prisma } = await import('@/lib/prisma')
-      await prisma.thread.update({ where: { id: threadId }, data: side === 'user' ? { unreadUser: 0 } : { unreadOperator: 0 } })
+      await prisma.thread.update({
+        where: { id: threadId },
+        data: side === 'user' ? { unreadUser: 0 } : { unreadOperator: 0 },
+      })
       return
-    } catch (error) { console.warn('Mark read failed:', error) }
+    } catch (error) {
+      console.warn('Mark read failed:', error)
+    }
   }
   const t = memT().find((x) => x.id === threadId)
-  if (t) { if (side === 'user') t.unreadUser = 0; else t.unreadOperator = 0 }
+  if (t) {
+    if (side === 'user') t.unreadUser = 0
+    else t.unreadOperator = 0
+  }
 }
 
 /** Combined inbox for an account: its pescador threads + (if patrón) its operator threads. */
@@ -166,9 +213,13 @@ export async function listInbox(userId: string, ownedOperatorId?: string | null)
         take: 100,
       })
       threads = rows.map(threadFromRow)
-    } catch (error) { console.warn('Inbox read failed:', error) }
+    } catch (error) {
+      console.warn('Inbox read failed:', error)
+    }
   } else {
-    threads = memT().filter((t) => t.userId === userId || (ownedOperatorId && t.operatorId === ownedOperatorId)).sort((a, b) => b.lastMessageAt - a.lastMessageAt)
+    threads = memT()
+      .filter((t) => t.userId === userId || (ownedOperatorId && t.operatorId === ownedOperatorId))
+      .sort((a, b) => b.lastMessageAt - a.lastMessageAt)
   }
   const out: InboxThread[] = []
   for (const t of threads) {

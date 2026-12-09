@@ -1,12 +1,19 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import {
-  createWaypoint, listWaypoints, getWaypoint, updateWaypoint,
-  deleteWaypoint, deleteAllWaypoints, validateWaypoint,
+  createWaypoint,
+  listWaypoints,
+  getWaypoint,
+  updateWaypoint,
+  deleteWaypoint,
+  deleteAllWaypoints,
+  validateWaypoint,
 } from '@/lib/waypoints-store'
 import { toGPX, fromGPX } from '@/lib/gpx'
 
 const g = globalThis as unknown as Record<string, unknown[]>
-beforeEach(() => { g.__pescaplusWaypoints = [] })
+beforeEach(() => {
+  g.__pescaplusWaypoints = []
+})
 
 const A = 'usuario-a'
 const B = 'usuario-b'

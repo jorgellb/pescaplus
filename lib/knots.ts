@@ -58,11 +58,26 @@ export const FICHAS: Ficha[] = [
     cuando:
       'Es el nudo por defecto para casi todo, y sobre todo con trenzado, donde muchos otros patinan. Si solo vas a aprender un nudo en tu vida, aprende éste.',
     pasos: [
-      { t: 'Dobla y pasa', d: 'Haz un bucle de unos 15 cm con la punta de la línea y pásalo entero por el ojal del anzuelo. Te quedan el bucle por un lado y las dos hebras por el otro.' },
-      { t: 'Nudo simple', d: 'Con el bucle y las dos hebras juntas, haz un nudo simple corriente, sin apretar. Deja el bucle suelto y largo, que aún tiene que trabajar.' },
-      { t: 'Pasa el anzuelo por el bucle', d: 'Coge el bucle que sobra y pásalo por encima del anzuelo entero, de la punta a la curva, hasta que quede por debajo. Éste es el paso que todo el mundo hace al revés la primera vez.' },
-      { t: 'Moja y aprieta', d: 'Humedece el nudo con saliva o agua y tira a la vez de la línea madre y de la punta, despacio. El nudo baja y se cierra sobre el ojal.' },
-      { t: 'Comprueba', d: 'Las vueltas deben quedar ordenadas y pegadas al ojal, sin cruces. Corta la punta a 2 mm. Si ves una vuelta montada sobre otra, córtalo y repítelo: ese cruce es por donde va a romper.' },
+      {
+        t: 'Dobla y pasa',
+        d: 'Haz un bucle de unos 15 cm con la punta de la línea y pásalo entero por el ojal del anzuelo. Te quedan el bucle por un lado y las dos hebras por el otro.',
+      },
+      {
+        t: 'Nudo simple',
+        d: 'Con el bucle y las dos hebras juntas, haz un nudo simple corriente, sin apretar. Deja el bucle suelto y largo, que aún tiene que trabajar.',
+      },
+      {
+        t: 'Pasa el anzuelo por el bucle',
+        d: 'Coge el bucle que sobra y pásalo por encima del anzuelo entero, de la punta a la curva, hasta que quede por debajo. Éste es el paso que todo el mundo hace al revés la primera vez.',
+      },
+      {
+        t: 'Moja y aprieta',
+        d: 'Humedece el nudo con saliva o agua y tira a la vez de la línea madre y de la punta, despacio. El nudo baja y se cierra sobre el ojal.',
+      },
+      {
+        t: 'Comprueba',
+        d: 'Las vueltas deben quedar ordenadas y pegadas al ojal, sin cruces. Corta la punta a 2 mm. Si ves una vuelta montada sobre otra, córtalo y repítelo: ese cruce es por donde va a romper.',
+      },
     ],
     errores: [
       'No mojarlo antes de apretar. El calor del rozamiento quema el hilo por dentro y lo deja a la mitad de su resistencia sin que se vea nada por fuera.',
@@ -83,10 +98,22 @@ export const FICHAS: Ficha[] = [
     cuando:
       'Con nailon y fluorocarbono va perfecto, y muchos lo prefieren al palomar porque deja el anzuelo con algo más de libertad. Con trenzado, mejor el palomar: el clinch resbala.',
     pasos: [
-      { t: 'Pasa y enrolla', d: 'Pasa la punta por el ojal y dale 5 o 6 vueltas alrededor de la línea madre, subiendo. Con hilos gruesos bastan 4; con muy finos, 7.' },
-      { t: 'Vuelve al primer hueco', d: 'Mete la punta por el hueco que queda justo encima del ojal, el que has dejado en la primera vuelta.' },
-      { t: 'Y ahora la mejora', d: 'Pasa la punta también por el bucle grande que acabas de formar. Esto es lo que lo convierte en «mejorado» y lo que impide que se escurra.' },
-      { t: 'Moja y cierra', d: 'Humedece y tira despacio de la madre mientras sujetas la punta. Las vueltas se aprietan en espiral ordenada hacia el ojal.' },
+      {
+        t: 'Pasa y enrolla',
+        d: 'Pasa la punta por el ojal y dale 5 o 6 vueltas alrededor de la línea madre, subiendo. Con hilos gruesos bastan 4; con muy finos, 7.',
+      },
+      {
+        t: 'Vuelve al primer hueco',
+        d: 'Mete la punta por el hueco que queda justo encima del ojal, el que has dejado en la primera vuelta.',
+      },
+      {
+        t: 'Y ahora la mejora',
+        d: 'Pasa la punta también por el bucle grande que acabas de formar. Esto es lo que lo convierte en «mejorado» y lo que impide que se escurra.',
+      },
+      {
+        t: 'Moja y cierra',
+        d: 'Humedece y tira despacio de la madre mientras sujetas la punta. Las vueltas se aprietan en espiral ordenada hacia el ojal.',
+      },
       { t: 'Comprueba', d: 'Debe verse una espiral limpia, sin vueltas montadas. Corta a 2 mm.' },
     ],
     errores: [
@@ -108,11 +135,23 @@ export const FICHAS: Ficha[] = [
     cuando:
       'Siempre que lances con trenzado y quieras un bajo de fluorocarbono: spinning de lubina, black bass, jigging. Su gracia es el perfil — es tan fino que atraviesa las anillas sin golpear, así que puedes recoger el nudo dentro de la caña y seguir lanzando.',
     pasos: [
-      { t: 'Tensa el trenzado', d: 'Necesitas el trenzado tenso para trabajar. Sujétalo con la boca o pásalo por la rodilla; sin tensión este nudo no sale.' },
-      { t: 'Trenza alternando', d: 'Pasa el fluorocarbono por encima y por debajo del trenzado alternativamente, 18 o 20 veces. Cada pasada aprieta contra la anterior: es una trenza, no vueltas.' },
-      { t: 'Media llave de seguridad', d: 'Con la punta del trenzado, haz dos medias llaves alrededor del fluorocarbono para fijar la trenza y que no se deshaga.' },
+      {
+        t: 'Tensa el trenzado',
+        d: 'Necesitas el trenzado tenso para trabajar. Sujétalo con la boca o pásalo por la rodilla; sin tensión este nudo no sale.',
+      },
+      {
+        t: 'Trenza alternando',
+        d: 'Pasa el fluorocarbono por encima y por debajo del trenzado alternativamente, 18 o 20 veces. Cada pasada aprieta contra la anterior: es una trenza, no vueltas.',
+      },
+      {
+        t: 'Media llave de seguridad',
+        d: 'Con la punta del trenzado, haz dos medias llaves alrededor del fluorocarbono para fijar la trenza y que no se deshaga.',
+      },
       { t: 'Remate', d: 'Tres o cuatro medias llaves más con el trenzado sobre las dos líneas juntas, para rematar.' },
-      { t: 'Moja, aprieta y prueba', d: 'Humedece bien, tira fuerte de las dos líneas y corta las puntas. Y antes de pescar, PRUÉBALO: tira con las manos con toda tu fuerza. Un FG mal hecho no avisa, se abre con el primer pez bueno.' },
+      {
+        t: 'Moja, aprieta y prueba',
+        d: 'Humedece bien, tira fuerte de las dos líneas y corta las puntas. Y antes de pescar, PRUÉBALO: tira con las manos con toda tu fuerza. Un FG mal hecho no avisa, se abre con el primer pez bueno.',
+      },
     ],
     errores: [
       'Poca tensión al trenzar. Es el fallo número uno: si el trenzado no está tenso, las vueltas no muerden y el nudo se abre.',
@@ -134,10 +173,22 @@ export const FICHAS: Ficha[] = [
       'Cuando necesites empatar trenzado con fluorocarbono y no domines el FG, o cuando haga frío y con los dedos entumecidos no haya forma. Es más grueso que el FG y roza algo más en las anillas, pero se hace en un minuto y aguanta de sobra.',
     pasos: [
       { t: 'Bucle en el grueso', d: 'Haz un bucle con la línea gruesa (el fluorocarbono) y sujétalo entre los dedos.' },
-      { t: 'Entra con la fina', d: 'Pasa la línea fina (el trenzado) por dentro de ese bucle, dejando unos 20 cm de punta para trabajar.' },
-      { t: 'Diez vueltas hacia fuera', d: 'Enrolla la línea fina alrededor de las dos hebras del bucle, empezando por dentro y avanzando hacia el extremo. Diez o doce vueltas apretadas y ordenadas.' },
-      { t: 'Sal por donde entraste', d: 'Mete la punta de la línea fina de vuelta por el bucle, entrando por el MISMO lado por el que entró al principio. Si sale por el otro, el nudo no aguanta.' },
-      { t: 'Moja y aprieta', d: 'Humedece y tira de las cuatro puntas poco a poco para que las vueltas se compacten. Corta al ras.' },
+      {
+        t: 'Entra con la fina',
+        d: 'Pasa la línea fina (el trenzado) por dentro de ese bucle, dejando unos 20 cm de punta para trabajar.',
+      },
+      {
+        t: 'Diez vueltas hacia fuera',
+        d: 'Enrolla la línea fina alrededor de las dos hebras del bucle, empezando por dentro y avanzando hacia el extremo. Diez o doce vueltas apretadas y ordenadas.',
+      },
+      {
+        t: 'Sal por donde entraste',
+        d: 'Mete la punta de la línea fina de vuelta por el bucle, entrando por el MISMO lado por el que entró al principio. Si sale por el otro, el nudo no aguanta.',
+      },
+      {
+        t: 'Moja y aprieta',
+        d: 'Humedece y tira de las cuatro puntas poco a poco para que las vueltas se compacten. Corta al ras.',
+      },
     ],
     errores: [
       'Salir por el lado contrario. Es el error clásico y hace que se deshaga solo.',
@@ -158,11 +209,23 @@ export const FICHAS: Ficha[] = [
     cuando:
       'Con minnows, jerkbaits, paseantes y cualquier señuelo cuya acción dependa de moverse. Atado en corto, el nudo bloquea el balanceo; con bucle, el señuelo trabaja como lo diseñaron. La diferencia se ve en el agua a simple vista.',
     pasos: [
-      { t: 'Nudo simple flojo', d: 'Haz un nudo simple en la línea, a unos 15 cm de la punta, sin apretarlo. Déjalo abierto.' },
-      { t: 'Pasa por el señuelo', d: 'Mete la punta por el ojal del señuelo y devuélvela por dentro del nudo simple que has dejado abierto.' },
+      {
+        t: 'Nudo simple flojo',
+        d: 'Haz un nudo simple en la línea, a unos 15 cm de la punta, sin apretarlo. Déjalo abierto.',
+      },
+      {
+        t: 'Pasa por el señuelo',
+        d: 'Mete la punta por el ojal del señuelo y devuélvela por dentro del nudo simple que has dejado abierto.',
+      },
       { t: 'Tres vueltas', d: 'Con esa punta, da tres vueltas alrededor de la línea madre, subiendo.' },
-      { t: 'Vuelve al nudo simple', d: 'Mete la punta otra vez por dentro del nudo simple, en el mismo sentido en que salió.' },
-      { t: 'Cierra midiendo el bucle', d: 'Antes de apretar, ajusta el tamaño del bucle: uno o dos centímetros basta. Humedece, aprieta despacio y corta.' },
+      {
+        t: 'Vuelve al nudo simple',
+        d: 'Mete la punta otra vez por dentro del nudo simple, en el mismo sentido en que salió.',
+      },
+      {
+        t: 'Cierra midiendo el bucle',
+        d: 'Antes de apretar, ajusta el tamaño del bucle: uno o dos centímetros basta. Humedece, aprieta despacio y corta.',
+      },
     ],
     errores: [
       'Bucle demasiado grande. Se engancha en los anzuelos del propio señuelo en cada lance.',
@@ -183,11 +246,26 @@ export const FICHAS: Ficha[] = [
     cuando:
       'El montaje de fondo por excelencia: dorada, pargo, corvina, barbo, anguila. Su gracia es que la línea corre libre por dentro del plomo, así que cuando el pez coge el cebo y tira, no arrastra los cien gramos de plomo — y por eso no lo suelta.',
     pasos: [
-      { t: 'Plomo primero', d: 'Pasa la línea madre por el orificio del plomo corredizo (o por su perlita/tubito guía). Que corra suelto de verdad: si roza, el montaje pierde todo el sentido.' },
-      { t: 'Tope de goma', d: 'Ensarta una perla o un tope de goma por debajo del plomo. Protege el nudo del golpeteo, que si no acaba abriéndolo.' },
-      { t: 'Emerillón', d: 'Ata el emerillón a la línea madre con un palomar. El emerillón hace de tope: el plomo no puede pasar de ahí.' },
-      { t: 'Bajo largo', d: 'Al otro lado del emerillón, el bajo de fluorocarbono. Aquí manda la longitud: cuanto más largo, más natural va el cebo. Metro y medio o dos para dorada y pargo.' },
-      { t: 'Anzuelo y comprueba', d: 'Anzuelo al final con palomar. Y antes de lanzar, tira de la línea con el plomo apoyado: debe deslizarse sin agarrarse.' },
+      {
+        t: 'Plomo primero',
+        d: 'Pasa la línea madre por el orificio del plomo corredizo (o por su perlita/tubito guía). Que corra suelto de verdad: si roza, el montaje pierde todo el sentido.',
+      },
+      {
+        t: 'Tope de goma',
+        d: 'Ensarta una perla o un tope de goma por debajo del plomo. Protege el nudo del golpeteo, que si no acaba abriéndolo.',
+      },
+      {
+        t: 'Emerillón',
+        d: 'Ata el emerillón a la línea madre con un palomar. El emerillón hace de tope: el plomo no puede pasar de ahí.',
+      },
+      {
+        t: 'Bajo largo',
+        d: 'Al otro lado del emerillón, el bajo de fluorocarbono. Aquí manda la longitud: cuanto más largo, más natural va el cebo. Metro y medio o dos para dorada y pargo.',
+      },
+      {
+        t: 'Anzuelo y comprueba',
+        d: 'Anzuelo al final con palomar. Y antes de lanzar, tira de la línea con el plomo apoyado: debe deslizarse sin agarrarse.',
+      },
     ],
     errores: [
       'El plomo justo, y ni un gramo más. Se pone el que aguanta la corriente, no el que llega más lejos: cuanto menos peso note el pez al chupar, más rato se queda.',
@@ -208,11 +286,23 @@ export const FICHAS: Ficha[] = [
     cuando:
       'Es la base del carpfishing moderno y funciona con boilies, maíz y pellets. La idea es astuta: la carpa succiona el cebo y, como el anzuelo va aparte y sin nada que lo tape, entra en la boca desnudo y se clava en el labio al escupir. Con el cebo ensartado en el anzuelo, la punta queda tapada y muchas veces no clava.',
     pasos: [
-      { t: 'Deja un pelo', d: 'Al atar el anzuelo, deja un cabo de línea sobrante de 1 a 2 cm saliendo por detrás. Ése es el «pelo».' },
+      {
+        t: 'Deja un pelo',
+        d: 'Al atar el anzuelo, deja un cabo de línea sobrante de 1 a 2 cm saliendo por detrás. Ése es el «pelo».',
+      },
       { t: 'Bucle en la punta', d: 'Haz un bucle pequeño en el extremo del pelo. Ahí es donde irá sujeto el cebo.' },
-      { t: 'Ensarta el cebo', d: 'Con una aguja de cebar, pasa el boilie o los granos de maíz y pásalos al bucle del pelo.' },
-      { t: 'Fija con el stopper', d: 'Atraviesa el bucle con un tope de plástico (stopper) para que el cebo no se salga. Debe quedar a un par de milímetros del anzuelo, no pegado ni colgando lejos.' },
-      { t: 'Comprueba la punta', d: 'La punta del anzuelo tiene que quedar totalmente libre y afilada. Pásala por la uña: si no engancha, cambia el anzuelo.' },
+      {
+        t: 'Ensarta el cebo',
+        d: 'Con una aguja de cebar, pasa el boilie o los granos de maíz y pásalos al bucle del pelo.',
+      },
+      {
+        t: 'Fija con el stopper',
+        d: 'Atraviesa el bucle con un tope de plástico (stopper) para que el cebo no se salga. Debe quedar a un par de milímetros del anzuelo, no pegado ni colgando lejos.',
+      },
+      {
+        t: 'Comprueba la punta',
+        d: 'La punta del anzuelo tiene que quedar totalmente libre y afilada. Pásala por la uña: si no engancha, cambia el anzuelo.',
+      },
     ],
     errores: [
       'Pelo demasiado largo. El cebo se separa del anzuelo y la carpa lo coge sin llevarse el hierro.',
@@ -233,11 +323,26 @@ export const FICHAS: Ficha[] = [
     cuando:
       'Black bass entre estructura, lucio en el herbazal, y en general cualquier sitio donde un montaje normal te costaría un señuelo cada tres lances. La punta del anzuelo va escondida dentro del propio vinilo: pasa entre la maleza y solo asoma cuando el pez muerde y aplasta el cuerpo blando.',
     pasos: [
-      { t: 'Plomo bala', d: 'Ensarta un plomo cónico (bala) en la línea, con la punta hacia arriba, mirando a la caña.' },
-      { t: 'Ata el anzuelo offset', d: 'Un anzuelo offset —el que tiene ese escalón en forma de Z junto al ojal— con un palomar.' },
-      { t: 'Entra por la cabeza', d: 'Clava la punta en el morro del vinilo, sácala a un centímetro y desliza el vinilo hasta que el escalón del anzuelo quede metido en la cabeza.' },
-      { t: 'Gira y mide', d: 'Gira el anzuelo 180 grados y apoya la punta sobre el lomo del vinilo para ver por dónde tiene que entrar. El vinilo debe quedar RECTO: si queda torcido, girará sobre sí mismo y rizará la línea.' },
-      { t: 'Esconde la punta', d: 'Clava la punta atravesando el vinilo y sácala justo por el lomo, y entonces retrocédela un pelín para que quede apoyada en la superficie, sin llegar a salir. Ahí está el antienganche.' },
+      {
+        t: 'Plomo bala',
+        d: 'Ensarta un plomo cónico (bala) en la línea, con la punta hacia arriba, mirando a la caña.',
+      },
+      {
+        t: 'Ata el anzuelo offset',
+        d: 'Un anzuelo offset —el que tiene ese escalón en forma de Z junto al ojal— con un palomar.',
+      },
+      {
+        t: 'Entra por la cabeza',
+        d: 'Clava la punta en el morro del vinilo, sácala a un centímetro y desliza el vinilo hasta que el escalón del anzuelo quede metido en la cabeza.',
+      },
+      {
+        t: 'Gira y mide',
+        d: 'Gira el anzuelo 180 grados y apoya la punta sobre el lomo del vinilo para ver por dónde tiene que entrar. El vinilo debe quedar RECTO: si queda torcido, girará sobre sí mismo y rizará la línea.',
+      },
+      {
+        t: 'Esconde la punta',
+        d: 'Clava la punta atravesando el vinilo y sácala justo por el lomo, y entonces retrocédela un pelín para que quede apoyada en la superficie, sin llegar a salir. Ahí está el antienganche.',
+      },
     ],
     errores: [
       'Vinilo torcido. Es el fallo más común y el más caro: gira, riza la línea y el pez ni se acerca.',

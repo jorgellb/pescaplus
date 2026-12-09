@@ -51,14 +51,18 @@ export async function notifyOperatorNewBooking(
       : `🎣 Nueva solicitud de reserva · ${charterLine(charter)}`,
     html: shell(
       paid ? 'Tienes una reserva pagada' : 'Tienes una solicitud de reserva',
-      p(`<strong>${booking.name}</strong> ${paid ? 'ha reservado y pagado' : 'quiere'} <strong>${booking.people} plaza(s)</strong> en tu salida.`)
-      + p(`<strong>Salida:</strong> ${charterLine(charter)}`)
-      + p(`<strong>Importe:</strong> ${total} €`)
-      + p(`<strong>Contacto:</strong> ${booking.contact}`)
-      + (booking.message ? p(`<strong>Mensaje:</strong> «${booking.message}»`) : '')
-      + p(paid
-        ? 'La plaza ya está confirmada. Ponte en contacto para darle los detalles del punto de encuentro.'
-        : 'Entra en tu panel para aceptarla o rechazarla.'),
+      p(
+        `<strong>${booking.name}</strong> ${paid ? 'ha reservado y pagado' : 'quiere'} <strong>${booking.people} plaza(s)</strong> en tu salida.`,
+      ) +
+        p(`<strong>Salida:</strong> ${charterLine(charter)}`) +
+        p(`<strong>Importe:</strong> ${total} €`) +
+        p(`<strong>Contacto:</strong> ${booking.contact}`) +
+        (booking.message ? p(`<strong>Mensaje:</strong> «${booking.message}»`) : '') +
+        p(
+          paid
+            ? 'La plaza ya está confirmada. Ponte en contacto para darle los detalles del punto de encuentro.'
+            : 'Entra en tu panel para aceptarla o rechazarla.',
+        ),
       { href: `${SITE_URL}/cuenta?tab=patron`, label: 'Ver en mi panel' },
     ),
   }).catch(() => {})
@@ -79,10 +83,12 @@ export async function notifyAnglerBookingResponse(
     html: shell(
       accepted ? 'Tu plaza está confirmada' : 'El patrón no ha podido aceptar tu solicitud',
       accepted
-        ? p(`El patrón ha aceptado tus <strong>${booking.people} plaza(s)</strong>.`)
-          + p(`<strong>Salida:</strong> ${charterLine(charter)}`)
-          + (charter.meetingPoint ? p(`<strong>Punto de encuentro:</strong> ${charter.meetingPoint}`) : '')
-        : p('Puede que la salida se haya llenado o que ese día no le encaje. Puedes buscar otras salidas en la misma zona.'),
+        ? p(`El patrón ha aceptado tus <strong>${booking.people} plaza(s)</strong>.`) +
+            p(`<strong>Salida:</strong> ${charterLine(charter)}`) +
+            (charter.meetingPoint ? p(`<strong>Punto de encuentro:</strong> ${charter.meetingPoint}`) : '')
+        : p(
+            'Puede que la salida se haya llenado o que ese día no le encaje. Puedes buscar otras salidas en la misma zona.',
+          ),
       { href: `${SITE_URL}/charters/${charter.id}`, label: accepted ? 'Ver la salida' : 'Ver otras salidas' },
     ),
   }).catch(() => {})
@@ -100,11 +106,13 @@ export async function notifyAnglerCharterCancelled(
     subject: `❌ Salida cancelada · ${charterLine(charter)}`,
     html: shell(
       'El patrón ha cancelado la salida',
-      p(`<strong>Salida:</strong> ${charterLine(charter)}`)
-      + p(refunded
-        ? 'Te hemos <strong>devuelto el importe íntegro</strong>. Según tu banco, puede tardar unos días en aparecer.'
-        : 'No había ningún pago asociado a tu reserva, así que no hay nada que devolver.')
-      + p('Sentimos el cambio de planes. Puedes ver otras salidas en tu zona.'),
+      p(`<strong>Salida:</strong> ${charterLine(charter)}`) +
+        p(
+          refunded
+            ? 'Te hemos <strong>devuelto el importe íntegro</strong>. Según tu banco, puede tardar unos días en aparecer.'
+            : 'No había ningún pago asociado a tu reserva, así que no hay nada que devolver.',
+        ) +
+        p('Sentimos el cambio de planes. Puedes ver otras salidas en tu zona.'),
       { href: `${SITE_URL}/charters`, label: 'Ver otras salidas' },
     ),
   }).catch(() => {})
@@ -118,9 +126,9 @@ export async function notifyCharterConfirmed(booking: CharterBooking, charter: C
     subject: `🎉 La salida sale seguro · ${charterLine(charter)}`,
     html: shell(
       'La salida está confirmada',
-      p('Ya hay pescadores suficientes: la salida se hace.')
-      + p(`<strong>Salida:</strong> ${charterLine(charter)}`)
-      + (charter.meetingPoint ? p(`<strong>Punto de encuentro:</strong> ${charter.meetingPoint}`) : ''),
+      p('Ya hay pescadores suficientes: la salida se hace.') +
+        p(`<strong>Salida:</strong> ${charterLine(charter)}`) +
+        (charter.meetingPoint ? p(`<strong>Punto de encuentro:</strong> ${charter.meetingPoint}`) : ''),
       { href: `${SITE_URL}/charters/${charter.id}`, label: 'Ver los detalles' },
     ),
   }).catch(() => {})
@@ -134,9 +142,9 @@ export async function notifyTripReminder(booking: CharterBooking, charter: Chart
     subject: `⏰ Mañana sales a pescar · ${charterLine(charter)}`,
     html: shell(
       'Tu salida es mañana',
-      p(`<strong>${charterLine(charter)}</strong>`)
-      + (charter.meetingPoint ? p(`<strong>Punto de encuentro:</strong> ${charter.meetingPoint}`) : '')
-      + p('Lleva tu documentación y ropa de abrigo. Consulta la previsión del día antes de salir.'),
+      p(`<strong>${charterLine(charter)}</strong>`) +
+        (charter.meetingPoint ? p(`<strong>Punto de encuentro:</strong> ${charter.meetingPoint}`) : '') +
+        p('Lleva tu documentación y ropa de abrigo. Consulta la previsión del día antes de salir.'),
       { href: `${SITE_URL}/charters/${charter.id}`, label: 'Ver la salida y la previsión' },
     ),
   }).catch(() => {})

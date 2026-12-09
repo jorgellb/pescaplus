@@ -4,7 +4,10 @@ import 'dotenv/config'
 import pg from 'pg'
 import { pgConfig } from './pg-config.mjs'
 
-if (!process.env.DATABASE_URL) { console.error('DATABASE_URL no definida.'); process.exit(0) }
+if (!process.env.DATABASE_URL) {
+  console.error('DATABASE_URL no definida.')
+  process.exit(0)
+}
 
 const ddl = `
 ALTER TABLE "CatchReport" ADD COLUMN IF NOT EXISTS "lat"     DOUBLE PRECISION;
@@ -18,6 +21,7 @@ await client.connect()
 await client.query(ddl)
 const { rows } = await client.query(
   `SELECT column_name FROM information_schema.columns
-   WHERE table_name='CatchReport' ORDER BY ordinal_position`)
+   WHERE table_name='CatchReport' ORDER BY ordinal_position`,
+)
 console.log('Columnas de "CatchReport":', rows.map((r) => r.column_name).join(', '))
 await client.end()

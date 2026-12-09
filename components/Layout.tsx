@@ -15,12 +15,18 @@ export default function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen bg-surface text-ink flex flex-col">
-      <a href="#contenido" className="skip-link">Saltar al contenido</a>
+      <a href="#contenido" className="skip-link">
+        Saltar al contenido
+      </a>
       <Navbar />
 
-      <main id="contenido" className="flex-1 w-full">{children}</main>
+      <main id="contenido" className="flex-1 w-full">
+        {children}
+      </main>
 
-      <div className="print:hidden"><ChatWidget /></div>
+      <div className="print:hidden">
+        <ChatWidget />
+      </div>
 
       {/* Pie: la misma carta que abre la portada, en azul de fondo. Repite el
           mapa de servicios de la cabecera para que cada sección tenga un
@@ -34,9 +40,8 @@ export default function Layout({ children }: LayoutProps) {
                 <Logo variante="oscuro" />
               </Link>
               <p className="text-sm text-foam/85 max-w-sm leading-relaxed">
-                Todo para el pescador en España: tienda de aparejos, previsión de mejores horas
-                y mareas, mapa de zonas y especies, y salidas de pesca con patrón profesional
-                o con otros pescadores.
+                Todo para el pescador en España: tienda de aparejos, previsión de mejores horas y mareas, mapa de zonas
+                y especies, y salidas de pesca con patrón profesional o con otros pescadores.
               </p>
             </div>
 
@@ -44,11 +49,15 @@ export default function Layout({ children }: LayoutProps) {
             <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8">
               {NAV_SECTIONS.map((s) => (
                 <div key={s.id}>
-                  <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-foam/75 mb-3">{s.label}</h4>
+                  <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-foam/75 mb-3">
+                    {s.label}
+                  </h4>
                   <ul className="space-y-2 text-sm">
                     {s.links.slice(0, 5).map((l) => (
                       <li key={l.href + l.label}>
-                        <Link href={l.href} className="text-foam/90 hover:text-accent-light transition-colors">{l.label}</Link>
+                        <Link href={l.href} className="text-foam/90 hover:text-accent-light transition-colors">
+                          {l.label}
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -58,18 +67,28 @@ export default function Layout({ children }: LayoutProps) {
           </div>
 
           <p className="text-xs text-foam/80 leading-relaxed mt-10 max-w-2xl">
-            Algunos enlaces de la tienda son de afiliados: podemos recibir una pequeña comisión
-            por las compras, sin ningún coste adicional para ti.
+            Algunos enlaces de la tienda son de afiliados: podemos recibir una pequeña comisión por las compras, sin
+            ningún coste adicional para ti.
           </p>
 
           <div className="mt-8 pt-6 border-t border-foam/15 flex flex-col md:flex-row justify-between items-center gap-3 text-[13px] text-foam/80">
             <p>&copy; {currentYear} PescaPlus</p>
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-              <Link href="/aviso-legal" className="hover:text-accent-light transition-colors">Aviso legal</Link>
-              <Link href="/privacidad" className="hover:text-accent-light transition-colors">Privacidad</Link>
-              <Link href="/cookies" className="hover:text-accent-light transition-colors">Cookies</Link>
-              <Link href="/contacto" className="hover:text-accent-light transition-colors">Contacto</Link>
-              <Link href="/admin" className="hover:text-accent-light transition-colors">Admin</Link>
+              <Link href="/aviso-legal" className="hover:text-accent-light transition-colors">
+                Aviso legal
+              </Link>
+              <Link href="/privacidad" className="hover:text-accent-light transition-colors">
+                Privacidad
+              </Link>
+              <Link href="/cookies" className="hover:text-accent-light transition-colors">
+                Cookies
+              </Link>
+              <Link href="/contacto" className="hover:text-accent-light transition-colors">
+                Contacto
+              </Link>
+              <Link href="/admin" className="hover:text-accent-light transition-colors">
+                Admin
+              </Link>
             </div>
           </div>
         </div>

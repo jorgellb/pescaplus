@@ -35,12 +35,17 @@ if (!existsSync(join('lib', 'products-store.ts'))) {
 }
 
 const leerRetirados = () =>
-  existsSync(RETIRADOS) ? JSON.parse(readFileSync(RETIRADOS, 'utf8')) : { _que_es: 'Fichas retiradas: id -> página a la que lleva. Ver scripts/productos-muertos.mjs.', retirados: {} }
+  existsSync(RETIRADOS)
+    ? JSON.parse(readFileSync(RETIRADOS, 'utf8'))
+    : { _que_es: 'Fichas retiradas: id -> página a la que lleva. Ver scripts/productos-muertos.mjs.', retirados: {} }
 
 /* ------------------------------------------------------------------------ */
 
 function firmar(params, secreto) {
-  const base = Object.keys(params).sort().map((k) => `${k}${params[k]}`).join('')
+  const base = Object.keys(params)
+    .sort()
+    .map((k) => `${k}${params[k]}`)
+    .join('')
   return crypto.createHmac('sha256', secreto).update(base, 'utf8').digest('hex').toUpperCase()
 }
 
@@ -194,7 +199,9 @@ async function aplicar() {
     await db.query('BEGIN')
     const { rowCount } = await db.query('DELETE FROM "Product" WHERE id = ANY($1)', [ids])
     await db.query('COMMIT')
-    console.log(`✅ ${rowCount} productos borrados de la base de datos (${ids.length} en la lista; el resto ya no estaba).`)
+    console.log(
+      `✅ ${rowCount} productos borrados de la base de datos (${ids.length} en la lista; el resto ya no estaba).`,
+    )
   } catch (e) {
     await db.query('ROLLBACK').catch(() => {})
     console.error('❌ Error, no se ha borrado nada:', e instanceof Error ? e.message : e)

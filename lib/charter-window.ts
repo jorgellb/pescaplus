@@ -89,8 +89,8 @@ export function charterWindow(spotSlug: string, dateISO: string): CharterWindow 
   }
   const mayores = dia.periods.filter((p) => p.kind === 'mayor')
   const conLuz = [...mayores].sort((a, b) => solape(b) - solape(a))
-  const mejor = (solape(conLuz[0] ?? mayores[0] ?? dia.periods[0]) > 0 ? conLuz[0] : null)
-    ?? mayores[0] ?? dia.periods[0] ?? null
+  const mejor =
+    (solape(conLuz[0] ?? mayores[0] ?? dia.periods[0]) > 0 ? conLuz[0] : null) ?? mayores[0] ?? dia.periods[0] ?? null
 
   return {
     rating: dia.rating,
@@ -103,10 +103,7 @@ export function charterWindow(spotSlug: string, dateISO: string): CharterWindow 
       from: fraccionDelDia(p.start),
       to: fraccionDelDia(p.end),
     })),
-    daylight:
-      dia.sunrise && dia.sunset
-        ? { from: fraccionDelDia(dia.sunrise), to: fraccionDelDia(dia.sunset) }
-        : null,
+    daylight: dia.sunrise && dia.sunset ? { from: fraccionDelDia(dia.sunrise), to: fraccionDelDia(dia.sunset) } : null,
   }
 }
 
@@ -121,9 +118,18 @@ export function charterWindow(spotSlug: string, dateISO: string): CharterWindow 
  * Vercel.
  */
 export const ZONAS_CHARTER = [
-  'tarifa', 'estepona', 'denia', 'palma', 'eivissa',
-  'a-coruna', 'vigo', 'santander', 'cadiz', 'alicante',
-  'arrecife', 'santa-cruz-tenerife',
+  'tarifa',
+  'estepona',
+  'denia',
+  'palma',
+  'eivissa',
+  'a-coruna',
+  'vigo',
+  'santander',
+  'cadiz',
+  'alicante',
+  'arrecife',
+  'santa-cruz-tenerife',
 ] as const
 
 /** La zona con mejor pinta hoy, de la lista corta. Null si ninguna resuelve. */

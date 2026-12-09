@@ -37,7 +37,6 @@ describe('tipo de fondo', () => {
   })
 })
 
-
 /**
  * El relieve sale gratis del reparto de sondas que la fuente ya devuelve, y es
  * el mejor indicio de roca que se puede sacar a distancia. Los números son

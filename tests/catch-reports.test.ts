@@ -3,7 +3,9 @@ import { shareCatch, getSpotActivity, getSpeciesActivity, validateCatch, MIN_REP
 import { todayMadridISO, addDaysISO } from '@/lib/solunar-format'
 
 const g = globalThis as unknown as Record<string, unknown[]>
-beforeEach(() => { g.__pescaplusCatches = [] })
+beforeEach(() => {
+  g.__pescaplusCatches = []
+})
 
 const hoy = todayMadridISO()
 const share = (speciesId: string, dias = 0, qty = 1, spotSlug = 'tarifa') =>
@@ -17,14 +19,17 @@ describe('capturas compartidas — validación', () => {
 
   it('rechaza fechas futuras y demasiado viejas', () => {
     expect(validateCatch({ spotSlug: 'tarifa', speciesId: 'lubina', dateISO: addDaysISO(hoy, 1) })).toMatch(/aún no/i)
-    expect(validateCatch({ spotSlug: 'tarifa', speciesId: 'lubina', dateISO: addDaysISO(hoy, -400) })).toMatch(/último año/i)
+    expect(validateCatch({ spotSlug: 'tarifa', speciesId: 'lubina', dateISO: addDaysISO(hoy, -400) })).toMatch(
+      /último año/i,
+    )
     expect(validateCatch({ spotSlug: 'tarifa', speciesId: 'lubina', dateISO: hoy })).toBeNull()
   })
 })
 
 describe('umbral de privacidad', () => {
   it('no muestra nada por debajo del mínimo de capturas', async () => {
-    await share('lubina'); await share('lubina')
+    await share('lubina')
+    await share('lubina')
     const a = await getSpotActivity('tarifa')
     expect(a.reports).toBe(2)
     expect(a.enough).toBe(false)
@@ -41,8 +46,11 @@ describe('umbral de privacidad', () => {
 
 describe('agregación por zona', () => {
   it('ordena por número de capturas y calcula el reparto', async () => {
-    await share('lubina'); await share('lubina'); await share('lubina')
-    await share('dorada'); await share('dorada')
+    await share('lubina')
+    await share('lubina')
+    await share('lubina')
+    await share('dorada')
+    await share('dorada')
     const a = await getSpotActivity('tarifa')
     expect(a.species.map((s) => s.speciesId)).toEqual(['lubina', 'dorada'])
     expect(a.species[0].share).toBe(60) // 3 de 5
@@ -50,7 +58,9 @@ describe('agregación por zona', () => {
   })
 
   it('suma ejemplares aparte de capturas', async () => {
-    await share('lubina', 0, 4); await share('lubina', 1, 2); await share('lubina', 2, 1)
+    await share('lubina', 0, 4)
+    await share('lubina', 1, 2)
+    await share('lubina', 2, 1)
     const a = await getSpotActivity('tarifa')
     expect(a.species[0].reports).toBe(3)
     expect(a.species[0].fish).toBe(7)
@@ -68,7 +78,8 @@ describe('agregación por zona', () => {
   })
 
   it('la vista por especie hereda el umbral de la zona', async () => {
-    await share('lubina'); await share('dorada')
+    await share('lubina')
+    await share('dorada')
     expect((await getSpeciesActivity('tarifa', 'lubina')).enough).toBe(false)
     await share('dorada') // ya son 3 en la zona
     const sp = await getSpeciesActivity('tarifa', 'dorada')

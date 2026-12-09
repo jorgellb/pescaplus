@@ -3,7 +3,13 @@ import { fieldsToDecimal, spreadPasted, type CoordFields } from '@/components/ca
 import { formatNautical } from '@/lib/marks-io'
 
 const campos = (p: Partial<CoordFields>): CoordFields => ({
-  latG: '', latM: '', latH: 'N', lonG: '', lonM: '', lonH: 'O', ...p,
+  latG: '',
+  latM: '',
+  latH: 'N',
+  lonG: '',
+  lonM: '',
+  lonH: 'O',
+  ...p,
 })
 
 describe('coordenadas escritas a mano', () => {
@@ -19,8 +25,10 @@ describe('coordenadas escritas a mano', () => {
   })
 
   it('acepta la coma decimal, que es como se escribe aquí', () => {
-    expect(fieldsToDecimal(campos({ latG: '36', latM: '30,5' })).lat)
-      .toBeCloseTo(fieldsToDecimal(campos({ latG: '36', latM: '30.5' })).lat, 9)
+    expect(fieldsToDecimal(campos({ latG: '36', latM: '30,5' })).lat).toBeCloseTo(
+      fieldsToDecimal(campos({ latG: '36', latM: '30.5' })).lat,
+      9,
+    )
   })
 
   it('sin minutos vale: son opcionales', () => {

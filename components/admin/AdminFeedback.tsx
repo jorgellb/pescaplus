@@ -54,7 +54,9 @@ export default function AdminFeedbackProvider({ children }: { children: React.Re
   const confirm = useCallback((opts: ConfirmOptions | string) => {
     const normalized = typeof opts === 'string' ? { message: opts } : opts
     setPending(normalized)
-    return new Promise<boolean>((resolve) => { resolver.current = resolve })
+    return new Promise<boolean>((resolve) => {
+      resolver.current = resolve
+    })
   }, [])
 
   const settle = (value: boolean) => {
@@ -74,8 +76,14 @@ export default function AdminFeedbackProvider({ children }: { children: React.Re
       {children}
 
       {pending && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/30 backdrop-blur-sm p-4" onClick={() => settle(false)}>
-          <div className="w-full max-w-sm bg-white border border-ink/10 rounded-xl shadow-hard-lg p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/30 backdrop-blur-sm p-4"
+          onClick={() => settle(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-white border border-ink/10 rounded-xl shadow-hard-lg p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-start gap-3">
               <Icon
                 name={pending.tone === 'danger' ? 'warning' : 'checkCircle'}
@@ -83,12 +91,17 @@ export default function AdminFeedbackProvider({ children }: { children: React.Re
                 strokeWidth={2}
               />
               <div className="space-y-1">
-                {pending.title && <p className="font-display uppercase text-base text-ink leading-tight">{pending.title}</p>}
+                {pending.title && (
+                  <p className="font-display uppercase text-base text-ink leading-tight">{pending.title}</p>
+                )}
                 <p className="text-sm text-ink/75 whitespace-pre-wrap">{pending.message}</p>
               </div>
             </div>
             <div className="flex items-center justify-end gap-2">
-              <button onClick={() => settle(false)} className="text-sm font-semibold text-ink/60 hover:text-ink px-4 py-2">
+              <button
+                onClick={() => settle(false)}
+                className="text-sm font-semibold text-ink/60 hover:text-ink px-4 py-2"
+              >
                 {pending.cancelLabel || 'Cancelar'}
               </button>
               <button
@@ -111,12 +124,14 @@ export default function AdminFeedbackProvider({ children }: { children: React.Re
           <div
             key={t.id}
             className={`pointer-events-auto rounded-xl border px-4 py-3 text-sm font-semibold shadow-hard-lg flex items-start gap-2 ${
-              t.type === 'error'
-                ? 'bg-red-50 border-red-200 text-red-700'
-                : 'bg-white border-accent/30 text-ink'
+              t.type === 'error' ? 'bg-red-50 border-red-200 text-red-700' : 'bg-white border-accent/30 text-ink'
             }`}
           >
-            <Icon name={t.type === 'error' ? 'ban' : 'checkCircle'} className={`w-4 h-4 mt-0.5 shrink-0 ${t.type === 'error' ? 'text-red-600' : 'text-accent'}`} strokeWidth={2} />
+            <Icon
+              name={t.type === 'error' ? 'ban' : 'checkCircle'}
+              className={`w-4 h-4 mt-0.5 shrink-0 ${t.type === 'error' ? 'text-red-600' : 'text-accent'}`}
+              strokeWidth={2}
+            />
             <span>{t.message}</span>
           </div>
         ))}

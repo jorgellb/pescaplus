@@ -35,8 +35,10 @@ export default function AdminGuidesPage() {
     const ok = await confirm({ title: 'Eliminar guía', message: `¿Eliminar la guía "${g.title}"?`, tone: 'danger' })
     if (!ok) return
     const res = await fetch(`/api/admin/guides/${g.id}`, { method: 'DELETE' })
-    if (res.ok) { setGuides((prev) => prev.filter((x) => x.id !== g.id)); toast('Guía eliminada.') }
-    else toast('No se pudo eliminar.', 'error')
+    if (res.ok) {
+      setGuides((prev) => prev.filter((x) => x.id !== g.id))
+      toast('Guía eliminada.')
+    } else toast('No se pudo eliminar.', 'error')
   }
 
   const closeEditor = () => {
@@ -89,15 +91,33 @@ export default function AdminGuidesPage() {
                   </td>
                   <td className="px-4 py-3 text-ink/70">{g.typeFishing ? fishingLabel(g.typeFishing) : 'General'}</td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${g.published ? 'bg-emerald-100 text-emerald-700' : 'bg-ink/10 text-ink/60'}`}>
+                    <span
+                      className={`text-xs font-bold px-2 py-0.5 rounded-full ${g.published ? 'bg-emerald-100 text-emerald-700' : 'bg-ink/10 text-ink/60'}`}
+                    >
                       {g.published ? 'Publicada' : 'Borrador'}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-2">
-                      <a href={`/guias/${g.id}`} target="_blank" className="text-xs font-semibold text-ink/70 hover:text-accent px-3 py-1.5">Ver</a>
-                      <button onClick={() => setEditing(g)} className="text-xs font-semibold text-ink/80 hover:text-accent bg-ink/5 border border-ink/10 px-3 py-1.5 rounded-lg">Editar</button>
-                      <button onClick={() => remove(g)} className="text-xs font-semibold text-red-600 hover:text-red-700 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg">Eliminar</button>
+                      <a
+                        href={`/guias/${g.id}`}
+                        target="_blank"
+                        className="text-xs font-semibold text-ink/70 hover:text-accent px-3 py-1.5"
+                      >
+                        Ver
+                      </a>
+                      <button
+                        onClick={() => setEditing(g)}
+                        className="text-xs font-semibold text-ink/80 hover:text-accent bg-ink/5 border border-ink/10 px-3 py-1.5 rounded-lg"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        onClick={() => remove(g)}
+                        className="text-xs font-semibold text-red-600 hover:text-red-700 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg"
+                      >
+                        Eliminar
+                      </button>
                     </div>
                   </td>
                 </tr>

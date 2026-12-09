@@ -1,8 +1,19 @@
 import CharterIcon from './CharterIcon'
 import Group from './OptionGroup'
 import {
-  resolveOptions, TECHNIQUES, TARGET_SPECIES, FISHING_AREAS, INCLUDED, EXCLUDED,
-  POLICIES, SEASONS, LANGUAGES, NAVIGATION, SAFETY, BOAT_AMENITIES, FISHING_GEAR,
+  resolveOptions,
+  TECHNIQUES,
+  TARGET_SPECIES,
+  FISHING_AREAS,
+  INCLUDED,
+  EXCLUDED,
+  POLICIES,
+  SEASONS,
+  LANGUAGES,
+  NAVIGATION,
+  SAFETY,
+  BOAT_AMENITIES,
+  FISHING_GEAR,
 } from '@/lib/charter-options'
 
 /**
@@ -78,7 +89,9 @@ export function BoatSpecs({ boat }: { boat: BoatInfo }) {
             Características del barco
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            {specs.map((s) => <Spec key={s.label} {...s} />)}
+            {specs.map((s) => (
+              <Spec key={s.label} {...s} />
+            ))}
           </div>
         </section>
       )}

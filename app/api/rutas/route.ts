@@ -21,7 +21,10 @@ const schema = z.object({
   // El tope va con holgura sobre MAX_TRACK_POINTS: el navegador puede mandar
   // más de la cuenta y el store ya diezma. Lo que no se acepta es un cuerpo
   // desmedido que tumbe el servidor mientras se valida.
-  points: z.array(punto).min(2).max(MAX_TRACK_POINTS * 3),
+  points: z
+    .array(punto)
+    .min(2)
+    .max(MAX_TRACK_POINTS * 3),
   visibility: z.enum(['private', 'public']).optional(),
 })
 

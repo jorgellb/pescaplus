@@ -111,12 +111,18 @@ export const POLICIES: Option[] = [
 ]
 
 export const SEASONS: Option[] = [
-  { id: 'ene', label: 'Enero', icon: 'calendar' }, { id: 'feb', label: 'Febrero', icon: 'calendar' },
-  { id: 'mar', label: 'Marzo', icon: 'calendar' }, { id: 'abr', label: 'Abril', icon: 'calendar' },
-  { id: 'may', label: 'Mayo', icon: 'calendar' }, { id: 'jun', label: 'Junio', icon: 'calendar' },
-  { id: 'jul', label: 'Julio', icon: 'calendar' }, { id: 'ago', label: 'Agosto', icon: 'calendar' },
-  { id: 'sep', label: 'Septiembre', icon: 'calendar' }, { id: 'oct', label: 'Octubre', icon: 'calendar' },
-  { id: 'nov', label: 'Noviembre', icon: 'calendar' }, { id: 'dic', label: 'Diciembre', icon: 'calendar' },
+  { id: 'ene', label: 'Enero', icon: 'calendar' },
+  { id: 'feb', label: 'Febrero', icon: 'calendar' },
+  { id: 'mar', label: 'Marzo', icon: 'calendar' },
+  { id: 'abr', label: 'Abril', icon: 'calendar' },
+  { id: 'may', label: 'Mayo', icon: 'calendar' },
+  { id: 'jun', label: 'Junio', icon: 'calendar' },
+  { id: 'jul', label: 'Julio', icon: 'calendar' },
+  { id: 'ago', label: 'Agosto', icon: 'calendar' },
+  { id: 'sep', label: 'Septiembre', icon: 'calendar' },
+  { id: 'oct', label: 'Octubre', icon: 'calendar' },
+  { id: 'nov', label: 'Noviembre', icon: 'calendar' },
+  { id: 'dic', label: 'Diciembre', icon: 'calendar' },
 ]
 
 /** What the price covers. Shown as a ✓ list on the listing. */
@@ -226,21 +232,69 @@ export const FISHING_GEAR: Option[] = [
 // ---------------------------------------------------------------------------
 
 export const TRIP_GROUPS: OptionGroup[] = [
-  { id: 'techniques', label: 'Técnicas de pesca', hint: 'Qué modalidades practicaréis a bordo.', icon: 'rod', options: TECHNIQUES },
-  { id: 'species', label: 'Especies objetivo', hint: 'A qué vais a pescar (según temporada).', icon: 'fish', options: TARGET_SPECIES },
-  { id: 'areas', label: 'Zonas de pesca', hint: 'Dónde se pesca durante la salida.', icon: 'offshore', options: FISHING_AREAS },
-  { id: 'included', label: 'Incluido en el precio', hint: 'Lo que el pescador NO tiene que pagar aparte.', icon: 'check', options: INCLUDED },
+  {
+    id: 'techniques',
+    label: 'Técnicas de pesca',
+    hint: 'Qué modalidades practicaréis a bordo.',
+    icon: 'rod',
+    options: TECHNIQUES,
+  },
+  {
+    id: 'species',
+    label: 'Especies objetivo',
+    hint: 'A qué vais a pescar (según temporada).',
+    icon: 'fish',
+    options: TARGET_SPECIES,
+  },
+  {
+    id: 'areas',
+    label: 'Zonas de pesca',
+    hint: 'Dónde se pesca durante la salida.',
+    icon: 'offshore',
+    options: FISHING_AREAS,
+  },
+  {
+    id: 'included',
+    label: 'Incluido en el precio',
+    hint: 'Lo que el pescador NO tiene que pagar aparte.',
+    icon: 'check',
+    options: INCLUDED,
+  },
   { id: 'excluded', label: 'No incluido', hint: 'Lo que debe traer o pagar aparte.', icon: 'cross', options: EXCLUDED },
   { id: 'policies', label: 'Normas a bordo', hint: 'Reglas de la embarcación.', icon: 'shield', options: POLICIES },
   { id: 'languages', label: 'Idiomas', hint: 'En qué idiomas atendéis.', icon: 'language', options: LANGUAGES },
-  { id: 'seasons', label: 'Temporada', hint: 'Meses en los que ofrecéis esta salida.', icon: 'calendar', options: SEASONS },
+  {
+    id: 'seasons',
+    label: 'Temporada',
+    hint: 'Meses en los que ofrecéis esta salida.',
+    icon: 'calendar',
+    options: SEASONS,
+  },
 ]
 
 export const BOAT_GROUPS: OptionGroup[] = [
-  { id: 'navigation', label: 'Electrónica y navegación', hint: 'Lo que lleva tu barco para encontrar el pescado.', icon: 'radar', options: NAVIGATION },
+  {
+    id: 'navigation',
+    label: 'Electrónica y navegación',
+    hint: 'Lo que lleva tu barco para encontrar el pescado.',
+    icon: 'radar',
+    options: NAVIGATION,
+  },
   { id: 'safety', label: 'Seguridad', hint: 'Equipamiento de seguridad a bordo.', icon: 'lifebuoy', options: SAFETY },
-  { id: 'amenities', label: 'Comodidades', hint: 'Qué encontrará el pescador a bordo.', icon: 'cabin', options: BOAT_AMENITIES },
-  { id: 'gear', label: 'Aparejos disponibles', hint: 'Material de pesca que pones tú.', icon: 'reel', options: FISHING_GEAR },
+  {
+    id: 'amenities',
+    label: 'Comodidades',
+    hint: 'Qué encontrará el pescador a bordo.',
+    icon: 'cabin',
+    options: BOAT_AMENITIES,
+  },
+  {
+    id: 'gear',
+    label: 'Aparejos disponibles',
+    hint: 'Material de pesca que pones tú.',
+    icon: 'reel',
+    options: FISHING_GEAR,
+  },
 ]
 
 /** Resolve ids → options, dropping anything unknown (labels can change safely). */

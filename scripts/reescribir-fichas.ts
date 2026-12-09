@@ -30,7 +30,8 @@ const WEB = process.env.AMPLIAR_WEB ?? 'https://pescaplus.es'
 const SALIDA = join(RAIZ, 'scripts', 'datos', 'reescritura-fichas.json')
 
 /** Lo que delata la plantilla: las mismas fórmulas que rechaza ahora el pulido. */
-const FORMULA = /^\W*(?:descubre|presentamos|te presentamos|si buscas)\b|mejora tus|siguiente nivel|calidad[- ]precio|ideal para (?:la |los |las )?\**(?:minuter|herramientas|equipo|electr)|todo tipo de pesca/i
+const FORMULA =
+  /^\W*(?:descubre|presentamos|te presentamos|si buscas)\b|mejora tus|siguiente nivel|calidad[- ]precio|ideal para (?:la |los |las )?\**(?:minuter|herramientas|equipo|electr)|todo tipo de pesca/i
 const CORTA = 220
 
 interface Texto {

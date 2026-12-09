@@ -22,9 +22,17 @@ export default function SpotFavButton({ slug, name }: { slug: string; name: stri
         fav ? 'bg-accent text-paper border-accent' : 'bg-paper text-ink border-ink/10 hover:bg-ink hover:text-paper'
       }`}
     >
-      {fav
-        ? <><Icon name="star" className="w-4 h-4" />Zona guardada</>
-        : <><Icon name="starOutline" className="w-4 h-4" strokeWidth={1.8} />Guardar zona</>}
+      {fav ? (
+        <>
+          <Icon name="star" className="w-4 h-4" />
+          Zona guardada
+        </>
+      ) : (
+        <>
+          <Icon name="starOutline" className="w-4 h-4" strokeWidth={1.8} />
+          Guardar zona
+        </>
+      )}
     </button>
   )
 }

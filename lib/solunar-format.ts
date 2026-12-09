@@ -3,13 +3,23 @@ const TZ = 'Europe/Madrid'
 export const fmtTime = (ms: number | null): string =>
   ms == null
     ? '—'
-    : new Intl.DateTimeFormat('es-ES', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms))
+    : new Intl.DateTimeFormat('es-ES', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(
+        new Date(ms),
+      )
 
 export const fmtDayLabel = (iso: string): string =>
-  new Intl.DateTimeFormat('es-ES', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${iso}T12:00:00`))
+  new Intl.DateTimeFormat('es-ES', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).format(
+    new Date(`${iso}T12:00:00`),
+  )
 
 export const fmtDateLong = (iso: string): string =>
-  new Intl.DateTimeFormat('es-ES', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00`))
+  new Intl.DateTimeFormat('es-ES', {
+    timeZone: TZ,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(`${iso}T12:00:00`))
 
 /** Today's date (YYYY-MM-DD) in Spanish local time. */
 export const todayMadridISO = (): string => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date())

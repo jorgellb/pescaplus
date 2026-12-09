@@ -74,5 +74,12 @@ export async function GET(request: NextRequest) {
     console.error('Purga de eventos fallida:', error)
   }
 
-  return NextResponse.json({ success: verif.success && alert.success, verificacion: verif, alertas: alert, reviewsPublished, remindersSent, eventosPurgados })
+  return NextResponse.json({
+    success: verif.success && alert.success,
+    verificacion: verif,
+    alertas: alert,
+    reviewsPublished,
+    remindersSent,
+    eventosPurgados,
+  })
 }

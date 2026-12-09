@@ -18,8 +18,15 @@ export { POI_KINDS, MIN_POI_ZOOM } from '@/lib/nautical-poi-types'
 const KINDS = new Set(POI_KINDS.map((k) => k.id))
 
 function rowTo(row: {
-  id: string; kind: string; name: string; lat: number; lon: number
-  details: unknown; sourceDate: string; osmType: string; osmId: string
+  id: string
+  kind: string
+  name: string
+  lat: number
+  lon: number
+  details: unknown
+  sourceDate: string
+  osmType: string
+  osmId: string
 }): NauticalPoi {
   return {
     id: row.id,
@@ -46,7 +53,10 @@ const TOPE_POR_TIPO = 250
  * siempre lo mismo, no.
  */
 export async function poisInBBox(
-  w: number, s: number, e: number, n: number,
+  w: number,
+  s: number,
+  e: number,
+  n: number,
   kinds?: PoiKind[],
 ): Promise<NauticalPoi[]> {
   if (!isDatabaseConfigured()) return []
@@ -55,12 +65,14 @@ export async function poisInBBox(
   const buscados = pedidos.length > 0 ? pedidos : POI_KINDS.map((k) => k.id)
   try {
     const { prisma } = await import('@/lib/prisma')
-    const porTipo = await Promise.all(buscados.map((kind) =>
-      prisma.nauticalPoi.findMany({
-        where: { kind, lat: { gte: s, lte: n }, lon: { gte: w, lte: e } },
-        take: TOPE_POR_TIPO,
-      }),
-    ))
+    const porTipo = await Promise.all(
+      buscados.map((kind) =>
+        prisma.nauticalPoi.findMany({
+          where: { kind, lat: { gte: s, lte: n }, lon: { gte: w, lte: e } },
+          take: TOPE_POR_TIPO,
+        }),
+      ),
+    )
     return porTipo.flat().map(rowTo)
   } catch (error) {
     console.warn('Puntos náuticos: lectura fallida:', error)
@@ -101,11 +113,21 @@ const ETIQUETAS: Record<string, string> = {
 }
 
 const VALORES: Record<string, string> = {
-  yes: 'sí', no: 'no', private: 'privado', public: 'público',
-  customers: 'solo clientes', permissive: 'tolerado', destination: 'solo acceso local',
-  concrete: 'hormigón', asphalt: 'asfalto', gravel: 'grava', sand: 'arena',
-  marina: 'puerto deportivo', fishing: 'puerto pesquero',
-  dangerous: 'peligroso', 'non-dangerous': 'no peligroso',
+  yes: 'sí',
+  no: 'no',
+  private: 'privado',
+  public: 'público',
+  customers: 'solo clientes',
+  permissive: 'tolerado',
+  destination: 'solo acceso local',
+  concrete: 'hormigón',
+  asphalt: 'asfalto',
+  gravel: 'grava',
+  sand: 'arena',
+  marina: 'puerto deportivo',
+  fishing: 'puerto pesquero',
+  dangerous: 'peligroso',
+  'non-dangerous': 'no peligroso',
 }
 
 export function describePoi(poi: NauticalPoi): { label: string; value: string }[] {

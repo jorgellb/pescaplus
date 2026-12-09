@@ -60,10 +60,7 @@ export default async function CategoryPage({ params }: Params) {
   // mil tiendas que listan el mismo catálogo de afiliados.
   const texto = await seoText(category)
 
-  const breadcrumbLd = breadcrumbJsonLd([
-    { name: 'Inicio', url: SITE_URL },
-    { name: catName },
-  ])
+  const breadcrumbLd = breadcrumbJsonLd([{ name: 'Inicio', url: SITE_URL }, { name: catName }])
 
   return (
     <Layout>
@@ -71,8 +68,10 @@ export default async function CategoryPage({ params }: Params) {
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-5">
-            <Link href="/" className="hover:text-accent">Inicio</Link> <span className="mx-1">/</span>{' '}
-            <span className="text-ink">{catName}</span>
+            <Link href="/" className="hover:text-accent">
+              Inicio
+            </Link>{' '}
+            <span className="mx-1">/</span> <span className="text-ink">{catName}</span>
           </nav>
           <div className="flex items-center gap-5">
             {fishingType && (
@@ -81,16 +80,23 @@ export default async function CategoryPage({ params }: Params) {
               </span>
             )}
             <div className="min-w-0">
-              <h1 className="font-display uppercase text-[1.7rem] sm:text-4xl md:text-6xl leading-[1.05] text-ink break-words">{catName}</h1>
+              <h1 className="font-display uppercase text-[1.7rem] sm:text-4xl md:text-6xl leading-[1.05] text-ink break-words">
+                {catName}
+              </h1>
               <p className="text-ink/60 text-sm md:text-base mt-2 max-w-xl">{categoryDescription}</p>
               {/* Texto propio de la categoría, escrito desde el admin. Va aquí,
                   arriba y visible, y no escondido a pie de página: un texto que
                   el usuario no lee tampoco lo valora Google. */}
               {texto && (
                 <div className="mt-4 max-w-2xl space-y-2">
-                  {texto.split('\n').filter(Boolean).map((parrafo, i) => (
-                    <p key={i} className="text-ink/75 text-[15px] leading-relaxed">{parrafo}</p>
-                  ))}
+                  {texto
+                    .split('\n')
+                    .filter(Boolean)
+                    .map((parrafo, i) => (
+                      <p key={i} className="text-ink/75 text-[15px] leading-relaxed">
+                        {parrafo}
+                      </p>
+                    ))}
                 </div>
               )}
             </div>
@@ -107,7 +113,10 @@ export default async function CategoryPage({ params }: Params) {
           categoria={category}
           nombre={catName}
           nombres={Object.fromEntries(taxonomy.map((c) => [c.id, c.name]))}
-          subcategorias={subcategories.map((s) => ({ ...s, count: products.filter((p) => p.subcategories.includes(s.id)).length }))}
+          subcategorias={subcategories.map((s) => ({
+            ...s,
+            count: products.filter((p) => p.subcategories.includes(s.id)).length,
+          }))}
           hayRanking={products.length > 0}
           guias={guias.filter((g) => g.typeFishing === category)}
         />

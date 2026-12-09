@@ -24,7 +24,8 @@ const schema = z.object({ waypoints: z.array(marca).min(1).max(5000) })
 
 export async function POST(request: NextRequest) {
   const limit = rateLimit(`import:${clientIp(request)}`, 20, 60 * 60_000)
-  if (!limit.ok) return NextResponse.json({ success: false, error: 'Demasiadas importaciones seguidas.' }, { status: 429 })
+  if (!limit.ok)
+    return NextResponse.json({ success: false, error: 'Demasiadas importaciones seguidas.' }, { status: 429 })
   const user = await getUserFromRequest(request)
   if (!user) return NextResponse.json({ success: false, error: 'Inicia sesión.' }, { status: 401 })
 

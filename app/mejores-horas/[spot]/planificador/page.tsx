@@ -20,7 +20,20 @@ export const revalidate = 86400
  * hourly forecast and the month climatology covers the "usually" question.
  */
 
-const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+const MONTH_NAMES = [
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
+]
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 
 const RATING_HEX: Record<number, string> = {
@@ -80,7 +93,9 @@ export default async function PlanificadorPage({ params }: { params: Promise<{ s
   const known = s.known.toLowerCase()
   const zoneSpecies =
     s.type === 'mar'
-      ? SEA_SPECIES.filter((sp) => (SPECIES_KNOWN_TERMS[sp.id] ?? [sp.name.toLowerCase()]).some((t) => known.includes(t)))
+      ? SEA_SPECIES.filter((sp) =>
+          (SPECIES_KNOWN_TERMS[sp.id] ?? [sp.name.toLowerCase()]).some((t) => known.includes(t)),
+        )
       : []
 
   return (
@@ -88,19 +103,30 @@ export default async function PlanificadorPage({ params }: { params: Promise<{ s
       <section className="bg-paper border-b border-ink/[0.07] print:border-0">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 print:py-4">
           <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-5 print:hidden">
-            <Link href="/mejores-horas" className="hover:text-accent">Mejores horas</Link> <span className="mx-1">/</span>{' '}
-            <Link href={`/mejores-horas/${s.slug}`} className="hover:text-accent">{s.name}</Link> <span className="mx-1">/</span>{' '}
-            <span className="text-ink">Planificador</span>
+            <Link href="/mejores-horas" className="hover:text-accent">
+              Mejores horas
+            </Link>{' '}
+            <span className="mx-1">/</span>{' '}
+            <Link href={`/mejores-horas/${s.slug}`} className="hover:text-accent">
+              {s.name}
+            </Link>{' '}
+            <span className="mx-1">/</span> <span className="text-ink">Planificador</span>
           </nav>
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3 inline-flex items-center gap-1.5"><Icon name="calendar" className="w-3.5 h-3.5" strokeWidth={2} />Planificador de 12 meses</p>
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3 inline-flex items-center gap-1.5">
+            <Icon name="calendar" className="w-3.5 h-3.5" strokeWidth={2} />
+            Planificador de 12 meses
+          </p>
           <h1 className="font-display uppercase text-3xl sm:text-4xl md:text-5xl leading-[1.02] text-ink">
             Mejores días en {s.name}
           </h1>
           <p className="text-ink/60 text-sm max-w-2xl mt-3">
-            La actividad solunar y las mareas vivas son astronomía: se pueden calcular con un año de antelación. Elige el
-            mes de tu viaje con esto y la <strong className="text-ink">climatología real</strong> de cada mes; el viento y
-            las olas del día concreto los tendrás en la{' '}
-            <Link href={`/mejores-horas/${s.slug}`} className="text-accent underline">previsión de 7 días</Link>.
+            La actividad solunar y las mareas vivas son astronomía: se pueden calcular con un año de antelación. Elige
+            el mes de tu viaje con esto y la <strong className="text-ink">climatología real</strong> de cada mes; el
+            viento y las olas del día concreto los tendrás en la{' '}
+            <Link href={`/mejores-horas/${s.slug}`} className="text-accent underline">
+              previsión de 7 días
+            </Link>
+            .
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-5 font-mono text-[10px] uppercase tracking-widest text-ink/60">
             {[5, 4, 3].map((r) => (
@@ -127,7 +153,10 @@ export default async function PlanificadorPage({ params }: { params: Promise<{ s
             const inSeason = zoneSpecies.filter((sp) => sp.bestMonths.includes(monthIdx + 1)).slice(0, 4)
             const offset = list[0].weekday
             return (
-              <div key={key} className="border border-ink/10 rounded-2xl bg-paper shadow-hard p-4 sm:p-5 space-y-3 break-inside-avoid">
+              <div
+                key={key}
+                className="border border-ink/10 rounded-2xl bg-paper shadow-hard p-4 sm:p-5 space-y-3 break-inside-avoid"
+              >
                 <div className="flex items-baseline justify-between border-b border-ink/10 pb-2">
                   <h2 className="font-display uppercase text-xl text-ink leading-none">
                     {MONTH_NAMES[monthIdx]} <span className="text-ink/60">{year}</span>
@@ -137,21 +166,32 @@ export default async function PlanificadorPage({ params }: { params: Promise<{ s
                       className="font-mono text-[9.5px] uppercase tracking-wide text-ink/60 text-right"
                       title={`Histórico ${CLIMATE_YEARS}: media del viento máximo diario y porcentaje de días con máxima ≤ 20 km/h`}
                     >
-                      hist. <Icon name="wind" className="w-3 h-3 inline -mt-0.5" strokeWidth={2} /> {Math.round(clim.w)} km/h · {clim.ok}% días buenos
+                      hist. <Icon name="wind" className="w-3 h-3 inline -mt-0.5" strokeWidth={2} /> {Math.round(clim.w)}{' '}
+                      km/h · {clim.ok}% días buenos
                     </span>
                   )}
                 </div>
 
                 <div className="grid grid-cols-7 gap-y-1 text-center">
                   {WEEKDAYS.map((w) => (
-                    <span key={w} className="font-mono text-[9px] uppercase text-ink/60">{w}</span>
+                    <span key={w} className="font-mono text-[9px] uppercase text-ink/60">
+                      {w}
+                    </span>
                   ))}
                   {Array.from({ length: offset }, (_, i) => (
                     <span key={`e${i}`} />
                   ))}
                   {list.map((d) => (
-                    <span key={d.dateISO} className="flex flex-col items-center gap-0.5 py-0.5" title={`${fmtDayLabel(d.dateISO)} · actividad ${d.rating}/5 · coef ${d.coef} ${phaseEmoji(d.phase)}`}>
-                      <span className={`text-[11px] leading-none ${bestSet.has(d.dateISO) ? 'font-bold text-ink' : 'text-ink/60'}`}>{d.day}</span>
+                    <span
+                      key={d.dateISO}
+                      className="flex flex-col items-center gap-0.5 py-0.5"
+                      title={`${fmtDayLabel(d.dateISO)} · actividad ${d.rating}/5 · coef ${d.coef} ${phaseEmoji(d.phase)}`}
+                    >
+                      <span
+                        className={`text-[11px] leading-none ${bestSet.has(d.dateISO) ? 'font-bold text-ink' : 'text-ink/60'}`}
+                      >
+                        {d.day}
+                      </span>
                       <span
                         className="w-2 h-2 rounded-full inline-block"
                         style={{
@@ -170,17 +210,23 @@ export default async function PlanificadorPage({ params }: { params: Promise<{ s
                       <span key={d.dateISO}>
                         {i > 0 && <span className="text-ink/60"> · </span>}
                         <span className="font-bold">{fmtDayLabel(d.dateISO)}</span>
-                        <span className="text-ink/60"> ({d.rating}/5{d.coef >= 85 ? `, coef ${d.coef}` : ''})</span>
+                        <span className="text-ink/60">
+                          {' '}
+                          ({d.rating}/5{d.coef >= 85 ? `, coef ${d.coef}` : ''})
+                        </span>
                       </span>
                     ))}
                   </p>
                   {inSeason.length > 0 && (
                     <p className="text-[12px] text-ink/60 inline-flex items-center gap-1">
-                      <Icon name="fish" className="w-3 h-3" strokeWidth={2} />En temporada:{' '}
+                      <Icon name="fish" className="w-3 h-3" strokeWidth={2} />
+                      En temporada:{' '}
                       {inSeason.map((sp, i) => (
                         <span key={sp.id}>
                           {i > 0 && ', '}
-                          <Link href={`/especies/${sp.id}`} className="text-accent hover:underline">{sp.name}</Link>
+                          <Link href={`/especies/${sp.id}`} className="text-accent hover:underline">
+                            {sp.name}
+                          </Link>
                         </span>
                       ))}
                     </p>
@@ -199,8 +245,8 @@ export default async function PlanificadorPage({ params }: { params: Promise<{ s
           />
           <p className="text-[12px] text-ink/60 leading-relaxed max-w-3xl">
             La actividad (1–5) combina fase lunar y coincidencia de periodos solunares con amanecer y atardecer; el
-            coeficiente de marea es el estimado del ciclo lunar. Son excelentes para elegir fechas, pero el mar del día lo
-            deciden el viento y las olas: confirma siempre en la previsión de 7 días antes de salir.
+            coeficiente de marea es el estimado del ciclo lunar. Son excelentes para elegir fechas, pero el mar del día
+            lo deciden el viento y las olas: confirma siempre en la previsión de 7 días antes de salir.
           </p>
         </div>
       </section>

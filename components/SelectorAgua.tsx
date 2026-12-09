@@ -13,16 +13,25 @@ import Link from 'next/link'
  * mundos; un enlace suelto parece una nota al pie.
  */
 export default function SelectorAgua({ activo }: { activo: 'mar' | 'rio' }) {
-  const base = 'font-mono text-[11px] font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg border transition-colors'
+  const base =
+    'font-mono text-[11px] font-bold uppercase tracking-widest px-4 py-2.5 rounded-lg border transition-colors'
   const on = 'bg-ink text-paper border-ink'
   const off = 'bg-paper text-ink/60 border-ink/[0.12] hover:text-ink hover:border-ink/25'
 
   return (
     <nav className="flex flex-wrap gap-2 mt-6" aria-label="Tipo de agua">
-      <Link href="/especies" className={`${base} ${activo === 'mar' ? on : off}`} aria-current={activo === 'mar' ? 'page' : undefined}>
+      <Link
+        href="/especies"
+        className={`${base} ${activo === 'mar' ? on : off}`}
+        aria-current={activo === 'mar' ? 'page' : undefined}
+      >
         🐟 Mar · 29 especies
       </Link>
-      <Link href="/rio" className={`${base} ${activo === 'rio' ? on : off}`} aria-current={activo === 'rio' ? 'page' : undefined}>
+      <Link
+        href="/rio"
+        className={`${base} ${activo === 'rio' ? on : off}`}
+        aria-current={activo === 'rio' ? 'page' : undefined}
+      >
         🎣 Agua dulce · 15 especies
       </Link>
     </nav>

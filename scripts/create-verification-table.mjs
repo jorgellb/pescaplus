@@ -2,7 +2,10 @@
 import 'dotenv/config'
 import pg from 'pg'
 
-if (!process.env.DATABASE_URL) { console.error('DATABASE_URL no definida.'); process.exit(0) }
+if (!process.env.DATABASE_URL) {
+  console.error('DATABASE_URL no definida.')
+  process.exit(0)
+}
 const ddl = `
 CREATE TABLE IF NOT EXISTS "ForecastCheck" (
   "id"          TEXT PRIMARY KEY,
@@ -20,4 +23,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS "ForecastCheck_spotSlug_dateISO_key" ON "Forec
 CREATE INDEX IF NOT EXISTS "ForecastCheck_spotSlug_resolvedAt_idx" ON "ForecastCheck" ("spotSlug","resolvedAt");
 `
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15000 })
-try { await pool.query(ddl); console.log('OK: tabla ForecastCheck lista.') } finally { await pool.end() }
+try {
+  await pool.query(ddl)
+  console.log('OK: tabla ForecastCheck lista.')
+} finally {
+  await pool.end()
+}

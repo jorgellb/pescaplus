@@ -1,8 +1,15 @@
 import { isDatabaseConfigured } from '@/lib/products-store'
 import { getOperator, getOperatorByToken, type Operator } from '@/lib/operators-store'
 import {
-  sanitizeIds, LANGUAGES, TECHNIQUES, TARGET_SPECIES, FISHING_AREAS,
-  INCLUDED, EXCLUDED, POLICIES, SEASONS,
+  sanitizeIds,
+  LANGUAGES,
+  TECHNIQUES,
+  TARGET_SPECIES,
+  FISHING_AREAS,
+  INCLUDED,
+  EXCLUDED,
+  POLICIES,
+  SEASONS,
 } from '@/lib/charter-options'
 import { expandSeriesDates, type Repeat } from '@/lib/charter-recurrence'
 import { charterWindow } from '@/lib/charter-window'
@@ -122,7 +129,8 @@ export interface Charter {
   placesTaken: number
 }
 
-const WRITE_FAIL = 'La base de datos no está disponible ahora mismo; el cambio no se ha guardado. Inténtalo de nuevo en unos minutos.'
+const WRITE_FAIL =
+  'La base de datos no está disponible ahora mismo; el cambio no se ha guardado. Inténtalo de nuevo en unos minutos.'
 
 function operatorPublic(o: Operator): OperatorPublic {
   return {
@@ -161,7 +169,8 @@ function cleanCharter(input: CharterInput) {
     spotSlug: (input.spotSlug ?? '').trim().slice(0, 80),
     dateISO: input.dateISO,
     timeStart: (input.timeStart ?? '').trim().slice(0, 20),
-    durationH: input.durationH != null && Number.isFinite(input.durationH) ? Math.min(24, Math.max(0.5, input.durationH)) : null,
+    durationH:
+      input.durationH != null && Number.isFinite(input.durationH) ? Math.min(24, Math.max(0.5, input.durationH)) : null,
     modality,
     targetSpecies: (input.targetSpecies ?? '').trim().slice(0, 40),
     level: (input.level ?? 'cualquiera').trim().slice(0, 20),
@@ -173,9 +182,10 @@ function cleanCharter(input: CharterInput) {
     tripType: (input.tripType === 'privada' ? 'privada' : 'compartida') as 'privada' | 'compartida',
     meetingPoint: (input.meetingPoint ?? '').trim().slice(0, 200),
     highlights: (input.highlights ?? '').trim().slice(0, 300),
-    privatePrice: input.privatePrice != null && Number.isFinite(Number(input.privatePrice)) && Number(input.privatePrice) > 0
-      ? Math.min(50000, Math.round(Number(input.privatePrice)))
-      : null,
+    privatePrice:
+      input.privatePrice != null && Number.isFinite(Number(input.privatePrice)) && Number(input.privatePrice) > 0
+        ? Math.min(50000, Math.round(Number(input.privatePrice)))
+        : null,
     languages: sanitizeIds(LANGUAGES, input.languages),
     techniques: sanitizeIds(TECHNIQUES, input.techniques),
     species: sanitizeIds(TARGET_SPECIES, input.species),
@@ -280,7 +290,11 @@ function bookingFromRow(row: any): CharterBooking {
   }
 }
 
-function assemble(base: Omit<Charter, 'operator' | 'bookings' | 'placesTaken'>, op: Operator | null, bookings: CharterBooking[]): Charter {
+function assemble(
+  base: Omit<Charter, 'operator' | 'bookings' | 'placesTaken'>,
+  op: Operator | null,
+  bookings: CharterBooking[],
+): Charter {
   const accepted = bookings.filter((b) => b.status === 'accepted' || b.status === 'paid')
   return {
     ...base,
@@ -293,7 +307,10 @@ function assemble(base: Omit<Charter, 'operator' | 'bookings' | 'placesTaken'>, 
 export async function createCharter(operatorId: string, manageToken: string, input: CharterInput): Promise<Charter> {
   const op = await getOperatorByToken(operatorId, manageToken)
   if (!op) throw new Error('Operador no autorizado.')
-  if (!op.verified) throw new Error('Tu cuenta de operador aún no está verificada. Podrás publicar chárters en cuanto validemos tu licencia y seguro.')
+  if (!op.verified)
+    throw new Error(
+      'Tu cuenta de operador aún no está verificada. Podrás publicar chárters en cuanto validemos tu licencia y seguro.',
+    )
   const data = cleanCharter(input)
 
   if (isDatabaseConfigured()) {
@@ -306,7 +323,14 @@ export async function createCharter(operatorId: string, manageToken: string, inp
       throw new Error(WRITE_FAIL)
     }
   }
-  const stored: StoredCharter = { id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, operatorId, ...data, seriesId: '', status: 'open', createdAt: Date.now() }
+  const stored: StoredCharter = {
+    id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    operatorId,
+    ...data,
+    seriesId: '',
+    status: 'open',
+    createdAt: Date.now(),
+  }
   memC().unshift(stored)
   return assemble(stored, op, [])
 }
@@ -324,7 +348,10 @@ export async function createCharterSeries(
 ): Promise<{ charters: Charter[]; truncated: boolean }> {
   const op = await getOperatorByToken(operatorId, manageToken)
   if (!op) throw new Error('Operador no autorizado.')
-  if (!op.verified) throw new Error('Tu cuenta de operador aún no está verificada. Podrás publicar chárters en cuanto validemos tu licencia y seguro.')
+  if (!op.verified)
+    throw new Error(
+      'Tu cuenta de operador aún no está verificada. Podrás publicar chárters en cuanto validemos tu licencia y seguro.',
+    )
 
   const { dates, truncated, error } = expandSeriesDates(input.dateISO, repeat)
   if (error) throw new Error(error)
@@ -356,7 +383,12 @@ export async function createCharterSeries(
   for (const dateISO of dates) {
     const stored: StoredCharter = {
       id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      operatorId, ...base, dateISO, seriesId, status: 'open', createdAt: Date.now(),
+      operatorId,
+      ...base,
+      dateISO,
+      seriesId,
+      status: 'open',
+      createdAt: Date.now(),
     }
     memC().unshift(stored)
     charters.push(assemble(stored, op, []))
@@ -374,7 +406,9 @@ export async function listChartersOnDate(dateISO: string): Promise<Charter[]> {
         include: { bookings: true, operator: true },
         take: 200,
       })
-      return rows.map((r) => assemble(baseFromRow(r), r.operator ? rowOperatorToOperator(r.operator) : null, r.bookings.map(bookingFromRow)))
+      return rows.map((r) =>
+        assemble(baseFromRow(r), r.operator ? rowOperatorToOperator(r.operator) : null, r.bookings.map(bookingFromRow)),
+      )
     } catch (error) {
       console.warn('Charters by date read failed:', error)
       return []
@@ -384,7 +418,13 @@ export async function listChartersOnDate(dateISO: string): Promise<Charter[]> {
   for (const c of memC()) {
     if (c.dateISO !== dateISO || c.status === 'cancelled') continue
     const op = await getOperator(c.operatorId)
-    out.push(assemble(c, op, memB().filter((b) => b.charterId === c.id)))
+    out.push(
+      assemble(
+        c,
+        op,
+        memB().filter((b) => b.charterId === c.id),
+      ),
+    )
   }
   return out
 }
@@ -409,7 +449,10 @@ export async function cancelCharterSeries(seriesId: string, operatorId: string, 
   }
   let n = 0
   for (const c of memC()) {
-    if (c.seriesId === seriesId && c.operatorId === operatorId && c.status !== 'cancelled') { c.status = 'cancelled'; n += 1 }
+    if (c.seriesId === seriesId && c.operatorId === operatorId && c.status !== 'cancelled') {
+      c.status = 'cancelled'
+      n += 1
+    }
   }
   return n
 }
@@ -429,7 +472,11 @@ export async function getCharter(id: string): Promise<Charter | null> {
   const c = memC().find((x) => x.id === id)
   if (!c) return null
   const op = await getOperator(c.operatorId)
-  return assemble(c, op, memB().filter((b) => b.charterId === id))
+  return assemble(
+    c,
+    op,
+    memB().filter((b) => b.charterId === id),
+  )
 }
 
 /** Public upcoming charters — verified operators only. */
@@ -454,10 +501,12 @@ function porVentana(list: Charter[], f: CharterFilter): Charter[] {
   if (f.sort === 'ventana') {
     // A igual valoración, la más cercana primero: entre dos días igual de
     // buenos, el pescador quiere el que puede reservar ya.
-    salida.sort((a, b) =>
-      (rating.get(b.id) ?? 0) - (rating.get(a.id) ?? 0) ||
-      a.dateISO.localeCompare(b.dateISO) ||
-      a.timeStart.localeCompare(b.timeStart))
+    salida.sort(
+      (a, b) =>
+        (rating.get(b.id) ?? 0) - (rating.get(a.id) ?? 0) ||
+        a.dateISO.localeCompare(b.dateISO) ||
+        a.timeStart.localeCompare(b.timeStart),
+    )
   }
   return salida
 }
@@ -467,9 +516,10 @@ export async function listPublicCharters(
   spotSlugOrFilter?: string | CharterFilter,
 ): Promise<Charter[]> {
   // Compat: la firma antigua aceptaba un slug de zona suelto.
-  const f: CharterFilter = typeof spotSlugOrFilter === 'string'
-    ? { ...EMPTY_FILTER, spotSlug: spotSlugOrFilter }
-    : spotSlugOrFilter ?? EMPTY_FILTER
+  const f: CharterFilter =
+    typeof spotSlugOrFilter === 'string'
+      ? { ...EMPTY_FILTER, spotSlug: spotSlugOrFilter }
+      : (spotSlugOrFilter ?? EMPTY_FILTER)
   // La fecha mínima efectiva: nunca mostramos salidas pasadas aunque el filtro
   // pida un "desde" anterior a hoy.
   const from = f.fromISO && f.fromISO > fromDateISO ? f.fromISO : fromDateISO
@@ -493,7 +543,9 @@ export async function listPublicCharters(
         include: { bookings: true, operator: true },
         take: 200,
       })
-      const list = rows.map((r) => assemble(baseFromRow(r), r.operator ? rowOperatorToOperator(r.operator) : null, r.bookings.map(bookingFromRow)))
+      const list = rows.map((r) =>
+        assemble(baseFromRow(r), r.operator ? rowOperatorToOperator(r.operator) : null, r.bookings.map(bookingFromRow)),
+      )
       // El texto libre se resuelve aquí: acentos y varios campos a la vez son
       // más simples (y más correctos) en JS que en un LIKE.
       return porVentana(f.q ? list.filter((c) => matches(c, f)) : list, f)
@@ -506,11 +558,18 @@ export async function listPublicCharters(
     if (c.status === 'cancelled' || c.dateISO < from) continue
     const op = await getOperator(c.operatorId)
     if (!op?.verified) continue
-    const full = assemble(c, op, memB().filter((b) => b.charterId === c.id))
+    const full = assemble(
+      c,
+      op,
+      memB().filter((b) => b.charterId === c.id),
+    )
     if (!matches(full, f)) continue
     out.push(full)
   }
-  return porVentana(out.sort((a, b) => a.dateISO.localeCompare(b.dateISO) || a.timeStart.localeCompare(b.timeStart)), f)
+  return porVentana(
+    out.sort((a, b) => a.dateISO.localeCompare(b.dateISO) || a.timeStart.localeCompare(b.timeStart)),
+    f,
+  )
 }
 
 /** All of an operator's charters (their private dashboard). */
@@ -524,7 +583,9 @@ export async function listChartersByOperator(operatorId: string): Promise<Charte
         include: { bookings: true, operator: true },
         take: 200,
       })
-      return rows.map((r) => assemble(baseFromRow(r), r.operator ? rowOperatorToOperator(r.operator) : null, r.bookings.map(bookingFromRow)))
+      return rows.map((r) =>
+        assemble(baseFromRow(r), r.operator ? rowOperatorToOperator(r.operator) : null, r.bookings.map(bookingFromRow)),
+      )
     } catch (error) {
       console.warn('Operator charters read failed, using memory:', error)
     }
@@ -533,21 +594,48 @@ export async function listChartersByOperator(operatorId: string): Promise<Charte
   return memC()
     .filter((c) => c.operatorId === operatorId)
     .sort((a, b) => a.dateISO.localeCompare(b.dateISO))
-    .map((c) => assemble(c, op, memB().filter((b) => b.charterId === c.id)))
+    .map((c) =>
+      assemble(
+        c,
+        op,
+        memB().filter((b) => b.charterId === c.id),
+      ),
+    )
 }
 
 function rowOperatorToOperator(row: any): Operator {
   return {
-    id: row.id, name: row.name, businessName: row.businessName ?? '', email: row.email, phone: row.phone ?? '',
-    spotSlug: row.spotSlug, boatName: row.boatName ?? '', boatType: row.boatType ?? '', capacity: row.capacity,
-    marina: row.marina ?? '', boatLength: row.boatLength ?? null, boatBeam: row.boatBeam ?? null,
-    boatEngineHp: row.boatEngineHp ?? null, boatMaxSpeedKn: row.boatMaxSpeedKn ?? null, boatYear: row.boatYear ?? null,
-    crewSize: row.crewSize ?? 1, photos: row.photos ?? [], navigation: row.navigation ?? [], safety: row.safety ?? [],
-    amenities: row.amenities ?? [], gear: row.gear ?? [],
-    licenseRef: row.licenseRef ?? '', insuranceRef: row.insuranceRef ?? '', bio: row.bio ?? '',
-    verified: row.verified, verifiedAt: row.verifiedAt instanceof Date ? row.verifiedAt.getTime() : row.verifiedAt ?? null,
-    stripeAccountId: row.stripeAccountId ?? '', stripeReady: row.stripeReady ?? false,
-    avgRating: row.avgRating ?? 0, reviewCount: row.reviewCount ?? 0, userId: row.userId ?? null,
+    id: row.id,
+    name: row.name,
+    businessName: row.businessName ?? '',
+    email: row.email,
+    phone: row.phone ?? '',
+    spotSlug: row.spotSlug,
+    boatName: row.boatName ?? '',
+    boatType: row.boatType ?? '',
+    capacity: row.capacity,
+    marina: row.marina ?? '',
+    boatLength: row.boatLength ?? null,
+    boatBeam: row.boatBeam ?? null,
+    boatEngineHp: row.boatEngineHp ?? null,
+    boatMaxSpeedKn: row.boatMaxSpeedKn ?? null,
+    boatYear: row.boatYear ?? null,
+    crewSize: row.crewSize ?? 1,
+    photos: row.photos ?? [],
+    navigation: row.navigation ?? [],
+    safety: row.safety ?? [],
+    amenities: row.amenities ?? [],
+    gear: row.gear ?? [],
+    licenseRef: row.licenseRef ?? '',
+    insuranceRef: row.insuranceRef ?? '',
+    bio: row.bio ?? '',
+    verified: row.verified,
+    verifiedAt: row.verifiedAt instanceof Date ? row.verifiedAt.getTime() : (row.verifiedAt ?? null),
+    stripeAccountId: row.stripeAccountId ?? '',
+    stripeReady: row.stripeReady ?? false,
+    avgRating: row.avgRating ?? 0,
+    reviewCount: row.reviewCount ?? 0,
+    userId: row.userId ?? null,
     createdAt: row.createdAt instanceof Date ? row.createdAt.getTime() : row.createdAt,
   }
 }
@@ -573,7 +661,10 @@ export async function cancelCharter(id: string, operatorId: string, manageToken:
 }
 
 /** Angler requests a place (no payment yet). Never auto-accepts. */
-export async function requestBooking(charterId: string, input: { name: string; contact: string; people?: number; message?: string; userId?: string | null }): Promise<CharterBooking> {
+export async function requestBooking(
+  charterId: string,
+  input: { name: string; contact: string; people?: number; message?: string; userId?: string | null },
+): Promise<CharterBooking> {
   const name = (input.name ?? '').trim().slice(0, 80)
   const contact = (input.contact ?? '').trim().slice(0, 120)
   const people = Math.min(20, Math.max(1, Math.round(Number(input.people) || 1)))
@@ -596,7 +687,18 @@ export async function requestBooking(charterId: string, input: { name: string; c
       throw new Error(WRITE_FAIL)
     }
   }
-  const b: CharterBooking = { id: `cb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, charterId, userId, paymentRef: '', name, contact, people, message, status: 'requested', createdAt: Date.now() }
+  const b: CharterBooking = {
+    id: `cb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    charterId,
+    userId,
+    paymentRef: '',
+    name,
+    contact,
+    people,
+    message,
+    status: 'requested',
+    createdAt: Date.now(),
+  }
   memB().push(b)
   return b
 }
@@ -608,7 +710,14 @@ export async function requestBooking(charterId: string, input: { name: string; c
  */
 export async function createPaidBooking(
   charterId: string,
-  input: { name: string; contact: string; people: number; message?: string; paymentRef: string; userId?: string | null },
+  input: {
+    name: string
+    contact: string
+    people: number
+    message?: string
+    paymentRef: string
+    userId?: string | null
+  },
 ): Promise<void> {
   const name = (input.name ?? '').trim().slice(0, 80) || 'Reserva'
   const contact = (input.contact ?? '').trim().slice(0, 120)
@@ -637,11 +746,13 @@ export async function createPaidBooking(
       if (before && before.placesTaken + people > before.maxPlaces) {
         console.error(
           `[sobreventa] Chárter ${charterId}: pago ${paymentRef} de ${people} plaza(s) ` +
-          `deja ${before.placesTaken + people}/${before.maxPlaces}. Cobrado ya; requiere revisión manual.`,
+            `deja ${before.placesTaken + people}/${before.maxPlaces}. Cobrado ya; requiere revisión manual.`,
         )
       }
 
-      await prisma.charterBooking.create({ data: { charterId, userId, paymentRef, name, contact, people, message, status: 'paid' } })
+      await prisma.charterBooking.create({
+        data: { charterId, userId, paymentRef, name, contact, people, message, status: 'paid' },
+      })
       const after = await getCharter(charterId)
       if (after && after.placesTaken >= after.minToConfirm && after.status === 'open') {
         await prisma.charter.update({ where: { id: charterId }, data: { status: 'confirmed' } })
@@ -653,10 +764,22 @@ export async function createPaidBooking(
     return
   }
   if (memB().some((b) => b.charterId === charterId && b.paymentRef === paymentRef)) return
-  memB().push({ id: `cb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, charterId, userId, paymentRef, name, contact, people, message, status: 'paid', createdAt: Date.now() })
+  memB().push({
+    id: `cb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    charterId,
+    userId,
+    paymentRef,
+    name,
+    contact,
+    people,
+    message,
+    status: 'paid',
+    createdAt: Date.now(),
+  })
   const after = await getCharter(charterId)
   const stored = memC().find((x) => x.id === charterId)
-  if (after && stored && after.placesTaken >= after.minToConfirm && stored.status === 'open') stored.status = 'confirmed'
+  if (after && stored && after.placesTaken >= after.minToConfirm && stored.status === 'open')
+    stored.status = 'confirmed'
 }
 
 export interface UserBooking {
@@ -678,7 +801,11 @@ export async function listBookingsByUser(userId: string): Promise<UserBooking[]>
       })
       return rows.map((r) => ({
         booking: bookingFromRow(r),
-        charter: assemble(baseFromRow(r.charter), r.charter.operator ? rowOperatorToOperator(r.charter.operator) : null, r.charter.bookings.map(bookingFromRow)),
+        charter: assemble(
+          baseFromRow(r.charter),
+          r.charter.operator ? rowOperatorToOperator(r.charter.operator) : null,
+          r.charter.bookings.map(bookingFromRow),
+        ),
       }))
     } catch (error) {
       console.warn('User bookings read failed, using memory:', error)
@@ -694,7 +821,13 @@ export async function listBookingsByUser(userId: string): Promise<UserBooking[]>
 }
 
 /** Operator accepts / declines a booking. Accepting auto-confirms the charter at the minimum. */
-export async function respondBooking(charterId: string, bookingId: string, operatorId: string, manageToken: string, action: 'accept' | 'decline'): Promise<Charter | null> {
+export async function respondBooking(
+  charterId: string,
+  bookingId: string,
+  operatorId: string,
+  manageToken: string,
+  action: 'accept' | 'decline',
+): Promise<Charter | null> {
   const op = await getOperatorByToken(operatorId, manageToken)
   if (!op) return null
   const charter = await getCharter(charterId)
@@ -719,12 +852,18 @@ export async function respondBooking(charterId: string, bookingId: string, opera
   if (b) b.status = status
   const after = await getCharter(charterId)
   const stored = memC().find((x) => x.id === charterId)
-  if (after && stored && after.placesTaken >= after.minToConfirm && stored.status === 'open') stored.status = 'confirmed'
+  if (after && stored && after.placesTaken >= after.minToConfirm && stored.status === 'open')
+    stored.status = 'confirmed'
   return getCharter(charterId)
 }
 
 /** Operator cancels a specific booking (frees the place). Owner-scoped by token. */
-export async function cancelBooking(charterId: string, bookingId: string, operatorId: string, manageToken: string): Promise<boolean> {
+export async function cancelBooking(
+  charterId: string,
+  bookingId: string,
+  operatorId: string,
+  manageToken: string,
+): Promise<boolean> {
   const op = await getOperatorByToken(operatorId, manageToken)
   if (!op) return false
   const charter = await getCharter(charterId)
@@ -786,7 +925,14 @@ export async function adminCreateCharter(operatorId: string, input: CharterInput
       throw new Error(WRITE_FAIL)
     }
   }
-  const stored: StoredCharter = { id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, operatorId, ...data, seriesId: '', status: 'open', createdAt: Date.now() }
+  const stored: StoredCharter = {
+    id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    operatorId,
+    ...data,
+    seriesId: '',
+    status: 'open',
+    createdAt: Date.now(),
+  }
   memC().unshift(stored)
   return assemble(stored, op, [])
 }
@@ -818,10 +964,16 @@ export async function adminListCharters(opts: AdminCharterListOpts = {}): Promis
             OR: [
               { spotSlug: { contains: q, mode: 'insensitive' as const } },
               { notes: { contains: q, mode: 'insensitive' as const } },
-              { operator: { is: { OR: [
-                { name: { contains: q, mode: 'insensitive' as const } },
-                { businessName: { contains: q, mode: 'insensitive' as const } },
-              ] } } },
+              {
+                operator: {
+                  is: {
+                    OR: [
+                      { name: { contains: q, mode: 'insensitive' as const } },
+                      { businessName: { contains: q, mode: 'insensitive' as const } },
+                    ],
+                  },
+                },
+              },
             ],
           }
         : {}
@@ -835,7 +987,9 @@ export async function adminListCharters(opts: AdminCharterListOpts = {}): Promis
         }),
         prisma.charter.count({ where }),
       ])
-      const charters = rows.map((r) => assemble(baseFromRow(r), r.operator ? rowOperatorToOperator(r.operator) : null, r.bookings.map(bookingFromRow)))
+      const charters = rows.map((r) =>
+        assemble(baseFromRow(r), r.operator ? rowOperatorToOperator(r.operator) : null, r.bookings.map(bookingFromRow)),
+      )
       return { charters, total, hasMore: offset + charters.length < total }
     } catch (error) {
       console.warn('Admin charters read failed:', error)
@@ -845,16 +999,24 @@ export async function adminListCharters(opts: AdminCharterListOpts = {}): Promis
   const out: Charter[] = []
   for (const c of memC()) {
     const op = await getOperator(c.operatorId)
-    out.push(assemble(c, op, memB().filter((b) => b.charterId === c.id)))
+    out.push(
+      assemble(
+        c,
+        op,
+        memB().filter((b) => b.charterId === c.id),
+      ),
+    )
   }
   let all = out.sort((a, b) => b.dateISO.localeCompare(a.dateISO) || a.timeStart.localeCompare(b.timeStart))
   if (q) {
     const needle = q.toLowerCase()
-    all = all.filter((c) =>
-      c.spotSlug.toLowerCase().includes(needle) ||
-      c.notes.toLowerCase().includes(needle) ||
-      (c.operator?.name || '').toLowerCase().includes(needle) ||
-      (c.operator?.businessName || '').toLowerCase().includes(needle))
+    all = all.filter(
+      (c) =>
+        c.spotSlug.toLowerCase().includes(needle) ||
+        c.notes.toLowerCase().includes(needle) ||
+        (c.operator?.name || '').toLowerCase().includes(needle) ||
+        (c.operator?.businessName || '').toLowerCase().includes(needle),
+    )
   }
   const total = all.length
   const charters = all.slice(offset, offset + limit)
@@ -873,24 +1035,30 @@ export async function adminUpdateCharter(id: string, patch: AdminCharterUpdate):
     data.timeStart = patch.timeStart
   }
   if (patch.durationH !== undefined) {
-    data.durationH = patch.durationH != null && Number.isFinite(patch.durationH) ? Math.min(24, Math.max(0.5, patch.durationH)) : null
+    data.durationH =
+      patch.durationH != null && Number.isFinite(patch.durationH) ? Math.min(24, Math.max(0.5, patch.durationH)) : null
   }
-  if (patch.modality !== undefined) data.modality = (['tierra', 'kayak', 'barco'] as const).includes(patch.modality) ? patch.modality : 'barco'
+  if (patch.modality !== undefined)
+    data.modality = (['tierra', 'kayak', 'barco'] as const).includes(patch.modality) ? patch.modality : 'barco'
   if (patch.targetSpecies !== undefined) data.targetSpecies = patch.targetSpecies.trim().slice(0, 40)
   if (patch.level !== undefined) data.level = patch.level.trim().slice(0, 20)
-  if (patch.pricePerPerson !== undefined) data.pricePerPerson = Math.min(5000, Math.max(0, Number(patch.pricePerPerson) || 0))
-  if (patch.maxPlaces !== undefined) data.maxPlaces = Math.min(50, Math.max(1, Math.round(Number(patch.maxPlaces) || 6)))
+  if (patch.pricePerPerson !== undefined)
+    data.pricePerPerson = Math.min(5000, Math.max(0, Number(patch.pricePerPerson) || 0))
+  if (patch.maxPlaces !== undefined)
+    data.maxPlaces = Math.min(50, Math.max(1, Math.round(Number(patch.maxPlaces) || 6)))
   if (patch.minToConfirm !== undefined) data.minToConfirm = Math.max(1, Math.round(Number(patch.minToConfirm) || 1))
   if (patch.includes !== undefined) data.includes = patch.includes.trim().slice(0, 400)
   if (patch.notes !== undefined) data.notes = patch.notes.trim().slice(0, 4000)
-  if (patch.status !== undefined) data.status = (['open', 'confirmed', 'cancelled'] as const).includes(patch.status) ? patch.status : 'open'
+  if (patch.status !== undefined)
+    data.status = (['open', 'confirmed', 'cancelled'] as const).includes(patch.status) ? patch.status : 'open'
   if (patch.tripType !== undefined) data.tripType = patch.tripType === 'privada' ? 'privada' : 'compartida'
   if (patch.meetingPoint !== undefined) data.meetingPoint = patch.meetingPoint.trim().slice(0, 200)
   if (patch.highlights !== undefined) data.highlights = patch.highlights.trim().slice(0, 300)
   if (patch.privatePrice !== undefined) {
-    data.privatePrice = patch.privatePrice != null && Number.isFinite(Number(patch.privatePrice)) && Number(patch.privatePrice) > 0
-      ? Math.min(50000, Math.round(Number(patch.privatePrice)))
-      : null
+    data.privatePrice =
+      patch.privatePrice != null && Number.isFinite(Number(patch.privatePrice)) && Number(patch.privatePrice) > 0
+        ? Math.min(50000, Math.round(Number(patch.privatePrice)))
+        : null
   }
   if (Object.keys(data).length === 0) return getCharter(id)
 
@@ -945,7 +1113,8 @@ export async function cancelBookingByUser(bookingId: string, userId: string): Pr
       const b = await prisma.charterBooking.findUnique({ where: { id: bookingId } })
       if (!b || b.userId !== userId) return false
       if (b.status === 'paid') throw new Error(PAID_CANCEL_MSG)
-      if (b.status !== 'cancelled') await prisma.charterBooking.update({ where: { id: bookingId }, data: { status: 'cancelled' } })
+      if (b.status !== 'cancelled')
+        await prisma.charterBooking.update({ where: { id: bookingId }, data: { status: 'cancelled' } })
       return true
     } catch (error) {
       if ((error as Error).message === PAID_CANCEL_MSG) throw error

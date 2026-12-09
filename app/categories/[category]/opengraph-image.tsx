@@ -29,45 +29,62 @@ export default async function Image({ params }: { params: Promise<{ category: st
   const nameSize = name.length > 16 ? 108 : name.length > 11 ? 132 : 156
 
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          background: PAPER,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: 56,
-          border: `16px solid ${INK}`,
-          boxSizing: 'border-box',
-          fontFamily: 'sans-serif',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <Boya tamano={44} />
-          <div style={{ fontSize: 28, letterSpacing: 3, color: INK, fontWeight: 800, textTransform: 'uppercase' }}>
-            Categoría · PescaPlus
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontSize: nameSize, fontWeight: 900, color: INK, lineHeight: 0.98, letterSpacing: -3, textTransform: 'uppercase', display: 'flex' }}>
-            {name}
-          </div>
-          <div style={{ fontSize: 38, color: INK, marginTop: 22, maxWidth: 980 }}>{tagline}</div>
-        </div>
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-          <div style={{ fontSize: 30, fontWeight: 800, color: INK }}>
-            {count > 0 ? `${count} ${count === 1 ? 'producto' : 'productos'} seleccionados` : 'Selección de expertos'}
-          </div>
-          <div style={{ background: INK, color: PAPER, fontSize: 28, fontWeight: 800, padding: '14px 26px', textTransform: 'uppercase' }}>
-            Ver categoría →
-          </div>
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        background: PAPER,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: 56,
+        border: `16px solid ${INK}`,
+        boxSizing: 'border-box',
+        fontFamily: 'sans-serif',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <Boya tamano={44} />
+        <div style={{ fontSize: 28, letterSpacing: 3, color: INK, fontWeight: 800, textTransform: 'uppercase' }}>
+          Categoría · PescaPlus
         </div>
       </div>
-    ),
+
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div
+          style={{
+            fontSize: nameSize,
+            fontWeight: 900,
+            color: INK,
+            lineHeight: 0.98,
+            letterSpacing: -3,
+            textTransform: 'uppercase',
+            display: 'flex',
+          }}
+        >
+          {name}
+        </div>
+        <div style={{ fontSize: 38, color: INK, marginTop: 22, maxWidth: 980 }}>{tagline}</div>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <div style={{ fontSize: 30, fontWeight: 800, color: INK }}>
+          {count > 0 ? `${count} ${count === 1 ? 'producto' : 'productos'} seleccionados` : 'Selección de expertos'}
+        </div>
+        <div
+          style={{
+            background: INK,
+            color: PAPER,
+            fontSize: 28,
+            fontWeight: 800,
+            padding: '14px 26px',
+            textTransform: 'uppercase',
+          }}
+        >
+          Ver categoría →
+        </div>
+      </div>
+    </div>,
     { ...size },
   )
 }

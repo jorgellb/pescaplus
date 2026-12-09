@@ -8,7 +8,9 @@ export default function NotFound() {
       <div className="max-w-3xl mx-auto px-4 py-20 sm:py-28 text-center space-y-8">
         <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">Error 404</p>
         <h1 className="font-display uppercase text-6xl sm:text-7xl md:text-8xl leading-[0.9] text-ink">
-          Se escapó<br />el pez
+          Se escapó
+          <br />
+          el pez
         </h1>
         <p className="text-ink/60 text-sm max-w-md mx-auto">
           La página que buscas no existe o se movió de sitio. Prueba a buscar un aparejo o vuelve al inicio.

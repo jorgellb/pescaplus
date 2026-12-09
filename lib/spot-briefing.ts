@@ -29,8 +29,7 @@ async function computeBriefing(
   return generatePlanAdvice({ spotName, dateLong, modality: modalityName, speciesName, facts })
 }
 
-export const getCachedBriefing = unstable_cache(
-  computeBriefing,
-  ['spot-briefing-v1'],
-  { revalidate: BRIEFING_REVALIDATE_S, tags: ['spot-briefing'] },
-)
+export const getCachedBriefing = unstable_cache(computeBriefing, ['spot-briefing-v1'], {
+  revalidate: BRIEFING_REVALIDATE_S,
+  tags: ['spot-briefing'],
+})

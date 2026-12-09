@@ -27,10 +27,7 @@ export async function GET(
     return NextResponse.json({ success: true, product })
   } catch (error) {
     console.error('Error fetching product:', error)
-    return NextResponse.json(
-      { success: false, error: 'Error fetching product' },
-      { status: 500 },
-    )
+    return NextResponse.json({ success: false, error: 'Error fetching product' }, { status: 500 })
   }
 }
 
@@ -58,10 +55,7 @@ const productPatchSchema = z.object({
 })
 
 /** Update a product (admin only). */
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!isRequestAuthenticated(request)) {
     return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
   }
@@ -93,10 +87,7 @@ export async function PATCH(
 }
 
 /** Delete a product (admin only). */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!isRequestAuthenticated(request)) {
     return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
   }

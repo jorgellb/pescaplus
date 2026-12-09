@@ -78,7 +78,13 @@ describe('getSpotAccuracy — public verification stats (memory path)', () => {
       { date: '2026-06-03', obs: 27 },
     ]
     for (const c of cases) {
-      await upsertPrediction({ spotSlug: slug, dateISO: c.date, targetUtc: `${c.date}T10`, idema: '9999X', predWindKmh: 20 })
+      await upsertPrediction({
+        spotSlug: slug,
+        dateISO: c.date,
+        targetUtc: `${c.date}T10`,
+        idema: '9999X',
+        predWindKmh: 20,
+      })
     }
     // With everything still pending, there are no resolved checks yet.
     expect(await getSpotAccuracy(slug)).toBeNull()

@@ -32,11 +32,13 @@ function copiaReciente() {
   const dir = 'copias'
   if (!existsSync(dir)) return null
   const limite = Date.now() - 2 * 60 * 60 * 1000
-  return readdirSync(dir)
-    .map((d) => join(dir, d))
-    .filter((d) => existsSync(join(d, 'manifiesto.json')) && statSync(join(d, 'manifiesto.json')).mtimeMs > limite)
-    .sort()
-    .pop() ?? null
+  return (
+    readdirSync(dir)
+      .map((d) => join(dir, d))
+      .filter((d) => existsSync(join(d, 'manifiesto.json')) && statSync(join(d, 'manifiesto.json')).mtimeMs > limite)
+      .sort()
+      .pop() ?? null
+  )
 }
 
 if (APLICAR) {
@@ -60,7 +62,9 @@ try {
 
 try {
   await db.query(APLICAR ? 'BEGIN' : 'BEGIN READ ONLY')
-  const { rows } = await db.query(`SELECT id, "updatedAt" FROM "Product" WHERE id = ANY($1)`, [listas.map(([id]) => id)])
+  const { rows } = await db.query(`SELECT id, "updatedAt" FROM "Product" WHERE id = ANY($1)`, [
+    listas.map(([id]) => id),
+  ])
   const actual = new Map(rows.map((r) => [r.id, r.updatedAt ? new Date(r.updatedAt).getTime() : 0]))
 
   let cambiadas = 0
@@ -79,13 +83,14 @@ try {
       continue
     }
     if (APLICAR) {
-      await db.query(`UPDATE "Product" SET description = $2, "seoDescription" = $3, "updatedAt" = now() WHERE id = $1`, [
-        id,
-        f.despues.description,
-        f.despues.seoDescription,
-      ])
+      await db.query(
+        `UPDATE "Product" SET description = $2, "seoDescription" = $3, "updatedAt" = now() WHERE id = $1`,
+        [id, f.despues.description, f.despues.seoDescription],
+      )
     } else if (cambiadas < 3) {
-      console.log(`\n· ${f.title}\n  antes:   ${f.antes.description.slice(0, 160)}…\n  después: ${f.despues.description.slice(0, 160)}…`)
+      console.log(
+        `\n· ${f.title}\n  antes:   ${f.antes.description.slice(0, 160)}…\n  después: ${f.despues.description.slice(0, 160)}…`,
+      )
     }
     cambiadas++
   }

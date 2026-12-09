@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest'
-import {
-  qualityFilter, toGrid, toCsbCsv, toCsbGeoJson, footprintM,
-  type RawSounding,
-} from '@/lib/csb'
+import { qualityFilter, toGrid, toCsbCsv, toCsbGeoJson, footprintM, type RawSounding } from '@/lib/csb'
 
 const T0 = Date.UTC(2026, 6, 27, 9, 0, 0)
 const punto = (i: number, prof: number, extra: Partial<RawSounding> = {}): RawSounding => ({
-  lat: 42.5 + i * 0.0002, lon: -9.0, belowTransducerM: prof, t: T0 + i * 2000, accM: 5, ...extra,
+  lat: 42.5 + i * 0.0002,
+  lon: -9.0,
+  belowTransducerM: prof,
+  t: T0 + i * 2000,
+  accM: 5,
+  ...extra,
 })
 
 describe('calidad — el calado del transductor', () => {
@@ -44,10 +46,7 @@ describe('calidad — lo que se descarta', () => {
    * un pico. Se reconoce por la forma, no por lo rápido que cambia.
    */
   it('descarta el pico aislado y conserva lo de alrededor', () => {
-    const r = qualityFilter(
-      [punto(0, 40), punto(1, 8), punto(2, 41)],
-      { transducerDraftM: 0.5 },
-    )
+    const r = qualityFilter([punto(0, 40), punto(1, 8), punto(2, 41)], { transducerDraftM: 0.5 })
     expect(r.soundings.map((s) => s.depthM)).toEqual([40.5, 41.5])
     expect(r.rejected.some((x) => /pico/i.test(x.reason))).toBe(true)
   })
@@ -55,35 +54,33 @@ describe('calidad — lo que se descarta', () => {
   it('un escalón que baja y SIGUE bajando no es un pico', () => {
     // Entrando en un veril: cada sonda es más honda que la anterior. Si esto se
     // filtrara, se perdería justo el borde que se busca.
-    const r = qualityFilter(
-      [punto(0, 30), punto(1, 45), punto(2, 62), punto(3, 80)],
-      { transducerDraftM: 0.5 },
-    )
+    const r = qualityFilter([punto(0, 30), punto(1, 45), punto(2, 62), punto(3, 80)], { transducerDraftM: 0.5 })
     expect(r.soundings).toHaveLength(4)
   })
 
   it('un veril de verdad NO se descarta', () => {
     // Bajar 30 m en 10 s es un talud real; el filtro no puede comérselo.
     const r = qualityFilter(
-      [{ ...punto(0, 40), t: T0 }, { ...punto(1, 70), t: T0 + 10_000 }],
+      [
+        { ...punto(0, 40), t: T0 },
+        { ...punto(1, 70), t: T0 + 10_000 },
+      ],
       { transducerDraftM: 0.5 },
     )
     expect(r.soundings).toHaveLength(2)
   })
 
   it('las coordenadas y horas imposibles', () => {
-    const r = qualityFilter(
-      [punto(0, 20, { lat: 99 }), punto(1, 20, { t: 0 }), punto(2, -3), punto(3, 20)],
-      { transducerDraftM: 0.5 },
-    )
+    const r = qualityFilter([punto(0, 20, { lat: 99 }), punto(1, 20, { t: 0 }), punto(2, -3), punto(3, 20)], {
+      transducerDraftM: 0.5,
+    })
     expect(r.soundings).toHaveLength(1)
   })
 
   it('agrupa los motivos para poder contárselos a quien aporta', () => {
-    const r = qualityFilter(
-      [punto(0, 20, { accM: 90 }), punto(1, 20, { accM: 90 }), punto(2, 20)],
-      { transducerDraftM: 0.5 },
-    )
+    const r = qualityFilter([punto(0, 20, { accM: 90 }), punto(1, 20, { accM: 90 }), punto(2, 20)], {
+      transducerDraftM: 0.5,
+    })
     const gps = r.rejected.find((x) => /precisión/i.test(x.reason))
     expect(gps?.count).toBe(2)
   })
@@ -103,25 +100,28 @@ describe('rejilla', () => {
     ]
     const g = toGrid(s, 20)
     expect(g).toHaveLength(1)
-    expect(g[0].depthM).toBe(18)      // la media (26) escondería la piedra
+    expect(g[0].depthM).toBe(18) // la media (26) escondería la piedra
     expect(g[0].samples).toBe(3)
-    expect(g[0].spreadM).toBe(13)     // y esto es el indicio de relieve
+    expect(g[0].spreadM).toBe(13) // y esto es el indicio de relieve
   })
 
   it('separa puntos que caen en celdas distintas', () => {
     const s = [
-      { lat: 42.5000, lon: -9.0, depthM: 30, t: T0 },
-      { lat: 42.5100, lon: -9.0, depthM: 30, t: T0 },  // ~1,1 km al norte
+      { lat: 42.5, lon: -9.0, depthM: 30, t: T0 },
+      { lat: 42.51, lon: -9.0, depthM: 30, t: T0 }, // ~1,1 km al norte
     ]
     expect(toGrid(s, 20)).toHaveLength(2)
   })
 
   it('la celda mide lo mismo en metros aunque cambie la latitud', () => {
     // Sin corregir por el coseno, cerca del polo saldrían celdas larguísimas.
-    const cerca = toGrid([
-      { lat: 70, lon: 0, depthM: 10, t: T0 },
-      { lat: 70, lon: 0.0004, depthM: 10, t: T0 },  // ~15 m al este
-    ], 20)
+    const cerca = toGrid(
+      [
+        { lat: 70, lon: 0, depthM: 10, t: T0 },
+        { lat: 70, lon: 0.0004, depthM: 10, t: T0 }, // ~15 m al este
+      ],
+      20,
+    )
     expect(cerca).toHaveLength(1)
   })
 
@@ -168,7 +168,7 @@ describe('formato de la OHI', () => {
   it('el identificador del barco es el que se le pase: nunca la matrícula', () => {
     const csv = toCsbCsv(soundings, { ...meta, uniqueVesselId: 'PP-anon-0001' })
     expect(csv).toContain('PP-anon-0001')
-    expect(csv).not.toMatch(/\d{1,2}-[A-Z]{2}-\d/)  // formato de matrícula española
+    expect(csv).not.toMatch(/\d{1,2}-[A-Z]{2}-\d/) // formato de matrícula española
   })
 })
 

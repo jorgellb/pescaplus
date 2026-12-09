@@ -1,7 +1,14 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import {
-  sanitizeIds, resolveOptions, TECHNIQUES, TARGET_SPECIES, NAVIGATION,
-  TRIP_GROUPS, BOAT_GROUPS, INCLUDED, EXCLUDED,
+  sanitizeIds,
+  resolveOptions,
+  TECHNIQUES,
+  TARGET_SPECIES,
+  NAVIGATION,
+  TRIP_GROUPS,
+  BOAT_GROUPS,
+  INCLUDED,
+  EXCLUDED,
 } from '@/lib/charter-options'
 import { registerOperator, setOperatorVerified, updateOperatorProfile } from '@/lib/operators-store'
 import { createCharter, getCharter } from '@/lib/charters-store'
@@ -29,7 +36,13 @@ describe('catálogo de opciones de chárter', () => {
     expect(sanitizeIds(TECHNIQUES, 'no-es-array')).toEqual([])
     expect(sanitizeIds(TECHNIQUES, null)).toEqual([])
     // Respeta el tope.
-    expect(sanitizeIds(TARGET_SPECIES, TARGET_SPECIES.map((o) => o.id), 3)).toHaveLength(3)
+    expect(
+      sanitizeIds(
+        TARGET_SPECIES,
+        TARGET_SPECIES.map((o) => o.id),
+        3,
+      ),
+    ).toHaveLength(3)
   })
 
   it('resolveOptions ignora ids desconocidos (las etiquetas pueden cambiar)', () => {
@@ -45,13 +58,25 @@ describe('catálogo de opciones de chárter', () => {
 
 describe('persistencia de la ficha detallada (memoria)', () => {
   it('guarda solo ids válidos del viaje y del barco', async () => {
-    const op = await registerOperator({ name: 'P', email: 'p@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' })
+    const op = await registerOperator({
+      name: 'P',
+      email: 'p@x.es',
+      spotSlug: 'tarifa',
+      licenseRef: 'L',
+      insuranceRef: 'S',
+    })
     await setOperatorVerified(op.id, true)
 
     const charter = await createCharter(op.id, op.manageToken, {
-      spotSlug: 'tarifa', dateISO: '2030-05-05', timeStart: '07:30', modality: 'barco',
-      pricePerPerson: 90, maxPlaces: 4, minToConfirm: 1,
-      tripType: 'privada', durationH: 5,
+      spotSlug: 'tarifa',
+      dateISO: '2030-05-05',
+      timeStart: '07:30',
+      modality: 'barco',
+      pricePerPerson: 90,
+      maxPlaces: 4,
+      minToConfirm: 1,
+      tripType: 'privada',
+      durationH: 5,
       techniques: ['spinning', 'jigging', 'basura'],
       species: ['atun-rojo', 'bacoreta', 'dragon'],
       included: ['patron', 'combustible'],
@@ -75,9 +100,15 @@ describe('persistencia de la ficha detallada (memoria)', () => {
 
     // Y el barco, en el perfil del operador.
     const updated = await updateOperatorProfile(op.id, op.manageToken, {
-      marina: 'Puerto de Tarifa', boatLength: 6.5, boatBeam: 2.55,
-      boatEngineHp: 100, boatMaxSpeedKn: 20, boatYear: 2023, crewSize: 2,
-      navigation: ['gps', 'radar', 'inventado'], safety: ['chalecos'],
+      marina: 'Puerto de Tarifa',
+      boatLength: 6.5,
+      boatBeam: 2.55,
+      boatEngineHp: 100,
+      boatMaxSpeedKn: 20,
+      boatYear: 2023,
+      crewSize: 2,
+      navigation: ['gps', 'radar', 'inventado'],
+      safety: ['chalecos'],
     })
     expect(updated!.marina).toBe('Puerto de Tarifa')
     expect(updated!.boatLength).toBe(6.5)

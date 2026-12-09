@@ -29,9 +29,15 @@ export function safetyAlerts(hours: HourPoint[]): SafetyAlert[] {
   const alerts: SafetyAlert[] = []
 
   if (maxWave >= 3 || maxGust >= 75) {
-    alerts.push({ level: 'peligro', text: `Condiciones peligrosas próximas horas: olas de hasta ${maxWave.toFixed(1)} m y rachas de ${Math.round(maxGust)} km/h. Evita la roca expuesta y no salgas a navegar.` })
+    alerts.push({
+      level: 'peligro',
+      text: `Condiciones peligrosas próximas horas: olas de hasta ${maxWave.toFixed(1)} m y rachas de ${Math.round(maxGust)} km/h. Evita la roca expuesta y no salgas a navegar.`,
+    })
   } else if (maxWave >= 2 || maxGust >= 55 || (maxSwellPeriod >= 12 && maxWave >= 1.2)) {
-    alerts.push({ level: 'aviso', text: `Precaución en roca y espigones: olas de hasta ${maxWave.toFixed(1)} m${maxSwellPeriod >= 12 ? ` con mar de fondo de ${Math.round(maxSwellPeriod)} s (olas sorpresivas)` : ''} y rachas de ${Math.round(maxGust)} km/h.` })
+    alerts.push({
+      level: 'aviso',
+      text: `Precaución en roca y espigones: olas de hasta ${maxWave.toFixed(1)} m${maxSwellPeriod >= 12 ? ` con mar de fondo de ${Math.round(maxSwellPeriod)} s (olas sorpresivas)` : ''} y rachas de ${Math.round(maxGust)} km/h.`,
+    })
   }
   return alerts
 }
@@ -120,7 +126,10 @@ export function dayVerdict(opts: {
   const head = avg >= 60 ? 'Día muy prometedor' : avg >= 48 ? 'Día aprovechable' : 'Día flojo: elige bien la ventana'
 
   const midday = hours[Math.min(13, hours.length - 1)]
-  const windBit = midday.windKmh != null ? `viento ${windWord(midday.windKmh).toLowerCase()}${midday.windDirLabel ? ` del ${midday.windDirLabel}` : ''}` : ''
+  const windBit =
+    midday.windKmh != null
+      ? `viento ${windWord(midday.windKmh).toLowerCase()}${midday.windDirLabel ? ` del ${midday.windDirLabel}` : ''}`
+      : ''
   const sea = douglasState(midday.waveM)
   const seaBit = sea ? sea.name.toLowerCase() : ''
   const winBit = win ? `mejor ventana ${fmtWindowRange(win.start, win.end, hours[0].time).toLowerCase()}` : ''
@@ -143,17 +152,41 @@ export function gearForConditions(now: HourPoint | null): GearTip[] {
   const wind = now.windKmh ?? 0
 
   if (wave >= 1.25 || wind >= 25) {
-    tips.push({ text: 'Mar movido y viento: plomos pesados y bajos reforzados para mantener el fondo.', href: '/categories/plomos', label: 'Ver plomos' })
-    tips.push({ text: 'Señuelos con vibración y colores llamativos para agua removida.', href: '/categories/senuelos', label: 'Ver señuelos' })
+    tips.push({
+      text: 'Mar movido y viento: plomos pesados y bajos reforzados para mantener el fondo.',
+      href: '/categories/plomos',
+      label: 'Ver plomos',
+    })
+    tips.push({
+      text: 'Señuelos con vibración y colores llamativos para agua removida.',
+      href: '/categories/senuelos',
+      label: 'Ver señuelos',
+    })
   } else if (wave < 0.5 && wind < 12) {
-    tips.push({ text: 'Agua calmada y clara: baja el diámetro de línea y pesca fino (fluorocarbono).', href: '/categories/lineas', label: 'Ver líneas' })
-    tips.push({ text: 'Señuelos naturales y presentaciones sutiles para peces desconfiados.', href: '/categories/senuelos', label: 'Ver señuelos' })
+    tips.push({
+      text: 'Agua calmada y clara: baja el diámetro de línea y pesca fino (fluorocarbono).',
+      href: '/categories/lineas',
+      label: 'Ver líneas',
+    })
+    tips.push({
+      text: 'Señuelos naturales y presentaciones sutiles para peces desconfiados.',
+      href: '/categories/senuelos',
+      label: 'Ver señuelos',
+    })
   } else {
-    tips.push({ text: 'Condiciones intermedias: un equipo de spinning versátil cubre casi todo.', href: '/categories/canas', label: 'Ver cañas' })
+    tips.push({
+      text: 'Condiciones intermedias: un equipo de spinning versátil cubre casi todo.',
+      href: '/categories/canas',
+      label: 'Ver cañas',
+    })
   }
 
   if (!now.isDay) {
-    tips.push({ text: 'De noche: señuelos oscuros o luminosos y frontal con luz roja.', href: '/categories/senuelos', label: 'Señuelos de noche' })
+    tips.push({
+      text: 'De noche: señuelos oscuros o luminosos y frontal con luz roja.',
+      href: '/categories/senuelos',
+      label: 'Señuelos de noche',
+    })
   }
   return tips.slice(0, 3)
 }

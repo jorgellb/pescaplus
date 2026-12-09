@@ -33,8 +33,17 @@ export interface CharterFilter {
 }
 
 export const EMPTY_FILTER: CharterFilter = {
-  spotSlug: '', fromISO: '', untilISO: '', techniques: [], species: [], areas: [],
-  tripType: '', maxPrice: null, q: '', minRating: null, sort: '',
+  spotSlug: '',
+  fromISO: '',
+  untilISO: '',
+  techniques: [],
+  species: [],
+  areas: [],
+  tripType: '',
+  maxPrice: null,
+  q: '',
+  minRating: null,
+  sort: '',
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
@@ -48,7 +57,7 @@ function pickMany(value: string | string[] | undefined, valid: Set<string>): str
 export function parseCharterFilter(sp: Record<string, string | string[] | undefined>): CharterFilter {
   const one = (k: string): string => {
     const v = sp[k]
-    return (Array.isArray(v) ? v[0] : v ?? '').trim()
+    return (Array.isArray(v) ? v[0] : (v ?? '')).trim()
   }
   const spotSlug = one('zona')
   const maxPriceRaw = Number(one('precio'))
@@ -71,8 +80,18 @@ export function parseCharterFilter(sp: Record<string, string | string[] | undefi
 
 /** True when any filter is actually narrowing the results. */
 export function isFiltered(f: CharterFilter): boolean {
-  return !!(f.spotSlug || f.fromISO || f.untilISO || f.tripType || f.maxPrice || f.q
-    || f.techniques.length || f.species.length || f.areas.length || f.minRating)
+  return !!(
+    f.spotSlug ||
+    f.fromISO ||
+    f.untilISO ||
+    f.tripType ||
+    f.maxPrice ||
+    f.q ||
+    f.techniques.length ||
+    f.species.length ||
+    f.areas.length ||
+    f.minRating
+  )
 }
 
 /** Rebuild a query string, dropping empties so URLs stay clean. */
@@ -121,7 +140,9 @@ export function matches(c: FilterableCharter, f: CharterFilter): boolean {
   if (!hasAny(c.areas, f.areas)) return false
   if (f.q) {
     const hay = [c.highlights, c.operator?.businessName, c.operator?.name, c.operator?.boatName]
-      .filter(Boolean).join(' ').toLowerCase()
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
     // Acentos aparte: quien busca "atun" debe encontrar "atún".
     if (!fold(hay).includes(fold(f.q))) return false
   }
@@ -130,7 +151,10 @@ export function matches(c: FilterableCharter, f: CharterFilter): boolean {
 
 /** Lowercase and strip diacritics for accent-insensitive matching. */
 export function fold(s: string): string {
-  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  return s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
 }
 
 /** Short human summary of the active filters, for the results heading. */
@@ -144,6 +168,9 @@ export function describeFilter(f: CharterFilter): string {
   if (s.length) bits.push(`a por ${s.join(' o ')}`)
   if (f.maxPrice) bits.push(`hasta ${f.maxPrice} €`)
   if (f.q) bits.push(`«${f.q}»`)
-  if (f.minRating) bits.push(f.minRating >= 5 ? 'solo grandes días' : f.minRating >= 4 ? 'solo días buenos' : 'días correctos o mejores')
+  if (f.minRating)
+    bits.push(
+      f.minRating >= 5 ? 'solo grandes días' : f.minRating >= 4 ? 'solo días buenos' : 'días correctos o mejores',
+    )
   return bits.join(' · ')
 }

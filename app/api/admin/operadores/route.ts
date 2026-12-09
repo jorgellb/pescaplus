@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { isRequestAuthenticated } from '@/lib/admin-auth'
-import { setOperatorVerified, listOperators, registerOperator, validateOperator, adminUpdateOperator, adminListOperatorsPage } from '@/lib/operators-store'
+import {
+  setOperatorVerified,
+  listOperators,
+  registerOperator,
+  validateOperator,
+  adminUpdateOperator,
+  adminListOperatorsPage,
+} from '@/lib/operators-store'
 import { rateLimit, clientIp, tooManyRequests } from '@/lib/rate-limit'
 import { logAdminAction } from '@/lib/admin-audit'
 
@@ -11,9 +18,15 @@ import { logAdminAction } from '@/lib/admin-audit'
  * Con q/limit/offset: pagina y busca (usado por la propia página de Operadores).
  */
 export async function GET(request: NextRequest) {
-  if (!isRequestAuthenticated(request)) return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
+  if (!isRequestAuthenticated(request))
+    return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
   const { searchParams } = request.nextUrl
-  if (searchParams.has('q') || searchParams.has('limit') || searchParams.has('offset') || searchParams.has('verified')) {
+  if (
+    searchParams.has('q') ||
+    searchParams.has('limit') ||
+    searchParams.has('offset') ||
+    searchParams.has('verified')
+  ) {
     const q = searchParams.get('q') ?? undefined
     const offset = Number(searchParams.get('offset')) || 0
     const limit = Number(searchParams.get('limit')) || undefined
@@ -30,7 +43,8 @@ const verifySchema = z.object({ id: z.string().min(1).max(120), verified: z.bool
 
 /** Compat: alterna verificado/revocado (usado por el toggle rápido del listado). */
 export async function POST(request: NextRequest) {
-  if (!isRequestAuthenticated(request)) return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
+  if (!isRequestAuthenticated(request))
+    return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
   const ip = clientIp(request)
   const limit = rateLimit(`admin-mutate:${ip}`, 60, 60_000)
   if (!limit.ok) return tooManyRequests(limit.retryAfter)
@@ -40,7 +54,12 @@ export async function POST(request: NextRequest) {
     try {
       const ok = await setOperatorVerified(verifyParsed.data.id, verifyParsed.data.verified)
       if (!ok) return NextResponse.json({ success: false, error: 'Operador no encontrado.' }, { status: 404 })
-      await logAdminAction({ action: verifyParsed.data.verified ? 'verify' : 'unverify', entity: 'operator', entityId: verifyParsed.data.id, ip })
+      await logAdminAction({
+        action: verifyParsed.data.verified ? 'verify' : 'unverify',
+        entity: 'operator',
+        entityId: verifyParsed.data.id,
+        ip,
+      })
       return NextResponse.json({ success: true })
     } catch (error) {
       return NextResponse.json({ success: false, error: (error as Error).message }, { status: 500 })
@@ -72,7 +91,13 @@ async function createOperator(body: unknown, ip: string) {
   try {
     const created = await registerOperator(parsed.data)
     const operator = parsed.data.verified ? await adminUpdateOperator(created.id, { verified: true }) : created
-    await logAdminAction({ action: 'create', entity: 'operator', entityId: created.id, summary: parsed.data.businessName || parsed.data.name, ip })
+    await logAdminAction({
+      action: 'create',
+      entity: 'operator',
+      entityId: created.id,
+      summary: parsed.data.businessName || parsed.data.name,
+      ip,
+    })
     return NextResponse.json({ success: true, operator }, { status: 201 })
   } catch (error) {
     return NextResponse.json({ success: false, error: (error as Error).message }, { status: 500 })

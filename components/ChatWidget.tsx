@@ -189,7 +189,11 @@ export default function ChatWidget() {
       return (
         <p
           key={idx}
-          className={isBullet ? 'pl-3 py-0.5 text-ink/70 text-[13px] leading-relaxed' : 'min-h-[0.75rem] py-0.5 text-ink/90 text-[13px] leading-relaxed'}
+          className={
+            isBullet
+              ? 'pl-3 py-0.5 text-ink/70 text-[13px] leading-relaxed'
+              : 'min-h-[0.75rem] py-0.5 text-ink/90 text-[13px] leading-relaxed'
+          }
           dangerouslySetInnerHTML={{ __html: toSafeHtml(line) }}
         />
       )
@@ -221,10 +225,14 @@ export default function ChatWidget() {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-ink/[0.07] bg-ink text-paper">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-paper/10 rounded-full"><Icon name="rod" className="w-4 h-4" strokeWidth={1.8} /></span>
+              <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-paper/10 rounded-full">
+                <Icon name="rod" className="w-4 h-4" strokeWidth={1.8} />
+              </span>
               <div className="min-w-0">
                 <p className="font-display uppercase text-base leading-none truncate">Asesor de pesca</p>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-paper/60 leading-none mt-1">En línea</p>
+                <p className="font-mono text-[10px] uppercase tracking-widest text-paper/60 leading-none mt-1">
+                  En línea
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-1 flex-shrink-0">
@@ -235,14 +243,34 @@ export default function ChatWidget() {
                 className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-paper/10 transition-colors"
                 title="Pantalla completa"
               >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
+                <svg
+                  className="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg>
               </Link>
               <button
                 onClick={() => setOpen(false)}
                 aria-label="Cerrar asesor"
                 className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-paper/10 transition-colors"
               >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 18L18 6M6 6l12 12" /></svg>
+                <svg
+                  className="w-5 h-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
           </div>
@@ -251,7 +279,9 @@ export default function ChatWidget() {
           <div ref={messagesRef} aria-live="polite" className="flex-1 overflow-y-auto p-3 space-y-3 bg-[#eae6db]">
             {messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center gap-3 px-2">
-                <span className="w-16 h-16 flex items-center justify-center bg-paper border border-ink/10 rounded-2xl shadow-hard text-accent"><Icon name="rod" className="w-7 h-7" strokeWidth={1.5} /></span>
+                <span className="w-16 h-16 flex items-center justify-center bg-paper border border-ink/10 rounded-2xl shadow-hard text-accent">
+                  <Icon name="rod" className="w-7 h-7" strokeWidth={1.5} />
+                </span>
                 <p className="text-[13px] text-ink/70 leading-relaxed max-w-[16rem]">
                   Hola. Soy tu asesor de pesca. Pregúntame por equipo, técnicas o señuelos.
                 </p>
@@ -269,14 +299,25 @@ export default function ChatWidget() {
               </div>
             ) : (
               messages.map((message, index) => (
-                <div key={index} className={`flex items-start gap-2 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div
+                  key={index}
+                  className={`flex items-start gap-2 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
                   {message.role === 'assistant' && (
-                    <div className="flex-shrink-0 w-7 h-7 bg-paper border border-ink/10 rounded-full flex items-center justify-center text-accent"><Icon name="rod" className="w-3.5 h-3.5" strokeWidth={1.8} /></div>
+                    <div className="flex-shrink-0 w-7 h-7 bg-paper border border-ink/10 rounded-full flex items-center justify-center text-accent">
+                      <Icon name="rod" className="w-3.5 h-3.5" strokeWidth={1.8} />
+                    </div>
                   )}
-                  <div className={`flex flex-col gap-1.5 max-w-[80%] ${message.role === 'user' ? 'items-end' : 'items-start'}`}>
-                    <div className={`w-full p-3 border border-ink/10 rounded-xl ${message.role === 'user' ? 'bg-accent text-paper' : 'bg-paper'}`}>
+                  <div
+                    className={`flex flex-col gap-1.5 max-w-[80%] ${message.role === 'user' ? 'items-end' : 'items-start'}`}
+                  >
+                    <div
+                      className={`w-full p-3 border border-ink/10 rounded-xl ${message.role === 'user' ? 'bg-accent text-paper' : 'bg-paper'}`}
+                    >
                       {message.role === 'user' ? (
-                        <p className="text-[13px] font-medium leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>
+                        <p className="text-[13px] font-medium leading-relaxed whitespace-pre-wrap break-words">
+                          {message.content}
+                        </p>
                       ) : (
                         <div className="space-y-0.5 break-words">
                           {renderMessageContent(message.content)}
@@ -296,10 +337,17 @@ export default function ChatWidget() {
                             className="flex items-center gap-2 bg-paper border border-ink/10 rounded-xl p-1.5 pr-3 hover:bg-ink/5 transition-colors"
                           >
                             <span className="relative block w-9 h-9 flex-shrink-0 bg-ink/[0.05] rounded-lg overflow-hidden">
-                              <ProductImage src={p.imageUrl} alt={p.title} sizes="40px" className="absolute inset-0 w-full h-full object-cover" />
+                              <ProductImage
+                                src={p.imageUrl}
+                                alt={p.title}
+                                sizes="40px"
+                                className="absolute inset-0 w-full h-full object-cover"
+                              />
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block text-[11px] font-bold text-ink leading-tight line-clamp-1">{p.title}</span>
+                              <span className="block text-[11px] font-bold text-ink leading-tight line-clamp-1">
+                                {p.title}
+                              </span>
                               <span className="block font-display text-sm text-ink leading-none">
                                 {p.price.toFixed(2)} {p.currency === 'EUR' ? '€' : p.currency}
                               </span>
@@ -314,12 +362,20 @@ export default function ChatWidget() {
             )}
             {loading && messages[messages.length - 1]?.role !== 'assistant' && (
               <div className="flex items-start gap-2 justify-start">
-                <div className="flex-shrink-0 w-7 h-7 bg-paper border border-ink/10 rounded-full flex items-center justify-center text-accent"><Icon name="rod" className="w-3.5 h-3.5" strokeWidth={1.8} /></div>
+                <div className="flex-shrink-0 w-7 h-7 bg-paper border border-ink/10 rounded-full flex items-center justify-center text-accent">
+                  <Icon name="rod" className="w-3.5 h-3.5" strokeWidth={1.8} />
+                </div>
                 <div className="bg-paper border border-ink/10 rounded-xl p-3">
                   <div className="flex items-center gap-1.5">
                     <div className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" />
-                    <div className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: '0.2s' }} />
-                    <div className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: '0.4s' }} />
+                    <div
+                      className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce"
+                      style={{ animationDelay: '0.2s' }}
+                    />
+                    <div
+                      className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce"
+                      style={{ animationDelay: '0.4s' }}
+                    />
                   </div>
                 </div>
               </div>
@@ -344,7 +400,17 @@ export default function ChatWidget() {
               aria-label="Enviar"
               className="flex-shrink-0 w-11 bg-ink text-paper flex items-center justify-center rounded-xl border border-ink/10 hover:bg-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" /></svg>
+              <svg
+                className="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" />
+              </svg>
             </button>
           </div>
         </div>

@@ -73,8 +73,14 @@ function Pie({ texto }: { texto: string }) {
 /** Flecha de movimiento: dice hacia dónde va la mano en ese paso. */
 function Flecha({ d }: { d: string }) {
   return (
-    <path d={d} className="stroke-accent fill-none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"
-          markerEnd="url(#punta)" />
+    <path
+      d={d}
+      className="stroke-accent fill-none"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      markerEnd="url(#punta)"
+    />
   )
 }
 
@@ -158,7 +164,12 @@ function Vueltas({ x, y, n, paso = 22 }: { x: number; y: number; n: number; paso
   return (
     <>
       {Array.from({ length: n }, (_, i) => (
-        <Hebra key={i} d={`M${x + i * paso} ${y - 15} Q${x + i * paso + 13} ${y} ${x + i * paso} ${y + 15}`} trabajo escala={0.85} />
+        <Hebra
+          key={i}
+          d={`M${x + i * paso} ${y - 15} Q${x + i * paso + 13} ${y} ${x + i * paso} ${y + 15}`}
+          trabajo
+          escala={0.85}
+        />
       ))}
     </>
   )
@@ -257,8 +268,18 @@ const FG = [
   /* 1 · Tensar el trenzado. Sin tensión este nudo no sale. */
   <g key="1">
     <Hebra d="M14 118 Q150 112 286 118" />
-    <path d="M40 150 L14 150 M14 150 L24 144 M14 150 L24 156" className="stroke-accent fill-none" strokeWidth="3.5" strokeLinecap="round" />
-    <path d="M260 150 L286 150 M286 150 L276 144 M286 150 L276 156" className="stroke-accent fill-none" strokeWidth="3.5" strokeLinecap="round" />
+    <path
+      d="M40 150 L14 150 M14 150 L24 144 M14 150 L24 156"
+      className="stroke-accent fill-none"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+    />
+    <path
+      d="M260 150 L286 150 M286 150 L276 144 M286 150 L276 156"
+      className="stroke-accent fill-none"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+    />
     <Pie texto="Trenzado TENSO: sin esto no sale" />
   </g>,
 
@@ -294,8 +315,18 @@ const FG = [
     <Hebra d="M14 112 Q100 108 148 110" />
     <Trenza x={148} y={110} n={5} paso={16} />
     <Hebra d="M228 110 Q258 108 286 112" trabajo escala={0.8} />
-    <path d="M96 156 L26 156 M26 156 L38 149 M26 156 L38 163" className="stroke-accent fill-none" strokeWidth="4" strokeLinecap="round" />
-    <path d="M204 156 L274 156 M274 156 L262 149 M274 156 L262 163" className="stroke-accent fill-none" strokeWidth="4" strokeLinecap="round" />
+    <path
+      d="M96 156 L26 156 M26 156 L38 149 M26 156 L38 163"
+      className="stroke-accent fill-none"
+      strokeWidth="4"
+      strokeLinecap="round"
+    />
+    <path
+      d="M204 156 L274 156 M274 156 L262 149 M274 156 L262 163"
+      className="stroke-accent fill-none"
+      strokeWidth="4"
+      strokeLinecap="round"
+    />
     <Pie texto="PRUÉBALO con fuerza antes de pescar" />
   </g>,
 ]

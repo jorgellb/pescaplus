@@ -134,7 +134,7 @@ describe('flujo continuo desde el aparato', () => {
     const r = createNmeaReader()
     const s = r.push('$SDDPT,11.0,0.5*62\r\nbasura del cable\r\n$SDDBT,1,f,2,M,3,F*00\r\n')
     expect(s.read).toBe(3)
-    expect(s.discarded).toBe(2)   // la basura y la del checksum malo
+    expect(s.discarded).toBe(2) // la basura y la del checksum malo
     expect(s.depthM).toBeCloseTo(11.5, 2)
   })
 

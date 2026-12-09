@@ -6,7 +6,8 @@ import { rateLimit, clientIp } from '@/lib/rate-limit'
 /** Upload a photo (multipart) or attach one by URL. Owner-scoped by token. */
 export async function POST(request: NextRequest) {
   const limit = rateLimit(`fotos:${clientIp(request)}`, 40, 30 * 60_000)
-  if (!limit.ok) return NextResponse.json({ success: false, error: 'Demasiadas subidas. Espera unos minutos.' }, { status: 429 })
+  if (!limit.ok)
+    return NextResponse.json({ success: false, error: 'Demasiadas subidas. Espera unos minutos.' }, { status: 429 })
 
   const form = await request.formData().catch(() => null)
   if (!form) return NextResponse.json({ success: false, error: 'Petición no válida.' }, { status: 400 })
@@ -29,7 +30,8 @@ export async function POST(request: NextRequest) {
     if (!res.ok) return NextResponse.json({ success: false, error: res.error }, { status: 400 })
     url = res.url!
   } else if (pasted) {
-    if (!isValidPhotoUrl(pasted)) return NextResponse.json({ success: false, error: 'La dirección debe empezar por https://' }, { status: 400 })
+    if (!isValidPhotoUrl(pasted))
+      return NextResponse.json({ success: false, error: 'La dirección debe empezar por https://' }, { status: 400 })
     url = pasted
   } else {
     return NextResponse.json({ success: false, error: 'No has elegido ninguna imagen.' }, { status: 400 })

@@ -1,10 +1,23 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { registerOperator, setOperatorVerified, validateOperator, listOperators } from '@/lib/operators-store'
-import { createCharter, listPublicCharters, requestBooking, respondBooking, getCharter, validateCharter, createPaidBooking, validatePaidBooking } from '@/lib/charters-store'
+import {
+  createCharter,
+  listPublicCharters,
+  requestBooking,
+  respondBooking,
+  getCharter,
+  validateCharter,
+  createPaidBooking,
+  validatePaidBooking,
+} from '@/lib/charters-store'
 import { setOperatorStripeReady, getOperator } from '@/lib/operators-store'
 
 // No DATABASE_URL in tests → memory backend (same logic).
-const g = globalThis as unknown as { __pescaplusOperators?: unknown[]; __pescaplusCharters?: unknown[]; __pescaplusBookings?: unknown[] }
+const g = globalThis as unknown as {
+  __pescaplusOperators?: unknown[]
+  __pescaplusCharters?: unknown[]
+  __pescaplusBookings?: unknown[]
+}
 beforeEach(() => {
   g.__pescaplusOperators = []
   g.__pescaplusCharters = []

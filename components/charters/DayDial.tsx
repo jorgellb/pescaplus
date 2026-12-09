@@ -37,16 +37,15 @@ function arco(desde: number, hasta: number, radio = R): string {
 
 /** Parte en dos los tramos que cruzan la medianoche. */
 function tramos(p: { from: number; to: number }): { from: number; to: number }[] {
-  return p.from <= p.to ? [p] : [{ from: p.from, to: 1 }, { from: 0, to: p.to }]
+  return p.from <= p.to
+    ? [p]
+    : [
+        { from: p.from, to: 1 },
+        { from: 0, to: p.to },
+      ]
 }
 
-export default function DayDial({
-  window: w,
-  className = '',
-}: {
-  window: CharterWindow
-  className?: string
-}) {
+export default function DayDial({ window: w, className = '' }: { window: CharterWindow; className?: string }) {
   const mediodia = w.daylight ? (w.daylight.from + w.daylight.to) / 2 : 0.5
   const [sx, sy] = punto(mediodia)
 
@@ -69,11 +68,7 @@ export default function DayDial({
 
       {/* Franja de luz */}
       {w.daylight && (
-        <path
-          d={arco(w.daylight.from, w.daylight.to)}
-          className="stroke-ink/[0.13]"
-          strokeWidth={GROSOR}
-        />
+        <path d={arco(w.daylight.from, w.daylight.to)} className="stroke-ink/[0.13]" strokeWidth={GROSOR} />
       )}
 
       {/* Periodos de actividad: los mayores sólidos, los menores translúcidos.

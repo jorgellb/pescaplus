@@ -154,9 +154,7 @@ export const FISHING_TYPES: readonly FishingType[] = [
   },
 ]
 
-const FISHING_TYPE_MAP = new Map<string, FishingType>(
-  FISHING_TYPES.map((type) => [type.id, type]),
-)
+const FISHING_TYPE_MAP = new Map<string, FishingType>(FISHING_TYPES.map((type) => [type.id, type]))
 
 /** Modalities shown in the primary navigation / footer. */
 export const FEATURED_FISHING_TYPES = FISHING_TYPES.filter((t) => t.featured)

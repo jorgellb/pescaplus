@@ -22,10 +22,7 @@ async function fetchImage(url: string) {
  * URL; the host is re-validated here to prevent SSRF. Cached hard (images are
  * content-addressed and effectively immutable).
  */
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ token: string }> },
-) {
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
 
   let url: string

@@ -2,8 +2,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { after } from 'next/server'
 import { z } from 'zod'
 import {
-  respondBooking, cancelCharter, cancelBooking, cancelCharterSeries, getCharter,
-  type Charter, type CharterBooking,
+  respondBooking,
+  cancelCharter,
+  cancelBooking,
+  cancelCharterSeries,
+  getCharter,
+  type Charter,
+  type CharterBooking,
 } from '@/lib/charters-store'
 import { refundBooking } from '@/lib/charter-payments'
 import { notifyAnglerBookingResponse, notifyAnglerCharterCancelled, notifyCharterConfirmed } from '@/lib/charter-notify'
@@ -50,7 +55,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     if (action === 'cancelSeries') {
       const charter = await getCharter(id)
-      if (!charter?.seriesId) return NextResponse.json({ success: false, error: 'Esta salida no forma parte de una serie.' }, { status: 400 })
+      if (!charter?.seriesId)
+        return NextResponse.json({ success: false, error: 'Esta salida no forma parte de una serie.' }, { status: 400 })
       const count = await cancelCharterSeries(charter.seriesId, operatorId, manageToken)
       if (count === 0) return NextResponse.json({ success: false, error: 'No autorizado.' }, { status: 403 })
       // De la serie solo se devuelve lo de ESTA salida aquí; el resto de fechas

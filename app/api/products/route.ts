@@ -27,16 +27,12 @@ export async function GET(request: NextRequest): Promise<NextResponse<ProductsAp
     // Admin (authenticated) gets the real data for editing; the public storefront
     // gets image/marketplace fields sanitized so nothing leaks to the client.
     const products: Product[] = isRequestAuthenticated(request) ? raw : raw.map(proxyProductImages)
-    const source: ProductsApiResponse['source'] =
-      activeBackend() === 'database' ? 'database' : 'catalog'
+    const source: ProductsApiResponse['source'] = activeBackend() === 'database' ? 'database' : 'catalog'
 
     return NextResponse.json({ success: true, products, source })
   } catch (error) {
     console.error('Error fetching products:', error)
-    return NextResponse.json(
-      { success: false, error: 'Error fetching products' },
-      { status: 500 },
-    )
+    return NextResponse.json({ success: false, error: 'Error fetching products' }, { status: 500 })
   }
 }
 
@@ -75,10 +71,7 @@ export async function POST(request: NextRequest) {
 
   const parsed = productInputSchema.safeParse(await request.json())
   if (!parsed.success) {
-    return NextResponse.json(
-      { success: false, error: 'Datos de producto inválidos' },
-      { status: 400 },
-    )
+    return NextResponse.json({ success: false, error: 'Datos de producto inválidos' }, { status: 400 })
   }
 
   try {
@@ -93,9 +86,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, product }, { status: 201 })
   } catch (error) {
     console.error('Error creating product:', error)
-    return NextResponse.json(
-      { success: false, error: 'Error creating product' },
-      { status: 500 },
-    )
+    return NextResponse.json({ success: false, error: 'Error creating product' }, { status: 500 })
   }
 }

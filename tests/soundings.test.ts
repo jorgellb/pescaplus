@@ -7,24 +7,45 @@ import { interpretSample } from '@/lib/soundings'
  * conviene: son justo los casos que rompen una implementación ingenua.
  */
 const ESTRECHO = {
-  min: -413.46765, max: -392.37476, avg: -404.8204, stdev: 7.17,
-  elementarySurfaces: 25, interpolationType: false, smoothed: -409.8806,
-  reference: { organisation_id: 353, identifier: '291711', type: 'DTM', metadata_url: 'https://sextant.ifremer.fr/record/SDN_CPRD_353_291711' },
+  min: -413.46765,
+  max: -392.37476,
+  avg: -404.8204,
+  stdev: 7.17,
+  elementarySurfaces: 25,
+  interpolationType: false,
+  smoothed: -409.8806,
+  reference: {
+    organisation_id: 353,
+    identifier: '291711',
+    type: 'DTM',
+    metadata_url: 'https://sextant.ifremer.fr/record/SDN_CPRD_353_291711',
+  },
 }
 const COLUMBRETES = {
-  min: -53.913254, max: -21.822073, avg: -42.131744, stdev: 6.123,
-  elementarySurfaces: 9, interpolationType: false, smoothed: 5.424671,
+  min: -53.913254,
+  max: -21.822073,
+  avg: -42.131744,
+  stdev: 6.123,
+  elementarySurfaces: 9,
+  interpolationType: false,
+  smoothed: 5.424671,
   reference: { organisation_id: 1461, identifier: 'SPAIHM_MDT_MEDCASS', type: 'DTM' },
 }
 const MADRID = { avg: 676.92566, elementarySurfaces: 1, interpolationType: false, smoothed: 680.0489, reference: {} }
-const CARIBE = { avg: -678.55664, elementarySurfaces: 1, interpolationType: true, smoothed: -678.3202, reference: { identifier: 'GEBCO2024', type: 'DTM' } }
+const CARIBE = {
+  avg: -678.55664,
+  elementarySurfaces: 1,
+  interpolationType: true,
+  smoothed: -678.3202,
+  reference: { identifier: 'GEBCO2024', type: 'DTM' },
+}
 
 describe('sondas — el fondo que se enseña', () => {
   it('da la profundidad en metros positivos', () => {
     const s = interpretSample(ESTRECHO)
     expect(s.kind).toBe('medida')
     expect(s.depthM).toBe(404.8)
-    expect(s.label).toBe('404,8 m')  // decimal con coma: esto se lee en español
+    expect(s.label).toBe('404,8 m') // decimal con coma: esto se lee en español
   })
 
   /**

@@ -21,7 +21,9 @@ process.env.PHOTOS_DIR = DIR
 afterAll(() => rmSync(DIR, { recursive: true, force: true }))
 
 const g = globalThis as unknown as Record<string, unknown[]>
-beforeEach(() => { g.__pescaplusOperators = [] })
+beforeEach(() => {
+  g.__pescaplusOperators = []
+})
 
 describe('fotos — validación de direcciones', () => {
   it('acepta https y las nuestras, y nada más', () => {
@@ -38,8 +40,9 @@ describe('fotos — validación de direcciones', () => {
   })
 
   it('sanitizePhotos filtra, deduplica y respeta el máximo', () => {
-    expect(sanitizePhotos(['https://a.com/1.jpg', 'javascript:x', 'https://a.com/1.jpg', 'https://a.com/2.jpg']))
-      .toEqual(['https://a.com/1.jpg', 'https://a.com/2.jpg'])
+    expect(
+      sanitizePhotos(['https://a.com/1.jpg', 'javascript:x', 'https://a.com/1.jpg', 'https://a.com/2.jpg']),
+    ).toEqual(['https://a.com/1.jpg', 'https://a.com/2.jpg'])
     expect(sanitizePhotos('no-es-array')).toEqual([])
     const many = Array.from({ length: MAX_PHOTOS + 5 }, (_, i) => `https://a.com/${i}.jpg`)
     expect(sanitizePhotos(many)).toHaveLength(MAX_PHOTOS)
@@ -61,9 +64,9 @@ describe('fotos — no se puede salir de la carpeta', () => {
     '/fotos/op-1/..%2f..%2fetc%2fpasswd',
     '/fotos/op-1/1750000000000-a1b2c3.jpg/../../otro.jpg',
     '/fotos//1750000000000-a1b2c3.jpg',
-    '/fotos/op-1/1750000000000-a1b2c3.svg',   // SVG puede llevar scripts
+    '/fotos/op-1/1750000000000-a1b2c3.svg', // SVG puede llevar scripts
     '/fotos/op-1/1750000000000-a1b2c3.html',
-    '/fotos/op-1/cualquier-cosa.jpg',          // no tiene nuestra forma
+    '/fotos/op-1/cualquier-cosa.jpg', // no tiene nuestra forma
     '/fotos/op-1/sub/carpeta/1750000000000-a1b2c3.jpg',
   ]
 
@@ -108,7 +111,13 @@ describe('fotos — subida y borrado en disco', () => {
 
 describe('fotos — persistencia en el perfil del patrón', () => {
   it('guarda solo direcciones válidas y conserva el orden (la primera es portada)', async () => {
-    const op = await registerOperator({ name: 'P', email: 'p@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' })
+    const op = await registerOperator({
+      name: 'P',
+      email: 'p@x.es',
+      spotSlug: 'tarifa',
+      licenseRef: 'L',
+      insuranceRef: 'S',
+    })
     expect(op.photos).toEqual([])
 
     const saved = await updateOperatorProfile(op.id, op.manageToken, {
@@ -127,7 +136,13 @@ describe('fotos — persistencia en el perfil del patrón', () => {
   })
 
   it('guarda también las fotos subidas a nuestro disco', async () => {
-    const op = await registerOperator({ name: 'P', email: 'p2@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' })
+    const op = await registerOperator({
+      name: 'P',
+      email: 'p2@x.es',
+      spotSlug: 'tarifa',
+      licenseRef: 'L',
+      insuranceRef: 'S',
+    })
     const saved = await updateOperatorProfile(op.id, op.manageToken, {
       photos: ['/fotos/op-1/1750000000000-a1b2c3.jpg'],
     })

@@ -41,7 +41,12 @@ function applyInput(input: GuideInput, id: string, createdAt: string): Guide {
   return {
     id,
     title: input.title.trim(),
-    excerpt: input.excerpt?.trim() || content.replace(/[#*_>-]/g, '').slice(0, 160).trim(),
+    excerpt:
+      input.excerpt?.trim() ||
+      content
+        .replace(/[#*_>-]/g, '')
+        .slice(0, 160)
+        .trim(),
     content,
     coverImage: input.coverImage?.trim() || '',
     coverImageAlt: input.coverImageAlt?.trim() || '',
@@ -148,7 +153,10 @@ export async function updateGuide(id: string, patch: Partial<GuideInput>): Promi
       const existing = await prisma.guide.findUnique({ where: { id } })
       if (!existing) return undefined
       const merged = applyInput({ ...toGuide(existing), ...patch } as GuideInput, id, toGuide(existing).createdAt)
-      const row = await prisma.guide.update({ where: { id }, data: { ...merged, createdAt: new Date(merged.createdAt) } })
+      const row = await prisma.guide.update({
+        where: { id },
+        data: { ...merged, createdAt: new Date(merged.createdAt) },
+      })
       return toGuide(row)
     },
     () => {

@@ -58,7 +58,9 @@ export default function ProductGallery({ images, alts, videoUrl, title }: Produc
               aria-label="Ver vídeo"
             >
               <ProductImage src={gallery[0] ?? ''} alt="" className="absolute inset-0 w-full h-full object-cover" />
-              <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-white text-lg">▶</span>
+              <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-white text-lg">
+                ▶
+              </span>
             </button>
           )}
           {gallery.map((img, idx) => (

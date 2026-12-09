@@ -16,8 +16,18 @@ import Icon from '@/components/icons/Icon'
  * Solo aparece si hay zonas guardadas Y hay algo que contar. Un panel que dice
  * "no tienes ventanas" ocupando sitio en cada visita cansa más de lo que informa.
  */
-interface Ventana { dateISO: string; start: number; end: number; avg: number }
-interface Zona { slug: string; name: string; region: string; ventanas: Ventana[] }
+interface Ventana {
+  dateISO: string
+  start: number
+  end: number
+  avg: number
+}
+interface Zona {
+  slug: string
+  name: string
+  region: string
+  ventanas: Ventana[]
+}
 
 const hora = (t: number) =>
   new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' })
@@ -54,12 +64,17 @@ export default function OpenWindows() {
     const favs = getSpotFavorites()
     if (favs.length === 0) {
       // Fuera del cuerpo del efecto: llamarlo ahí encadena un render sobre otro.
-      queueMicrotask(() => { setZonas([]); setCargando(false) })
+      queueMicrotask(() => {
+        setZonas([])
+        setCargando(false)
+      })
       return
     }
     fetch(`/api/ventanas?zonas=${favs.join(',')}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.success) setZonas(d.zonas.filter((z: Zona) => z.ventanas.length > 0)) })
+      .then((d) => {
+        if (d?.success) setZonas(d.zonas.filter((z: Zona) => z.ventanas.length > 0))
+      })
       .catch(() => {})
       .finally(() => setCargando(false))
   }, [])
@@ -75,10 +90,11 @@ export default function OpenWindows() {
   return (
     <section className="bg-paper border border-ink/[0.07] rounded-2xl shadow-hard p-5 space-y-3">
       <div>
-        <h2 className="font-display uppercase text-xl leading-none inline-flex items-center gap-2"><Icon name="bell" className="w-5 h-5" strokeWidth={1.8} />Tus ventanas abiertas</h2>
-        <p className="text-[12.5px] text-ink/60 mt-1">
-          De las zonas que has guardado, con lo que queda por venir.
-        </p>
+        <h2 className="font-display uppercase text-xl leading-none inline-flex items-center gap-2">
+          <Icon name="bell" className="w-5 h-5" strokeWidth={1.8} />
+          Tus ventanas abiertas
+        </h2>
+        <p className="text-[12.5px] text-ink/60 mt-1">De las zonas que has guardado, con lo que queda por venir.</p>
       </div>
 
       <ul className="space-y-2">
@@ -91,8 +107,7 @@ export default function OpenWindows() {
             <ul className="mt-1 space-y-0.5">
               {z.ventanas.map((v) => (
                 <li key={`${v.dateISO}-${v.start}`} className="text-[13.5px] text-ink/85">
-                  <span className="font-semibold">{dia(v.dateISO)}</span>{' '}
-                  {tramo(v.start, v.end)}
+                  <span className="font-semibold">{dia(v.dateISO)}</span> {tramo(v.start, v.end)}
                   <span className="text-ink/60"> · actividad {v.avg}</span>
                 </li>
               ))}

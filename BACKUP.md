@@ -4,12 +4,12 @@ Un backup completo de PescaPlus son **cuatro piezas**, y viven en cuatro sitios
 distintos. Copiar solo la base de datos es el error clásico: se restaura y las
 fotos de los barcos han desaparecido.
 
-| Pieza | Dónde vive | ¿Cubierta? |
-|---|---|---|
-| Código | GitHub (`origin main`) | Sí, con cada push |
-| Base de datos | Aiven Postgres | `npx tsx scripts/backup.ts` |
+| Pieza                 | Dónde vive                              | ¿Cubierta?                     |
+| --------------------- | --------------------------------------- | ------------------------------ |
+| Código                | GitHub (`origin main`)                  | Sí, con cada push              |
+| Base de datos         | Aiven Postgres                          | `npx tsx scripts/backup.ts`    |
 | Fotos de los patrones | volumen `/app/datos/fotos` del servidor | **No. Hay que hacerlo a mano** |
-| Variables de entorno | Coolify | **No. Hay que hacerlo a mano** |
+| Variables de entorno  | Coolify                                 | **No. Hay que hacerlo a mano** |
 
 ---
 
@@ -65,7 +65,7 @@ se están perdiendo en cada despliegue: eso se arregla antes de pensar en copias
 
 ## 3. Variables de entorno
 
-En Coolify → *Environment Variables*. Cópialas a un gestor de contraseñas, **no
+En Coolify → _Environment Variables_. Cópialas a un gestor de contraseñas, **no
 a un fichero suelto ni al repositorio**: ahí están `DATABASE_URL`,
 `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `CRON_SECRET` y las claves de
 OpenRouter, AEMET y AliExpress.

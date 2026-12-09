@@ -24,10 +24,7 @@ async function clickCounts(): Promise<Map<string, number>> {
 
 /** Every product of the scope, ordered by trending score (nothing filtered out). */
 export async function getTrendingRanked(typeFishing?: string): Promise<Product[]> {
-  const [products, clicks] = await Promise.all([
-    listProducts(typeFishing ? { typeFishing } : {}),
-    clickCounts(),
-  ])
+  const [products, clicks] = await Promise.all([listProducts(typeFishing ? { typeFishing } : {}), clickCounts()])
   const score = trendingScore(clicks)
   return [...products].sort((a, b) => score(b) - score(a)).map(proxyProductImages)
 }

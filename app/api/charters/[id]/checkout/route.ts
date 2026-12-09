@@ -16,7 +16,8 @@ const schema = z.object({
 })
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (!stripeConfigured()) return NextResponse.json({ success: false, error: 'Pagos aún no disponibles.' }, { status: 503 })
+  if (!stripeConfigured())
+    return NextResponse.json({ success: false, error: 'Pagos aún no disponibles.' }, { status: 503 })
   const limit = rateLimit(`checkout:${clientIp(request)}`, 12, 30 * 60_000)
   if (!limit.ok) return NextResponse.json({ success: false, error: 'Demasiados intentos.' }, { status: 429 })
   const { id } = await params
@@ -34,7 +35,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   try {
     const user = await getUserFromRequest(request)
-    const url = await createCharterCheckout(charter, { name: parsed.data.name, contact: parsed.data.contact, people, message: parsed.data.message, userId: user?.id ?? null })
+    const url = await createCharterCheckout(charter, {
+      name: parsed.data.name,
+      contact: parsed.data.contact,
+      people,
+      message: parsed.data.message,
+      userId: user?.id ?? null,
+    })
     return NextResponse.json({ success: true, url })
   } catch (error) {
     return NextResponse.json({ success: false, error: (error as Error).message }, { status: 400 })

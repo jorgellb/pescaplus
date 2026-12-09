@@ -97,8 +97,8 @@ const OPENSEAMAP: ChartProvider = {
     id: 'emodnet-contours',
     tiles: [
       'https://ows.emodnet-bathymetry.eu/wms?service=WMS&version=1.3.0&request=GetMap' +
-      '&layers=emodnet%3Acontours&styles=&format=image%2Fpng&transparent=true' +
-      '&crs=EPSG%3A3857&width=256&height=256&bbox={bbox-epsg-3857}',
+        '&layers=emodnet%3Acontours&styles=&format=image%2Fpng&transparent=true' +
+        '&crs=EPSG%3A3857&width=256&height=256&bbox={bbox-epsg-3857}',
     ],
     minZoom: 6,
     maxZoom: 18,
@@ -116,8 +116,8 @@ const OPENSEAMAP: ChartProvider = {
     id: 'eusm-substrate',
     tiles: [
       'https://ows.emodnet-seabedhabitats.eu/geoserver/emodnet_open/wms?service=WMS&version=1.3.0&request=GetMap' +
-      '&layers=eusm2025_subs_full&styles=&format=image%2Fpng&transparent=true' +
-      '&crs=EPSG%3A3857&width=256&height=256&bbox={bbox-epsg-3857}',
+        '&layers=eusm2025_subs_full&styles=&format=image%2Fpng&transparent=true' +
+        '&crs=EPSG%3A3857&width=256&height=256&bbox={bbox-epsg-3857}',
     ],
     minZoom: 9,
     maxZoom: 18,

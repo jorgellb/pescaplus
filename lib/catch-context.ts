@@ -85,7 +85,7 @@ export async function buildCatchContext(
    * externa tarde: lo que no llegue a tiempo se queda en null y se dice en
    * `faltan`, que es justo para lo que existe ese campo.
    */
-  const aTiempo = <T,>(p: Promise<T>): Promise<T | null> =>
+  const aTiempo = <T>(p: Promise<T>): Promise<T | null> =>
     Promise.race([p.catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 9000))])
 
   const [tides, sonda, seabed, fc] = await Promise.all([
@@ -105,7 +105,9 @@ export async function buildCatchContext(
   // Más de tres horas de diferencia y ya no describe esa captura.
   const parte = hueco && hueco.d <= 3 * 3600_000 ? hueco.h : null
   if (!parte) {
-    faltan.push(dentroDeParte ? 'viento y ola de ese momento' : 'viento y ola (la captura es anterior al parte disponible)')
+    faltan.push(
+      dentroDeParte ? 'viento y ola de ese momento' : 'viento y ola (la captura es anterior al parte disponible)',
+    )
   }
   if (sonda?.kind !== 'medida' && sonda?.kind !== 'aproximada') faltan.push('sonda del punto')
   if (!seabed?.substrate) faltan.push('tipo de fondo')

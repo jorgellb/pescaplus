@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
       const s = event.data.object as { id: string; metadata?: Record<string, string>; payment_intent?: string }
       const m = s.metadata || {}
       if (m.charterId) {
-        const ref = (typeof s.payment_intent === 'string' ? s.payment_intent : s.id)
+        const ref = typeof s.payment_intent === 'string' ? s.payment_intent : s.id
         await createPaidBooking(m.charterId, {
           name: m.buyerName || 'Reserva',
           contact: m.buyerContact || '',
@@ -52,7 +52,12 @@ export async function POST(request: NextRequest) {
         }
       }
     } else if (event.type === 'account.updated') {
-      const a = event.data.object as { id: string; charges_enabled?: boolean; payouts_enabled?: boolean; details_submitted?: boolean }
+      const a = event.data.object as {
+        id: string
+        charges_enabled?: boolean
+        payouts_enabled?: boolean
+        details_submitted?: boolean
+      }
       const op = await getOperatorByStripeAccount(a.id)
       if (op) await setOperatorStripeReady(op.id, !!(a.charges_enabled && a.payouts_enabled && a.details_submitted))
     }

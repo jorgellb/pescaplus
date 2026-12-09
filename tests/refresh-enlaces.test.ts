@@ -10,7 +10,8 @@ import type { Product } from '@/types'
  * genera el portal.
  */
 
-const LARGO = 'https://s.click.aliexpress.com/s/pyFri10M6ltAv61YZY9Tfrx?aff_platform=api-new-product-detail&sk=&aff_fsk='
+const LARGO =
+  'https://s.click.aliexpress.com/s/pyFri10M6ltAv61YZY9Tfrx?aff_platform=api-new-product-detail&sk=&aff_fsk='
 const MANUAL = 'https://s.click.aliexpress.com/e/_manual01'
 
 const catalogo: Product[] = []
@@ -25,7 +26,18 @@ vi.mock('@/lib/products-store', () => ({
 }))
 
 const producto = (sku: string, affiliateUrl: string, price = 10): Product =>
-  ({ id: `p-${sku}`, sku, title: sku, affiliateUrl, price, currency: 'EUR', rating: 4, reviews: 3, inStock: true, typeFishing: 'spinning' }) as Product
+  ({
+    id: `p-${sku}`,
+    sku,
+    title: sku,
+    affiliateUrl,
+    price,
+    currency: 'EUR',
+    rating: 4,
+    reviews: 3,
+    inStock: true,
+    typeFishing: 'spinning',
+  }) as Product
 
 /** Respuesta de la API: precio y enlace largo por producto; `link.generate` opcionalmente roto. */
 function apiFalsa(precios: Record<string, number>, { generadorRoto = false } = {}) {
@@ -34,8 +46,17 @@ function apiFalsa(precios: Record<string, number>, { generadorRoto = false } = {
     const metodo = url.searchParams.get('method')
     if (metodo === 'aliexpress.affiliate.productdetail.get') {
       const ids = url.searchParams.get('product_ids')!.split(',')
-      const product = ids.map((id) => ({ product_id: id, product_title: id, target_sale_price: String(precios[id]), promotion_link: LARGO + id }))
-      return Response.json({ aliexpress_affiliate_productdetail_get_response: { resp_result: { resp_code: 200, result: { products: { product } } } } })
+      const product = ids.map((id) => ({
+        product_id: id,
+        product_title: id,
+        target_sale_price: String(precios[id]),
+        promotion_link: LARGO + id,
+      }))
+      return Response.json({
+        aliexpress_affiliate_productdetail_get_response: {
+          resp_result: { resp_code: 200, result: { products: { product } } },
+        },
+      })
     }
     if (metodo === 'aliexpress.affiliate.link.generate') {
       if (generadorRoto) return new Response('fallo', { status: 500 })
@@ -45,7 +66,11 @@ function apiFalsa(precios: Record<string, number>, { generadorRoto = false } = {
         source_value,
         promotion_link: `https://s.click.aliexpress.com/e/_corto${source_value.match(/item\/(\d+)/)![1]}`,
       }))
-      return Response.json({ aliexpress_affiliate_link_generate_response: { resp_result: { resp_code: 200, result: { promotion_links: { promotion_link } } } } })
+      return Response.json({
+        aliexpress_affiliate_link_generate_response: {
+          resp_result: { resp_code: 200, result: { promotion_links: { promotion_link } } },
+        },
+      })
     }
     throw new Error(`método inesperado ${metodo}`)
   })

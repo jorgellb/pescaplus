@@ -43,10 +43,20 @@ export async function logAdminAction(entry: AuditEntry): Promise<void> {
   try {
     if (isDatabaseConfigured()) {
       const { prisma } = await import('@/lib/prisma')
-      await prisma.adminAuditLog.create({ data: { action: entry.action, entity: entry.entity, entityId: entry.entityId, summary, ip } })
+      await prisma.adminAuditLog.create({
+        data: { action: entry.action, entity: entry.entity, entityId: entry.entityId, summary, ip },
+      })
       return
     }
-    mem().unshift({ id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, action: entry.action, entity: entry.entity, entityId: entry.entityId, summary, ip, createdAt: Date.now() })
+    mem().unshift({
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      action: entry.action,
+      entity: entry.entity,
+      entityId: entry.entityId,
+      summary,
+      ip,
+      createdAt: Date.now(),
+    })
     if (mem().length > 2000) mem().length = 2000
   } catch (error) {
     console.warn('Admin audit log write failed (non-fatal):', error)
@@ -58,7 +68,15 @@ export async function listAuditLog(limit = 300): Promise<AuditLogEntry[]> {
     try {
       const { prisma } = await import('@/lib/prisma')
       const rows = await prisma.adminAuditLog.findMany({ orderBy: { createdAt: 'desc' }, take: limit })
-      return rows.map((r) => ({ id: r.id, action: r.action as AuditAction, entity: r.entity, entityId: r.entityId, summary: r.summary, ip: r.ip, createdAt: r.createdAt.getTime() }))
+      return rows.map((r) => ({
+        id: r.id,
+        action: r.action as AuditAction,
+        entity: r.entity,
+        entityId: r.entityId,
+        summary: r.summary,
+        ip: r.ip,
+        createdAt: r.createdAt.getTime(),
+      }))
     } catch (error) {
       console.warn('Admin audit log read failed:', error)
       return []

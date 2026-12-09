@@ -49,12 +49,21 @@ export default function Roster({
   }
 
   const chip = (p: Person, waiting: boolean, i?: number) => (
-    <span key={p.id} className={`inline-flex items-center gap-1.5 border rounded-full px-3 py-1.5 text-sm ${waiting ? 'border-amber-700/30 text-ink/70 bg-amber-700/[0.04]' : 'border-ink/[0.07] text-ink'}`}>
+    <span
+      key={p.id}
+      className={`inline-flex items-center gap-1.5 border rounded-full px-3 py-1.5 text-sm ${waiting ? 'border-amber-700/30 text-ink/70 bg-amber-700/[0.04]' : 'border-ink/[0.07] text-ink'}`}
+    >
       {waiting && i != null && <span className="font-mono text-[10px] text-ink/60">{i + 1}º</span>}
-      {p.name}{p.places > 1 ? ` +${p.places - 1}` : ''}
+      {p.name}
+      {p.places > 1 ? ` +${p.places - 1}` : ''}
       {isHost && p.contact && <span className="font-mono text-[10px] text-accent">{p.contact}</span>}
       {isHost && (
-        <button onClick={() => remove(p.id)} disabled={busy === p.id} aria-label="Quitar" className="text-ink/60 hover:text-red-700 disabled:opacity-50 ml-0.5">
+        <button
+          onClick={() => remove(p.id)}
+          disabled={busy === p.id}
+          aria-label="Quitar"
+          className="text-ink/60 hover:text-red-700 disabled:opacity-50 ml-0.5"
+        >
           <Icon name="close" className="w-3 h-3" strokeWidth={2.2} />
         </button>
       )}
@@ -67,13 +76,18 @@ export default function Roster({
     <div className="space-y-3">
       {attendees.length > 0 && (
         <div className="space-y-2">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">Quién va ({placesTaken})</p>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">
+            Quién va ({placesTaken})
+          </p>
           <div className="flex flex-wrap gap-2">{attendees.map((p) => chip(p, false))}</div>
         </div>
       )}
       {waitlist.length > 0 && (
         <div className="space-y-2">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-amber-700/80 inline-flex items-center gap-1"><Icon name="clock" className="w-3 h-3" strokeWidth={2} />Lista de espera ({waitlist.length})</p>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-amber-700/80 inline-flex items-center gap-1">
+            <Icon name="clock" className="w-3 h-3" strokeWidth={2} />
+            Lista de espera ({waitlist.length})
+          </p>
           <div className="flex flex-wrap gap-2">{waitlist.map((p, i) => chip(p, true, i))}</div>
         </div>
       )}

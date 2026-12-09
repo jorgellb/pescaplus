@@ -3,19 +3,26 @@ import { describePoi, POI_KINDS, MIN_POI_ZOOM } from '@/lib/nautical-pois'
 import type { NauticalPoi } from '@/lib/nautical-poi-types'
 
 const base: NauticalPoi = {
-  id: 'x', kind: 'rampa', name: 'Rampa de Bouzas',
-  lat: 42.21, lon: -8.74, details: {}, sourceDate: '2026-07-27',
+  id: 'x',
+  kind: 'rampa',
+  name: 'Rampa de Bouzas',
+  lat: 42.21,
+  lon: -8.74,
+  details: {},
+  sourceDate: '2026-07-27',
   osmUrl: 'https://www.openstreetmap.org/way/1',
 }
 
 describe('puntos náuticos — cómo se cuentan los datos de OSM', () => {
   it('traduce las etiquetas y los valores que conoce', () => {
     const filas = describePoi({ ...base, details: { access: 'public', surface: 'concrete', fee: 'no' } })
-    expect(filas).toEqual(expect.arrayContaining([
-      { label: 'Acceso', value: 'público' },
-      { label: 'Firme', value: 'hormigón' },
-      { label: 'De pago', value: 'no' },
-    ]))
+    expect(filas).toEqual(
+      expect.arrayContaining([
+        { label: 'Acceso', value: 'público' },
+        { label: 'Firme', value: 'hormigón' },
+        { label: 'De pago', value: 'no' },
+      ]),
+    )
   })
 
   /**

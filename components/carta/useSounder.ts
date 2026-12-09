@@ -54,23 +54,42 @@ export function useSounder() {
 
   const guardarCalado = useCallback((v: number) => {
     setCaladoM(v)
-    try { window.localStorage.setItem(CALADO_GUARDADO, String(v)) } catch { /* modo privado */ }
+    try {
+      window.localStorage.setItem(CALADO_GUARDADO, String(v))
+    } catch {
+      /* modo privado */
+    }
   }, [])
 
   const desconectar = useCallback(async () => {
     abort.current?.abort()
     abort.current = null
-    try { await port.current?.close() } catch { /* ya estaba cerrado */ }
+    try {
+      await port.current?.close()
+    } catch {
+      /* ya estaba cerrado */
+    }
     port.current = null
     setConectado(false)
   }, [])
 
   const conectar = useCallback(async () => {
     setError(null)
-    const serial = (navigator as unknown as { serial?: {
-      requestPort(): Promise<{ open(o: { baudRate: number }): Promise<void>; close(): Promise<void>; readable: ReadableStream | null }>
-    } }).serial
-    if (!serial) { setError('Este navegador no puede hablar con el puerto serie. Usa Chrome o Edge en un ordenador.'); return }
+    const serial = (
+      navigator as unknown as {
+        serial?: {
+          requestPort(): Promise<{
+            open(o: { baudRate: number }): Promise<void>
+            close(): Promise<void>
+            readable: ReadableStream | null
+          }>
+        }
+      }
+    ).serial
+    if (!serial) {
+      setError('Este navegador no puede hablar con el puerto serie. Usa Chrome o Edge en un ordenador.')
+      return
+    }
 
     try {
       const p = await serial.requestPort()
@@ -78,9 +97,18 @@ export function useSounder() {
       // aparatos y adaptadores configurados de fábrica a otra velocidad.
       let abierto = false
       for (const baudRate of BAUDIOS) {
-        try { await p.open({ baudRate }); abierto = true; break } catch { /* siguiente */ }
+        try {
+          await p.open({ baudRate })
+          abierto = true
+          break
+        } catch {
+          /* siguiente */
+        }
       }
-      if (!abierto) { setError('No se ha podido abrir el puerto. ¿Lo está usando otro programa?'); return }
+      if (!abierto) {
+        setError('No se ha podido abrir el puerto. ¿Lo está usando otro programa?')
+        return
+      }
 
       port.current = p
       setConectado(true)
@@ -115,7 +143,12 @@ export function useSounder() {
     }
   }, [])
 
-  useEffect(() => () => { abort.current?.abort() }, [])
+  useEffect(
+    () => () => {
+      abort.current?.abort()
+    },
+    [],
+  )
 
   const state: SounderState = {
     soportado,

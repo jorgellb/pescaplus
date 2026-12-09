@@ -32,8 +32,7 @@ export interface TidesInfo {
 }
 
 /** Datum note shown wherever heights appear (they can be negative vs MSL). */
-export const TIDE_DATUM_NOTE =
-  'Alturas respecto al nivel medio del mar (MSL): en mareas vivas pueden ser negativas.'
+export const TIDE_DATUM_NOTE = 'Alturas respecto al nivel medio del mar (MSL): en mareas vivas pueden ser negativas.'
 
 /** Seconds between refetches — drives the "próxima actualización" metadata. */
 export const TIDES_REVALIDATE_S = 21600
@@ -112,7 +111,10 @@ export function tideRisingAt(extremes: TideExtreme[], t: number): boolean | null
 
 /** Upcoming extremes from an instant — the render-time replacement for fetch-time "nextTides". */
 export function nextExtremes(extremes: TideExtreme[], t: number, count = 4): TideExtreme[] {
-  return [...extremes].sort((a, b) => a.time - b.time).filter((e) => e.time > t).slice(0, count)
+  return [...extremes]
+    .sort((a, b) => a.time - b.time)
+    .filter((e) => e.time > t)
+    .slice(0, count)
 }
 
 export async function getTides(lat: number, lon: number): Promise<TidesInfo> {

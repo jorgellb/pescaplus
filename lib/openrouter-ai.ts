@@ -40,7 +40,9 @@ const nvidia = (model: string, extra?: Record<string, unknown>): ModelRef => ({ 
  * tokens pensando y devuelve el texto vacío (medido), igual que les pasaba a los
  * gpt-oss de Groq sin `reasoning_effort`. Por eso el parámetro va pegado.
  */
-const NVIDIA_PULIDO = nvidia('nvidia/nemotron-3.5-lightning-30b-a3b', { chat_template_kwargs: { enable_thinking: false } })
+const NVIDIA_PULIDO = nvidia('nvidia/nemotron-3.5-lightning-30b-a3b', {
+  chat_template_kwargs: { enable_thinking: false },
+})
 
 /**
  * Groq va DETRÁS de OpenRouter (decisión de Jorge, 2026-11-10), pero es el que
@@ -90,12 +92,11 @@ const GROQ_MODELS: ModelRef[] = [GROQ_FUERTE, GROQ_RAPIDO]
  * available"). Override con la env var OPENROUTER_MODELS (coma-separada) o una
  * sola OPENROUTER_MODEL.
  */
-const DEFAULT_OPENROUTER_MODELS = [
-  'google/gemma-4-26b-a4b-it:free',
-  'google/gemma-4-31b-it:free',
-]
+const DEFAULT_OPENROUTER_MODELS = ['google/gemma-4-26b-a4b-it:free', 'google/gemma-4-31b-it:free']
 const OPENROUTER_MODELS: string[] = (() => {
-  const fromList = process.env.OPENROUTER_MODELS?.split(',').map((s) => s.trim()).filter(Boolean)
+  const fromList = process.env.OPENROUTER_MODELS?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
   if (fromList?.length) return fromList
   if (process.env.OPENROUTER_MODEL) return [process.env.OPENROUTER_MODEL, ...DEFAULT_OPENROUTER_MODELS]
   return DEFAULT_OPENROUTER_MODELS
@@ -132,7 +133,9 @@ const cupoAgotadoHasta = new Map<string, number>()
  * que un 429 de uno vale para todos. El resto de cupos son por modelo.
  */
 function claveCupo(ref: ModelRef): string {
-  return ref.provider === 'openrouter' && ref.model.endsWith(':free') ? 'openrouter:free' : `${ref.provider}:${ref.model}`
+  return ref.provider === 'openrouter' && ref.model.endsWith(':free')
+    ? 'openrouter:free'
+    : `${ref.provider}:${ref.model}`
 }
 
 function cupoAgotado(ref: ModelRef): boolean {
@@ -184,12 +187,10 @@ async function callAiModel(
   for (const ref of models ?? DEFAULT_MODEL_CHAIN) {
     // Los tres hablan el mismo dialecto (chat completions de OpenAI), así que
     // solo cambian la URL, la clave y un par de cabeceras.
-    const baseUrl = ref.provider === 'groq' ? GROQ_BASE_URL
-      : ref.provider === 'nvidia' ? NVIDIA_BASE_URL
-      : OPENROUTER_BASE_URL
-    const apiKey = ref.provider === 'groq' ? GROQ_API_KEY
-      : ref.provider === 'nvidia' ? NVIDIA_API_KEY
-      : OPENROUTER_API_KEY
+    const baseUrl =
+      ref.provider === 'groq' ? GROQ_BASE_URL : ref.provider === 'nvidia' ? NVIDIA_BASE_URL : OPENROUTER_BASE_URL
+    const apiKey =
+      ref.provider === 'groq' ? GROQ_API_KEY : ref.provider === 'nvidia' ? NVIDIA_API_KEY : OPENROUTER_API_KEY
     if (!apiKey) continue // proveedor sin configurar: se salta sin ruido
     if (cupoAgotado(ref)) continue // ya dijo hoy que no le queda cupo
     const headers: Record<string, string> = {
@@ -210,7 +211,14 @@ async function callAiModel(
           method: 'POST',
           signal: controller.signal,
           headers,
-          body: JSON.stringify({ model: ref.model, messages, max_tokens: maxTokens, temperature, top_p: topP, ...ref.extra }),
+          body: JSON.stringify({
+            model: ref.model,
+            messages,
+            max_tokens: maxTokens,
+            temperature,
+            top_p: topP,
+            ...ref.extra,
+          }),
         })
 
         /**
@@ -384,11 +392,12 @@ Cuéntame un poco más:
 
 function getLocalExpertResponse(messages: ChatMessage[]): string {
   const lastQuery =
-    [...messages].reverse().find((m) => m.role === 'user')?.content.toLowerCase() ?? ''
+    [...messages]
+      .reverse()
+      .find((m) => m.role === 'user')
+      ?.content.toLowerCase() ?? ''
 
-  const topic = EXPERT_TOPICS.find(({ keywords }) =>
-    keywords.some((k) => lastQuery.includes(k)),
-  )
+  const topic = EXPERT_TOPICS.find(({ keywords }) => keywords.some((k) => lastQuery.includes(k)))
   return topic?.response ?? DEFAULT_RESPONSE
 }
 
@@ -401,9 +410,7 @@ function isApiConfigured(): boolean {
 
 /** Build a retrieval-augmented context block from relevant catalog products. */
 function buildProductContext(products: RetrievedProduct[]): string {
-  const lines = products
-    .map((p) => `- ${p.title} — ${p.price.toFixed(2)} ${p.currency} — /products/${p.id}`)
-    .join('\n')
+  const lines = products.map((p) => `- ${p.title} — ${p.price.toFixed(2)} ${p.currency} — /products/${p.id}`).join('\n')
   return `CATÁLOGO RELEVANTE (productos reales de la tienda; recomiéndalos con enlace directo [Nombre](/products/id)):
 ${lines}
 
@@ -432,11 +439,8 @@ export async function chatWithFishingExpert(
   }
 
   const hasSystem = messages[0]?.role === 'system'
-  const systemContent =
-    SYSTEM_PROMPT + (relevantProducts.length ? `\n\n${buildProductContext(relevantProducts)}` : '')
-  const formattedMessages = hasSystem
-    ? messages
-    : [{ role: 'system' as const, content: systemContent }, ...messages]
+  const systemContent = SYSTEM_PROMPT + (relevantProducts.length ? `\n\n${buildProductContext(relevantProducts)}` : '')
+  const formattedMessages = hasSystem ? messages : [{ role: 'system' as const, content: systemContent }, ...messages]
 
   // Lower temperature for more reliable, accurate advice; room for thorough answers.
   const content = await callAiModel(formattedMessages, { maxTokens: 1200, temperature: 0.55, topP: 0.9 })
@@ -477,7 +481,15 @@ async function* streamAiModel(
         method: 'POST',
         signal: controller.signal,
         headers,
-        body: JSON.stringify({ model: ref.model, messages, max_tokens: maxTokens, temperature, top_p: topP, stream: true, ...ref.extra }),
+        body: JSON.stringify({
+          model: ref.model,
+          messages,
+          max_tokens: maxTokens,
+          temperature,
+          top_p: topP,
+          stream: true,
+          ...ref.extra,
+        }),
       })
       if (!response.ok || !response.body) {
         if (response.status === 429 && apuntarSiCupoAgotado(ref, response)) continue
@@ -547,11 +559,8 @@ export async function* streamFishingExpert(
   }
 
   const hasSystem = messages[0]?.role === 'system'
-  const systemContent =
-    SYSTEM_PROMPT + (relevantProducts.length ? `\n\n${buildProductContext(relevantProducts)}` : '')
-  const formattedMessages = hasSystem
-    ? messages
-    : [{ role: 'system' as const, content: systemContent }, ...messages]
+  const systemContent = SYSTEM_PROMPT + (relevantProducts.length ? `\n\n${buildProductContext(relevantProducts)}` : '')
+  const formattedMessages = hasSystem ? messages : [{ role: 'system' as const, content: systemContent }, ...messages]
 
   let any = false
   for await (const chunk of streamAiModel(formattedMessages, { maxTokens: 1200, temperature: 0.55, topP: 0.9 })) {
@@ -575,17 +584,11 @@ function affiliateSearchUrl(keyword: string): string {
 }
 
 /** Deterministic offline draft built from the prompt and modality templates. */
-function offlineProductDraft(
-  prompt: string,
-  typeFishing: string,
-  currency: string,
-): ProductDraft {
+function offlineProductDraft(prompt: string, typeFishing: string, currency: string): ProductDraft {
   const type = getFishingType(typeFishing)
   const label = fishingLabel(typeFishing)
   const cleanPrompt = prompt.trim().replace(/\s+/g, ' ')
-  const title = cleanPrompt
-    ? cleanPrompt.charAt(0).toUpperCase() + cleanPrompt.slice(1)
-    : `Equipo de ${label}`
+  const title = cleanPrompt ? cleanPrompt.charAt(0).toUpperCase() + cleanPrompt.slice(1) : `Equipo de ${label}`
 
   const price = Math.round((Math.random() * 60 + 9.99) * 100) / 100
   const reviews = Math.floor(Math.random() * 900) + 50
@@ -725,12 +728,7 @@ function cleanTitle(raw: string): string {
     .trim()
 }
 
-function offlineSeoListing(
-  originalTitle: string,
-  typeFishing: string,
-  price?: number,
-  currency = 'EUR',
-): SeoListing {
+function offlineSeoListing(originalTitle: string, typeFishing: string, price?: number, currency = 'EUR'): SeoListing {
   const label = fishingLabel(typeFishing)
   const type = getFishingType(typeFishing)
   const core = cleanTitle(originalTitle) || `Equipo de ${label}`
@@ -740,10 +738,9 @@ function offlineSeoListing(
     `${short} ideal para la pesca al ${label.toLowerCase()}. ${type?.tagline ?? ''} ` +
     `Elegido por su relación calidad-precio y las valoraciones de pescadores reales, ` +
     `es una opción fiable para mejorar tus jornadas. Envío internacional disponible.`.replace(/\s{2,}/g, ' ').trim()
-  const seoDescription =
-    `${short} para ${label}. Comprar al mejor precio${
-      price ? ` desde ${price.toFixed(2)} ${currency}` : ''
-    } con envío rápido. Consejos y guía de compra en PescaPlus.`.slice(0, 160)
+  const seoDescription = `${short} para ${label}. Comprar al mejor precio${
+    price ? ` desde ${price.toFixed(2)} ${currency}` : ''
+  } con envío rápido. Consejos y guía de compra en PescaPlus.`.slice(0, 160)
   return { title, description, seoDescription, generatedBy: 'offline' }
 }
 
@@ -778,7 +775,11 @@ Devuelve SOLO JSON válido:
 
   const content = await callAiModel(
     [
-      { role: 'system', content: 'Eres redactor SEO español de una tienda de pesca. Escribes en castellano de España impecable y respondes solo con JSON válido.' },
+      {
+        role: 'system',
+        content:
+          'Eres redactor SEO español de una tienda de pesca. Escribes en castellano de España impecable y respondes solo con JSON válido.',
+      },
       { role: 'user', content: instruction },
     ],
     {
@@ -834,7 +835,11 @@ function offlineGuide(topic: string, label: string): GuideDraft {
     title,
     excerpt: `Todo lo que necesitas saber sobre ${t.toLowerCase()}: qué mirar, recomendaciones y consejos prácticos.`,
     content,
-    seoDescription: `Guía de ${t.toLowerCase()}: consejos, qué tener en cuenta y recomendaciones para acertar. Aparejos seleccionados en PescaPlus.`.slice(0, 160),
+    seoDescription:
+      `Guía de ${t.toLowerCase()}: consejos, qué tener en cuenta y recomendaciones para acertar. Aparejos seleccionados en PescaPlus.`.slice(
+        0,
+        160,
+      ),
     generatedBy: 'offline',
   }
 }
@@ -951,7 +956,10 @@ Devuelve SOLO JSON válido: {"title": string (máx 90 caracteres), "description"
 
   const content = await callAiModel(
     [
-      { role: 'system', content: 'Reescribes fichas de producto en castellano de España impecable y respondes solo con JSON válido.' },
+      {
+        role: 'system',
+        content: 'Reescribes fichas de producto en castellano de España impecable y respondes solo con JSON válido.',
+      },
       { role: 'user', content: prompt },
     ],
     {
@@ -1064,7 +1072,8 @@ const SEO_PLACEHOLDER = /texto ancla|texto-ancla|\[nombre\]|\bstring\b|p\. ?ej\.
  * calidad-precio» o «ideal para la minutería» se repetían en decenas. Para
  * Google, el mismo texto con otro nombre de producto es plantilla.
  */
-const SEO_FORMULAS = /siguiente nivel|calidad[- ]precio (?:inigualable|imbatible|insuperable)|experiencia de pesca (?:única|inolvidable)|no te lo pierdas|todo tipo de pesca|ideal para (?:la |los |las )?\**(?:minuter[ií]a|herramientas|equipo de pesca|electr[oó]nica)\b/i
+const SEO_FORMULAS =
+  /siguiente nivel|calidad[- ]precio (?:inigualable|imbatible|insuperable)|experiencia de pesca (?:única|inolvidable)|no te lo pierdas|todo tipo de pesca|ideal para (?:la |los |las )?\**(?:minuter[ií]a|herramientas|equipo de pesca|electr[oó]nica)\b/i
 const SEO_ARRANQUE = /^\W*(?:descubre|presentamos|te presentamos|si buscas|¿buscas)\b/i
 
 /**
@@ -1073,7 +1082,8 @@ const SEO_ARRANQUE = /^\W*(?:descubre|presentamos|te presentamos|si buscas|¿bus
  * pequeñas»): la ficha la da bien, sin IA, en «Cómo elegirlo». Visto el
  * 2026-12-09 en la primera prueba del prompt nuevo.
  */
-const SEO_INVENTA = /tabla de (?:tallas|tamaños|medidas)|gu[ií]a de tallas|n[uú]meros? (?:m[aá]s )?(?:bajos?|altos?|peque[ñn]os?|grandes?) (?:para|son|es|indican|corresponden)/i
+const SEO_INVENTA =
+  /tabla de (?:tallas|tamaños|medidas)|gu[ií]a de tallas|n[uú]meros? (?:m[aá]s )?(?:bajos?|altos?|peque[ñn]os?|grandes?) (?:para|son|es|indican|corresponden)/i
 
 /**
  * Qué se considera un pulido ACEPTABLE. Devuelve la lista de motivos por los
@@ -1084,18 +1094,27 @@ const SEO_INVENTA = /tabla de (?:tallas|tamaños|medidas)|gu[ií]a de tallas|n[u
  * "¡Pescar ha nunca sido tan divertido!" y hasta el marcador `[texto ancla]`
  * del propio prompt. Se prefiere no tocar la ficha antes que empeorarla.
  */
-function seoProblems(p: { title: string; seoTitle: string; description: string; seoDescription: string }, fuente?: string): string[] {
+function seoProblems(
+  p: { title: string; seoTitle: string; description: string; seoDescription: string },
+  fuente?: string,
+): string[] {
   const malos: string[] = []
   const todo = `${p.title} ${p.seoTitle} ${p.description} ${p.seoDescription}`
 
   const inventadas = fuente ? medidasQueNoEstan(todo, fuente) : []
-  if (inventadas.length) malos.push(`medidas que la ficha no dice (${inventadas.join(', ')}): quítalas, no inventes datos`)
+  if (inventadas.length)
+    malos.push(`medidas que la ficha no dice (${inventadas.join(', ')}): quítalas, no inventes datos`)
 
   if (SEO_BANNED.test(todo)) malos.push('vocabulario impropio (caza/inglés)')
   if (SEO_PLACEHOLDER.test(todo)) malos.push('ha copiado un marcador del prompt')
-  if (SEO_ARRANQUE.test(p.description)) malos.push('la descripción empieza por una fórmula («Descubre…», «Si buscas…»): empieza por lo que es el producto')
-  if (SEO_FORMULAS.test(todo)) malos.push(`frase hecha de catálogo («${todo.match(SEO_FORMULAS)?.[0]}»): di algo concreto`)
-  if (SEO_INVENTA.test(todo)) malos.push(`consejo de talla o remisión a algo que no existe («${todo.match(SEO_INVENTA)?.[0]}»): quítalo, la ficha ya lo explica aparte`)
+  if (SEO_ARRANQUE.test(p.description))
+    malos.push('la descripción empieza por una fórmula («Descubre…», «Si buscas…»): empieza por lo que es el producto')
+  if (SEO_FORMULAS.test(todo))
+    malos.push(`frase hecha de catálogo («${todo.match(SEO_FORMULAS)?.[0]}»): di algo concreto`)
+  if (SEO_INVENTA.test(todo))
+    malos.push(
+      `consejo de talla o remisión a algo que no existe («${todo.match(SEO_INVENTA)?.[0]}»): quítalo, la ficha ya lo explica aparte`,
+    )
 
   // Solo se rechaza un título absurdo de corto: uno largo lo recorta el código
   // por una pausa (ver `recortar`), que es exacto y no falla.
@@ -1125,7 +1144,8 @@ function seoProblems(p: { title: string; seoTitle: string; description: string; 
   // Por arriba, 100: `recorteLimpio` lo deja en 60 por una pausa. Con 75 se
   // rechazaban metas buenas de 80 y la ficha se quedaba sin pulir.
   if (p.seoTitle.length < 25 || p.seoTitle.length > 100) malos.push(`meta título de ${p.seoTitle.length} car.`)
-  if (p.seoDescription.length < 100 || p.seoDescription.length > 200) malos.push(`meta descripción de ${p.seoDescription.length} car.`)
+  if (p.seoDescription.length < 100 || p.seoDescription.length > 200)
+    malos.push(`meta descripción de ${p.seoDescription.length} car.`)
   if (p.description.length < 180) malos.push(`descripción de ${p.description.length} car.`)
 
   // Trato de usted: el resto del sitio tutea.
@@ -1183,8 +1203,12 @@ export async function polishProductSeo(input: {
    * la misma que enseña la ficha en «Cómo elegirlo».
    */
   const sub = input.subcategory || (catId ? deducirSubcategoria({ title: input.title, typeFishing: catId }) : '')
-  const subLabel = sub ? (SUBCATEGORIES[catId as keyof typeof SUBCATEGORIES] ?? []).find((x) => x.id === sub)?.name ?? '' : ''
-  const datosProducto = { title: input.title, typeFishing: catId, subcategory: sub } as Parameters<typeof medidasDelProducto>[0]
+  const subLabel = sub
+    ? ((SUBCATEGORIES[catId as keyof typeof SUBCATEGORIES] ?? []).find((x) => x.id === sub)?.name ?? '')
+    : ''
+  const datosProducto = { title: input.title, typeFishing: catId, subcategory: sub } as Parameters<
+    typeof medidasDelProducto
+  >[0]
   const medidas = catId ? medidasDelProducto(datosProducto) : []
   const orientacion = catId ? guiaDeEleccion(datosProducto, medidas).map(textoPlanoDeConsejo) : []
 
@@ -1204,8 +1228,12 @@ TAREAS:
 3. "seoTitle" (50-60 caracteres, APROVÉCHALOS): la palabra clave principal al principio y " | PescaPlus" al final si cabe. Un meta título de 20 caracteres desperdicia el espacio donde caben las palabras que la gente busca. Escríbelo como una frase con sentido, no encadenando palabras clave con barras.
 4. "seoDescription" (entre 140 y 160 caracteres, NUNCA más de 160): qué es y para qué pesca sirve, con una medida si la hay, y termina invitando a ver la ficha o compararlo, sin fórmulas vacías. Cuenta los caracteres y termina la frase — si te pasas de 160 se corta a media palabra en Google.${imageCount > 0 ? `\n5. "imageAlts": EXACTAMENTE ${imageCount} textos alternativos DISTINTOS entre sí, de 6 a 14 palabras, describiendo el producto y su uso; sin "imagen de", sin marcas de vendedor y sin comillas.` : ''}
 
-${BRAND_RULE}${input.soloTitulo ? `
-SOLO SABES LO QUE DICE EL TÍTULO: no añadas materiales, medidas, pesos, capacidades, compatibilidades ni prestaciones que no aparezcan en él. Si un dato no está, no lo digas: explica para qué sirve este tipo de producto y en qué pesca se usa. En los textos alternativos describe solo lo que el título deja claro.` : ''}
+${BRAND_RULE}${
+    input.soloTitulo
+      ? `
+SOLO SABES LO QUE DICE EL TÍTULO: no añadas materiales, medidas, pesos, capacidades, compatibilidades ni prestaciones que no aparezcan en él. Si un dato no está, no lo digas: explica para qué sirve este tipo de producto y en qué pesca se usa. En los textos alternativos describe solo lo que el título deja claro.`
+      : ''
+  }
 Devuelve SOLO JSON válido: {"title": string, "seoTitle": string, "description": string, "seoDescription": string${imageCount > 0 ? ', "imageAlts": string[]' : ''}}`
 
   /**
@@ -1247,13 +1275,18 @@ Devuelve SOLO JSON válido: {"title": string, "seoTitle": string, "description":
   let hubeRespuesta = false
 
   for (let intento = 0; intento < 2; intento++) {
-    const correccion = intento === 0 || !ultimo
-      ? ''
-      : `\n\nTU INTENTO ANTERIOR NO VALE. Falla en: ${ultimosFallos.join('; ')}.\nCorrígelo exactamente y respeta las longitudes pedidas.`
+    const correccion =
+      intento === 0 || !ultimo
+        ? ''
+        : `\n\nTU INTENTO ANTERIOR NO VALE. Falla en: ${ultimosFallos.join('; ')}.\nCorrígelo exactamente y respeta las longitudes pedidas.`
 
     const content = await callAiModel(
       [
-        { role: 'system', content: 'Eres redactor SEO español de una tienda de pesca. Escribes en castellano de España impecable y respondes solo con JSON válido.' },
+        {
+          role: 'system',
+          content:
+            'Eres redactor SEO español de una tienda de pesca. Escribes en castellano de España impecable y respondes solo con JSON válido.',
+        },
         { role: 'user', content: prompt + correccion },
       ],
       {
@@ -1282,14 +1315,15 @@ Devuelve SOLO JSON válido: {"title": string, "seoTitle": string, "description":
          * y de sus otros instruct los Mistral y el nemotron-70b dan 404 a esta
          * cuenta. El nemotron-49b quedó fuera antes: 54 s y JSON roto.
          */
-        models: input.cadena === 'lote'
-          ? [NVIDIA_PULIDO, GROQ_FUERTE]
-          : [
-              openrouter('google/gemma-4-31b-it:free'),
-              openrouter('google/gemma-4-26b-a4b-it:free'),
-              GROQ_FUERTE,
-              NVIDIA_PULIDO,
-            ],
+        models:
+          input.cadena === 'lote'
+            ? [NVIDIA_PULIDO, GROQ_FUERTE]
+            : [
+                openrouter('google/gemma-4-31b-it:free'),
+                openrouter('google/gemma-4-26b-a4b-it:free'),
+                GROQ_FUERTE,
+                NVIDIA_PULIDO,
+              ],
       },
     )
     const parsed = parseAiJson('polish-product-seo', content)
@@ -1310,7 +1344,9 @@ Devuelve SOLO JSON válido: {"title": string, "seoTitle": string, "description":
 
     ultimo = cand
     ultimosFallos = fallos
-    console.warn(`polish-product-seo: intento ${intento + 1} rechazado (${fallos.join('; ')}) · "${input.title.slice(0, 60)}"`)
+    console.warn(
+      `polish-product-seo: intento ${intento + 1} rechazado (${fallos.join('; ')}) · "${input.title.slice(0, 60)}"`,
+    )
   }
 
   if (!hubeRespuesta) {
@@ -1346,7 +1382,11 @@ Tono: pescador veterano, cercano y concreto. Nada de listas: prosa. Empieza DIRE
 
   const content = await callAiModel(
     [
-      { role: 'system', content: 'Eres un pescador experto español. Respondes solo en español, breve y concreto, sin mostrar razonamiento.' },
+      {
+        role: 'system',
+        content:
+          'Eres un pescador experto español. Respondes solo en español, breve y concreto, sin mostrar razonamiento.',
+      },
       { role: 'user', content: prompt },
     ],
     { maxTokens: 400, temperature: 0.6 },
@@ -1361,7 +1401,10 @@ Tono: pescador veterano, cercano y concreto. Nada de listas: prosa. Empieza DIRE
  * fuga rompería la identidad de asesor humano.
  */
 export function sanitizeSpanishProse(text: string): string {
-  let t = text.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^[\s\S]*?<\/think>/i, '').trim()
+  let t = text
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/^[\s\S]*?<\/think>/i, '')
+    .trim()
   const english = (t.match(/\b(the|we|let's|lets|must|should|paragraph|words|advice|craft|user|tone)\b/gi) ?? []).length
   const spanish = (t.match(/\b(el|la|los|las|de|con|para|que|una|pesca|marea|viento|agua|hora)\b/gi) ?? []).length
   if (english > 2 && english >= spanish) return ''
@@ -1434,7 +1477,11 @@ Devuelve SOLO JSON válido:
 
   const content = await callAiModel(
     [
-      { role: 'system', content: 'Eres redactor experto de pesca deportiva española. Respondes SOLO con JSON válido en español, sin mostrar razonamiento.' },
+      {
+        role: 'system',
+        content:
+          'Eres redactor experto de pesca deportiva española. Respondes SOLO con JSON válido en español, sin mostrar razonamiento.',
+      },
       { role: 'user', content: prompt },
     ],
     {
@@ -1463,7 +1510,11 @@ Devuelve SOLO JSON válido:
     techniques: sanitizeSpanishProse(asString(parsed.techniques, '')),
     seasons: sanitizeSpanishProse(asString(parsed.seasons, '')),
     tips: Array.isArray(parsed.tips)
-      ? parsed.tips.filter((t): t is string => typeof t === 'string').map((t) => sanitizeSpanishProse(t)).filter(Boolean).slice(0, 5)
+      ? parsed.tips
+          .filter((t): t is string => typeof t === 'string')
+          .map((t) => sanitizeSpanishProse(t))
+          .filter(Boolean)
+          .slice(0, 5)
       : [],
   }
 
@@ -1477,14 +1528,16 @@ Devuelve SOLO JSON válido:
   const failed = checks.filter(([, ok]) => !ok).map(([k]) => k)
   if (failed.length) {
     console.warn('zone-guide %s: validación fallida en [%s]', facts.name, failed.join(', '), {
-      intro: g.intro.length, species: g.species.length, techniques: g.techniques.length,
-      seasons: g.seasons.length, tips: g.tips.map((t) => t.length),
+      intro: g.intro.length,
+      species: g.species.length,
+      techniques: g.techniques.length,
+      seasons: g.seasons.length,
+      tips: g.tips.map((t) => t.length),
     })
     return null
   }
   return g
 }
-
 
 export interface SpeciesGuideContent {
   intro: string
@@ -1553,7 +1606,11 @@ Devuelve SOLO JSON válido:
 
   const content = await callAiModel(
     [
-      { role: 'system', content: 'Eres redactor experto de pesca deportiva española. Respondes SOLO con JSON válido en español, sin mostrar razonamiento.' },
+      {
+        role: 'system',
+        content:
+          'Eres redactor experto de pesca deportiva española. Respondes SOLO con JSON válido en español, sin mostrar razonamiento.',
+      },
       { role: 'user', content: prompt },
     ],
     {
@@ -1569,7 +1626,9 @@ Devuelve SOLO JSON válido:
   }
   const parsed = extractJson(content)
   if (!parsed) {
-    console.warn(`species-guide ${facts.name}: JSON no parseable · inicio: ${content.slice(0, 160).replace(/\n/g, ' ')}`)
+    console.warn(
+      `species-guide ${facts.name}: JSON no parseable · inicio: ${content.slice(0, 160).replace(/\n/g, ' ')}`,
+    )
     return null
   }
 
@@ -1579,7 +1638,11 @@ Devuelve SOLO JSON válido:
     techniques: sanitizeSpanishProse(asString(parsed.techniques, '')),
     seasons: sanitizeSpanishProse(asString(parsed.seasons, '')),
     tips: Array.isArray(parsed.tips)
-      ? parsed.tips.filter((t): t is string => typeof t === 'string').map((t) => sanitizeSpanishProse(t)).filter(Boolean).slice(0, 5)
+      ? parsed.tips
+          .filter((t): t is string => typeof t === 'string')
+          .map((t) => sanitizeSpanishProse(t))
+          .filter(Boolean)
+          .slice(0, 5)
       : [],
   }
 
@@ -1593,14 +1656,16 @@ Devuelve SOLO JSON válido:
   const failed = checks.filter(([, ok]) => !ok).map(([k]) => k)
   if (failed.length) {
     console.warn('species-guide %s: validación fallida en [%s]', facts.name, failed.join(', '), {
-      intro: g.intro.length, where: g.where.length, techniques: g.techniques.length,
-      seasons: g.seasons.length, tips: g.tips.map((t) => t.length),
+      intro: g.intro.length,
+      where: g.where.length,
+      techniques: g.techniques.length,
+      seasons: g.seasons.length,
+      tips: g.tips.map((t) => t.length),
     })
     return null
   }
   return g
 }
-
 
 // ---------------------------------------------------------------------------
 // Identificación de especie a partir de una foto
@@ -1639,10 +1704,11 @@ async function askVision(
 ): Promise<{ id: string; score: number; evidence: string }[] | null> {
   const donde = ctx.seaName ? `\nDÓNDE se ha pescado: ${ctx.seaName}.` : ''
   const cuando = ctx.month ? `\nMES: ${ctx.month} (1=enero, 12=diciembre).` : ''
-  const contexto = donde || cuando
-    ? `${donde}${cuando}
+  const contexto =
+    donde || cuando
+      ? `${donde}${cuando}
 Usa esto SOLO para desempatar entre candidatos que se parezcan: si dos encajan visualmente igual, prefiere la más propia de esa zona y esa época. Si lo que ves es claramente otra especie, dilo IGUALMENTE — el contexto no manda sobre la foto.`
-    : ''
+      : ''
 
   const content = await callAiModel(
     [
@@ -1743,11 +1809,12 @@ export async function identifySpecies(
    * acierta sargo y dorada con seguridad 100 en ~3 s. La segunda opinión NO
    * tiene ese respaldo a propósito: sería el mismo modelo opinando dos veces.
    */
-  const a = await askVision(imageDataUrl, guide, ctx, [openrouter('google/gemma-4-31b-it:free'), nvidia('google/gemma-4-31b-it')])
+  const a = await askVision(imageDataUrl, guide, ctx, [
+    openrouter('google/gemma-4-31b-it:free'),
+    nvidia('google/gemma-4-31b-it'),
+  ])
   const dudaA = !a || a.length === 0 || (a[0]?.score ?? 0) < SEGURO
-  const b = dudaA
-    ? await askVision(imageDataUrl, guide, ctx, [openrouter('google/gemma-4-26b-a4b-it:free')])
-    : null
+  const b = dudaA ? await askVision(imageDataUrl, guide, ctx, [openrouter('google/gemma-4-26b-a4b-it:free')]) : null
 
   // Ningún modelo contestó: es un fallo técnico (cuota, red), NO "no la
   // reconozco". Quien llama debe poder distinguirlo para no mentir al usuario.

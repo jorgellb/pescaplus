@@ -7,7 +7,8 @@ const schema = z.object({ email: z.string().email().max(160), website: z.string(
 
 export async function POST(request: NextRequest) {
   const limit = rateLimit(`authreq:${clientIp(request)}`, 6, 15 * 60_000)
-  if (!limit.ok) return NextResponse.json({ success: false, error: 'Demasiados intentos. Espera unos minutos.' }, { status: 429 })
+  if (!limit.ok)
+    return NextResponse.json({ success: false, error: 'Demasiados intentos. Espera unos minutos.' }, { status: 429 })
   const parsed = schema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ success: false, error: 'Email no válido.' }, { status: 400 })
   if (parsed.data.website) return NextResponse.json({ success: true, dryRun: false })

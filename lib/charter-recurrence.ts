@@ -78,7 +78,10 @@ export function expandSeriesDates(startISO: string, repeat: Repeat | null | unde
 
   for (let t = start; t <= lastAllowed; t += DAY_MS) {
     if (wanted.has(new Date(t).getUTCDay())) {
-      if (dates.length >= MAX_SERIES_DATES) { truncated = true; break }
+      if (dates.length >= MAX_SERIES_DATES) {
+        truncated = true
+        break
+      }
       dates.push(fromUTC(t))
     }
   }
@@ -93,7 +96,7 @@ export function expandSeriesDates(startISO: string, repeat: Repeat | null | unde
 export function describeSeries(repeat: Repeat | null | undefined, count: number): string {
   if (!repeat?.weekdays?.length || count <= 1) return 'Una sola salida'
   const names = WEEKDAYS.filter((w) => repeat.weekdays.includes(w.id)).map((w) => w.label.toLowerCase())
-  const list = names.length === 1 ? `los ${names[0]}s`
-    : `los ${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`
+  const list =
+    names.length === 1 ? `los ${names[0]}s` : `los ${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`
   return `Todos ${list} · ${count} salidas`
 }

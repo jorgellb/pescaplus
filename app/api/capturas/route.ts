@@ -13,7 +13,11 @@ const schema = z.object({
   // sin carta delante, solo que el sello sale con el centro de la zona.
   lat: z.number().min(-90).max(90).nullable().optional(),
   lon: z.number().min(-180).max(180).nullable().optional(),
-  timeISO: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(),
+  timeISO: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .nullable()
+    .optional(),
   // Con qué picó y cómo se pescaba: lo que convierte el parte en un consejo.
   lure: z.string().max(60).nullable().optional(),
   technique: z.string().max(40).nullable().optional(),
@@ -22,7 +26,11 @@ const schema = z.object({
 /** Share one catch, anonymously. The diary keeps the note; it never travels. */
 export async function POST(request: NextRequest) {
   const limit = rateLimit(`captura:${clientIp(request)}`, 40, 60 * 60_000)
-  if (!limit.ok) return NextResponse.json({ success: false, error: 'Has compartido muchas capturas seguidas. Espera un rato.' }, { status: 429 })
+  if (!limit.ok)
+    return NextResponse.json(
+      { success: false, error: 'Has compartido muchas capturas seguidas. Espera un rato.' },
+      { status: 429 },
+    )
   const parsed = schema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ success: false, error: 'Datos no válidos.' }, { status: 400 })
   try {

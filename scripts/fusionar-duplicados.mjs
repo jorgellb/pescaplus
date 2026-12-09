@@ -32,28 +32,94 @@ const APLICAR = process.argv.includes('--aplicar')
 const { fusionados } = JSON.parse(readFileSync(new URL('../lib/productos-fusionados.json', import.meta.url), 'utf8'))
 
 const TITULOS = [
-  { id: '9km-giratorios-de-3-vias-5-15-uds-rodamiento-minuteria', antes: 'Giratorios de 3 vías para minutería', despues: 'Giratorios de 3 vías con rodamiento de bolas, 50-250 lb' },
-  { id: 'giratorios-de-3-vias-15-60-uds-aparejos-minuteria', antes: 'Giratorios de 3 vías para minutería', despues: 'Giratorios de 3 vías con perlas luminosas' },
-  { id: 'giratorios-de-3-vias-15-60-uds-aparejos-minuteria-msfrjejj', antes: 'Giratorios de 3 vías para minutería', despues: 'Giratorio en T con brazo de alambre y perlas luminosas' },
-  { id: 'giratorios-de-3-vias-25-50-uds-aparejos-de-minuteria', antes: 'Giratorios de 3 vías para minutería', despues: 'Giratorios de 3 vías clásicos, packs de 25 y 50 uds' },
-  { id: '9km-rodamiento-de-bolas-giratorio-snap-5-uds-minuteria', antes: 'Roddamiento de bolas giratorio para minutería', despues: 'Emerillón de triple rodamiento con grapa, 5 uds' },
-  { id: '9km-rodamiento-de-bolas-giratorio-snap-50-uds-minuteria', antes: 'Roddamiento de bolas giratorio para minutería', despues: 'Emerillón de rodamiento con grapa, negro, 50 uds' },
-  { id: 'carrete-de-pesca-giratorio-shimano-sienna-ar-c-carretes-de-p', antes: 'carrete de pesca giratorio', despues: 'Carrete de spinning Shimano Sienna' },
-  { id: 'kastking-carrete-de-pesca-giratorio-kestrel-carretes-de-pesc', antes: 'carrete de pesca giratorio', despues: 'Carrete de spinning KastKing Kestrel' },
-  { id: 'fishtrip-rodamiento-de-bolas-giratorio-de-minuteria', antes: 'Rodamiento de bolas giratorio para minutería', despues: 'Emerillón de rodamiento con grapa coastlock, 15-240 lb' },
-  { id: 'rodamiento-de-bolas-de-pesca-giratorio-snap-minuteria', antes: 'Rodamiento de bolas giratorio para minutería', despues: 'Emerillón de rodamiento con grapa de acero inoxidable' },
-  { id: 'sougayilang-juego-de-8-plomos-de-pesca-de-70g-plomos', antes: 'Juego de 8 plomos de pesca de 70g', despues: 'Juego de 8 plomos de pesca con caja' },
-  { id: 'sougayilang-juego-de-8-plomos-de-pesca-de-70g-plomos-ms7c52ch', antes: 'Juego de 8 plomos de pesca de 70g', despues: 'Plomos alargados de 70, 95 y 115 g' },
-  { id: 'noeby-senuelo-de-pesca-con-lapiz-que-se-hunde-senuelos', antes: 'señuelo de pesca con lápiz que se hunde', despues: 'Stickbait hundido de lance largo, 150 mm' },
-  { id: 'noeby-senuelo-de-pesca-con-lapiz-que-se-hunde-senuelos-ms4x1flw', antes: 'señuelo lápiz hundible', despues: 'Lápiz hundido para agua salada, de 115 a 185 mm' },
-  { id: 'linea-de-pesca-de-fluorocarbono-zukibo-lineas-de-pesca', antes: 'Línea de pesca de fluorocarbono', despues: 'Línea recubierta de fluorocarbono, bobina de 500 m' },
-  { id: 'zukibo-linea-de-pesca-de-fluorocarbono-hilo-de-lineas-de-pes', antes: 'Línea de pesca de fluorocarbono', despues: 'Fluorocarbono 100 % ultrasuave, 50 m' },
+  {
+    id: '9km-giratorios-de-3-vias-5-15-uds-rodamiento-minuteria',
+    antes: 'Giratorios de 3 vías para minutería',
+    despues: 'Giratorios de 3 vías con rodamiento de bolas, 50-250 lb',
+  },
+  {
+    id: 'giratorios-de-3-vias-15-60-uds-aparejos-minuteria',
+    antes: 'Giratorios de 3 vías para minutería',
+    despues: 'Giratorios de 3 vías con perlas luminosas',
+  },
+  {
+    id: 'giratorios-de-3-vias-15-60-uds-aparejos-minuteria-msfrjejj',
+    antes: 'Giratorios de 3 vías para minutería',
+    despues: 'Giratorio en T con brazo de alambre y perlas luminosas',
+  },
+  {
+    id: 'giratorios-de-3-vias-25-50-uds-aparejos-de-minuteria',
+    antes: 'Giratorios de 3 vías para minutería',
+    despues: 'Giratorios de 3 vías clásicos, packs de 25 y 50 uds',
+  },
+  {
+    id: '9km-rodamiento-de-bolas-giratorio-snap-5-uds-minuteria',
+    antes: 'Roddamiento de bolas giratorio para minutería',
+    despues: 'Emerillón de triple rodamiento con grapa, 5 uds',
+  },
+  {
+    id: '9km-rodamiento-de-bolas-giratorio-snap-50-uds-minuteria',
+    antes: 'Roddamiento de bolas giratorio para minutería',
+    despues: 'Emerillón de rodamiento con grapa, negro, 50 uds',
+  },
+  {
+    id: 'carrete-de-pesca-giratorio-shimano-sienna-ar-c-carretes-de-p',
+    antes: 'carrete de pesca giratorio',
+    despues: 'Carrete de spinning Shimano Sienna',
+  },
+  {
+    id: 'kastking-carrete-de-pesca-giratorio-kestrel-carretes-de-pesc',
+    antes: 'carrete de pesca giratorio',
+    despues: 'Carrete de spinning KastKing Kestrel',
+  },
+  {
+    id: 'fishtrip-rodamiento-de-bolas-giratorio-de-minuteria',
+    antes: 'Rodamiento de bolas giratorio para minutería',
+    despues: 'Emerillón de rodamiento con grapa coastlock, 15-240 lb',
+  },
+  {
+    id: 'rodamiento-de-bolas-de-pesca-giratorio-snap-minuteria',
+    antes: 'Rodamiento de bolas giratorio para minutería',
+    despues: 'Emerillón de rodamiento con grapa de acero inoxidable',
+  },
+  {
+    id: 'sougayilang-juego-de-8-plomos-de-pesca-de-70g-plomos',
+    antes: 'Juego de 8 plomos de pesca de 70g',
+    despues: 'Juego de 8 plomos de pesca con caja',
+  },
+  {
+    id: 'sougayilang-juego-de-8-plomos-de-pesca-de-70g-plomos-ms7c52ch',
+    antes: 'Juego de 8 plomos de pesca de 70g',
+    despues: 'Plomos alargados de 70, 95 y 115 g',
+  },
+  {
+    id: 'noeby-senuelo-de-pesca-con-lapiz-que-se-hunde-senuelos',
+    antes: 'señuelo de pesca con lápiz que se hunde',
+    despues: 'Stickbait hundido de lance largo, 150 mm',
+  },
+  {
+    id: 'noeby-senuelo-de-pesca-con-lapiz-que-se-hunde-senuelos-ms4x1flw',
+    antes: 'señuelo lápiz hundible',
+    despues: 'Lápiz hundido para agua salada, de 115 a 185 mm',
+  },
+  {
+    id: 'linea-de-pesca-de-fluorocarbono-zukibo-lineas-de-pesca',
+    antes: 'Línea de pesca de fluorocarbono',
+    despues: 'Línea recubierta de fluorocarbono, bobina de 500 m',
+  },
+  {
+    id: 'zukibo-linea-de-pesca-de-fluorocarbono-hilo-de-lineas-de-pes',
+    antes: 'Línea de pesca de fluorocarbono',
+    despues: 'Fluorocarbono 100 % ultrasuave, 50 m',
+  },
 ]
 
 /** Para comparar títulos: sin entidades HTML, sin espacios raros, sin mayúsculas. */
 function clave(texto) {
   return String(texto ?? '')
-    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
     .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase()
@@ -65,11 +131,13 @@ function copiaReciente() {
   const dir = 'copias'
   if (!existsSync(dir)) return null
   const limite = Date.now() - 2 * 60 * 60 * 1000
-  return readdirSync(dir)
-    .map((d) => join(dir, d))
-    .filter((d) => existsSync(join(d, 'manifiesto.json')) && statSync(join(d, 'manifiesto.json')).mtimeMs > limite)
-    .sort()
-    .pop() ?? null
+  return (
+    readdirSync(dir)
+      .map((d) => join(dir, d))
+      .filter((d) => existsSync(join(d, 'manifiesto.json')) && statSync(join(d, 'manifiesto.json')).mtimeMs > limite)
+      .sort()
+      .pop() ?? null
+  )
 }
 
 if (APLICAR) {
@@ -109,10 +177,13 @@ try {
     // Borrar la copia sin la original haría desaparecer el producto.
     if (!original) throw new Error(`Falta la ficha original ${originalId}: no se toca nada.`)
     const tomaOferta = !original.inStock && copia.inStock
-    const clics = (await db.query(`SELECT count(*)::int AS n FROM "ProductClick" WHERE "productId" = $1`, [copiaId])).rows[0].n
+    const clics = (await db.query(`SELECT count(*)::int AS n FROM "ProductClick" WHERE "productId" = $1`, [copiaId]))
+      .rows[0].n
     console.log(`  · se queda  ${originalId}\n      ${resumen(original)}`)
     console.log(`    se borra  ${copiaId}\n      ${resumen(copia)}`)
-    console.log(`      ${clics} clics pasan a la original${tomaOferta ? '; la original toma la oferta de la copia (estaba agotada)' : ''}`)
+    console.log(
+      `      ${clics} clics pasan a la original${tomaOferta ? '; la original toma la oferta de la copia (estaba agotada)' : ''}`,
+    )
     fusiones.push({ copia, originalId, tomaOferta })
   }
 
@@ -147,7 +218,10 @@ try {
       if (r.rowCount !== 1) throw new Error(`${copia.id}: se iba a borrar 1 y salen ${r.rowCount}`)
     }
     for (const t of cambios) {
-      const r = await db.query(`UPDATE "Product" SET title = $2, "seoTitle" = '', "updatedAt" = now() WHERE id = $1`, [t.id, t.despues])
+      const r = await db.query(`UPDATE "Product" SET title = $2, "seoTitle" = '', "updatedAt" = now() WHERE id = $1`, [
+        t.id,
+        t.despues,
+      ])
       if (r.rowCount !== 1) throw new Error(`${t.id}: se iba a cambiar 1 y salen ${r.rowCount}`)
     }
   }
@@ -171,9 +245,13 @@ try {
 
   if (APLICAR) {
     await db.query('COMMIT')
-    console.log(`\n✅ Hecho: ${fusiones.length} duplicados quitados y ${cambios.length} títulos nuevos. La web lo refleja en menos de una hora.`)
+    console.log(
+      `\n✅ Hecho: ${fusiones.length} duplicados quitados y ${cambios.length} títulos nuevos. La web lo refleja en menos de una hora.`,
+    )
   } else {
-    console.log('\nNo se ha cambiado nada. Para aplicarlo: copia con `npx tsx scripts/backup.ts` y repite con --aplicar.')
+    console.log(
+      '\nNo se ha cambiado nada. Para aplicarlo: copia con `npx tsx scripts/backup.ts` y repite con --aplicar.',
+    )
   }
 } catch (error) {
   await db.query('ROLLBACK').catch(() => {})

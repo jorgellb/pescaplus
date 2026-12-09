@@ -34,7 +34,9 @@ describe('TIPOS_SEO', () => {
 
   it('un tipo creado en el admin se nombra con su categoría', () => {
     expect(nombreDeTipo('canas', { id: 'spinning', name: 'Spinning' }, 'Cañas de pesca')).toBe('Cañas de spinning')
-    expect(nombreDeTipo('canas', { id: 'nuevo', name: 'Rockfishing' }, 'Cañas de pesca')).toBe('Cañas de pesca: rockfishing')
+    expect(nombreDeTipo('canas', { id: 'nuevo', name: 'Rockfishing' }, 'Cañas de pesca')).toBe(
+      'Cañas de pesca: rockfishing',
+    )
   })
 })
 
@@ -51,16 +53,24 @@ describe('tituloDeTipo y descripcionDeTipo', () => {
   })
 
   it('con un solo modelo no habla de «los más elegidos» ni de comparar', () => {
-    expect(descripcionDeTipo('Cañas de spinning', 1, 71.53, ['Caña de pesca para float tube'])).toBe('Cañas de spinning: 1 modelo, a 71,53 €.')
+    expect(descripcionDeTipo('Cañas de spinning', 1, 71.53, ['Caña de pesca para float tube'])).toBe(
+      'Cañas de spinning: 1 modelo, a 71,53 €.',
+    )
   })
 
   it('descripción hecha de frases enteras y de 160 caracteres como mucho', () => {
-    const d = descripcionDeTipo('Líneas trenzadas (PE)', 51, 0.99, ['Línea trenzada PE x8 de 300 m para spinning en mar', 'Trenzado de 4 hilos'])
+    const d = descripcionDeTipo('Líneas trenzadas (PE)', 51, 0.99, [
+      'Línea trenzada PE x8 de 300 m para spinning en mar',
+      'Trenzado de 4 hilos',
+    ])
     expect(d.startsWith('Líneas trenzadas (PE): 51 modelos desde 0,99 €')).toBe(true)
     expect(d.length).toBeLessThanOrEqual(DESCRIPCION_MAX)
     expect(d).toMatch(/\.$/)
     for (const t of Object.values(TIPOS_SEO)) {
-      const x = descripcionDeTipo(t.nombre, 999, 1234.56, ['Un título de producto bastante largo para probar', 'Otro título largo de producto'])
+      const x = descripcionDeTipo(t.nombre, 999, 1234.56, [
+        'Un título de producto bastante largo para probar',
+        'Otro título largo de producto',
+      ])
       expect(x.length, x).toBeLessThanOrEqual(DESCRIPCION_MAX)
     }
   })

@@ -132,7 +132,7 @@ function clean(input: MeetupInput): MeetupData {
   // Resolve the cost mode from what was actually provided (defensive against
   // a client sending a mode without its amount). An open call ('llamada') never
   // carries a price — the cost is decided when it becomes a concrete outing.
-  let costMode: MeetupData['costMode'] = kind === 'llamada' ? 'gratis' : input.costMode ?? 'gratis'
+  let costMode: MeetupData['costMode'] = kind === 'llamada' ? 'gratis' : (input.costMode ?? 'gratis')
   if (costMode === 'reparto' && rawTotal == null) costMode = 'gratis'
   if (costMode === 'fijo' && rawShare == null) costMode = 'gratis'
   return {
@@ -143,7 +143,8 @@ function clean(input: MeetupInput): MeetupData {
     dateISO: input.dateISO,
     timeStart: (input.timeStart ?? '').trim().slice(0, 20),
     kind,
-    durationH: input.durationH != null && Number.isFinite(input.durationH) ? Math.min(24, Math.max(0.5, input.durationH)) : null,
+    durationH:
+      input.durationH != null && Number.isFinite(input.durationH) ? Math.min(24, Math.max(0.5, input.durationH)) : null,
     modality,
     targetSpecies: (input.targetSpecies ?? '').trim(),
     level,
@@ -171,7 +172,9 @@ export interface CostInfo {
 /** Cost display for a meetup. For 'reparto', the total splits among everyone
  * aboard (host + attendees), so the price per head drops as the group grows —
  * the "cuantos más, más barato" of shared boat trips (co-navegación, sin lucro). */
-export function costInfo(m: Pick<Meetup, 'costMode' | 'costShare' | 'totalCost' | 'placesTaken' | 'maxPlaces'>): CostInfo {
+export function costInfo(
+  m: Pick<Meetup, 'costMode' | 'costShare' | 'totalCost' | 'placesTaken' | 'maxPlaces'>,
+): CostInfo {
   if (m.costMode === 'fijo' && m.costShare != null) {
     return { mode: 'fijo', label: `${m.costShare} €/persona` }
   }
@@ -295,7 +298,12 @@ export async function listMeetupsBySpot(spotSlug: string, fromDateISO: string): 
   return memMeetups()
     .filter((m) => m.spotSlug === spotSlug && m.status !== 'cancelled' && m.dateISO >= fromDateISO)
     .sort((a, b) => a.dateISO.localeCompare(b.dateISO) || a.timeStart.localeCompare(b.timeStart))
-    .map((m) => assemble(m, rsvps.filter((r) => r.meetupId === m.id)))
+    .map((m) =>
+      assemble(
+        m,
+        rsvps.filter((r) => r.meetupId === m.id),
+      ),
+    )
 }
 
 /** All upcoming meetups (for the hub / counts by zone). */
@@ -318,7 +326,12 @@ export async function listUpcomingMeetups(fromDateISO: string): Promise<Meetup[]
   return memMeetups()
     .filter((m) => m.status !== 'cancelled' && m.dateISO >= fromDateISO)
     .sort((a, b) => a.dateISO.localeCompare(b.dateISO) || a.timeStart.localeCompare(b.timeStart))
-    .map((m) => assemble(m, rsvps.filter((r) => r.meetupId === m.id)))
+    .map((m) =>
+      assemble(
+        m,
+        rsvps.filter((r) => r.meetupId === m.id),
+      ),
+    )
 }
 
 export async function getMeetup(id: string): Promise<Meetup | null> {
@@ -333,7 +346,10 @@ export async function getMeetup(id: string): Promise<Meetup | null> {
   }
   const m = memMeetups().find((x) => x.id === id)
   if (!m) return null
-  return assemble(m, memRsvps().filter((r) => r.meetupId === id))
+  return assemble(
+    m,
+    memRsvps().filter((r) => r.meetupId === id),
+  )
 }
 
 /** Verify a management token belongs to a meetup (host-only actions). */
@@ -350,10 +366,14 @@ export async function getMeetupByToken(id: string, manageToken: string): Promise
   }
   const m = memMeetups().find((x) => x.id === id)
   if (!m || !tokensEqual(m.manageToken, manageToken)) return null
-  return assemble(m, memRsvps().filter((r) => r.meetupId === id))
+  return assemble(
+    m,
+    memRsvps().filter((r) => r.meetupId === id),
+  )
 }
 
-const WRITE_FAIL = 'La base de datos no está disponible ahora mismo; el cambio no se ha guardado. Inténtalo de nuevo en unos minutos.'
+const WRITE_FAIL =
+  'La base de datos no está disponible ahora mismo; el cambio no se ha guardado. Inténtalo de nuevo en unos minutos.'
 
 export async function createMeetup(input: MeetupInput): Promise<MeetupWithToken> {
   const data = clean(input)
@@ -410,9 +430,19 @@ export async function joinMeetup(
     }
     return { meetup: (await getMeetup(id))!, waitlisted }
   }
-  memRsvps().push({ id: `mr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, meetupId: id, userId, name, contact, places, status, createdAt: Date.now() })
+  memRsvps().push({
+    id: `mr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    meetupId: id,
+    userId,
+    name,
+    contact,
+    places,
+    status,
+    createdAt: Date.now(),
+  })
   const stored = memMeetups().find((m) => m.id === id)
-  if (!waitlisted && stored && current.placesTaken + places >= stored.minToConfirm && stored.status === 'open') stored.status = 'confirmed'
+  if (!waitlisted && stored && current.placesTaken + places >= stored.minToConfirm && stored.status === 'open')
+    stored.status = 'confirmed'
   return { meetup: (await getMeetup(id))!, waitlisted }
 }
 
@@ -433,7 +463,10 @@ export async function listRsvpsByUser(userId: string): Promise<UserRsvp[]> {
         include: { meetup: { include: { rsvps: true } } },
         take: 100,
       })
-      return rows.map((r) => ({ rsvp: rowToRsvp(r), meetup: assemble(rowToBase(r.meetup), r.meetup.rsvps.map(rowToRsvp)) }))
+      return rows.map((r) => ({
+        rsvp: rowToRsvp(r),
+        meetup: assemble(rowToBase(r.meetup), r.meetup.rsvps.map(rowToRsvp)),
+      }))
     } catch (error) {
       console.warn('User RSVPs read failed, using memory:', error)
     }
@@ -607,10 +640,20 @@ export async function adminListMeetups(opts: AdminMeetupListOpts = {}): Promise<
   let all = memMeetups()
     .slice()
     .sort((a, b) => b.dateISO.localeCompare(a.dateISO))
-    .map((m) => assemble(m, rsvps.filter((r) => r.meetupId === m.id)))
+    .map((m) =>
+      assemble(
+        m,
+        rsvps.filter((r) => r.meetupId === m.id),
+      ),
+    )
   if (q) {
     const needle = q.toLowerCase()
-    all = all.filter((m) => m.spotSlug.toLowerCase().includes(needle) || m.hostName.toLowerCase().includes(needle) || m.notes.toLowerCase().includes(needle))
+    all = all.filter(
+      (m) =>
+        m.spotSlug.toLowerCase().includes(needle) ||
+        m.hostName.toLowerCase().includes(needle) ||
+        m.notes.toLowerCase().includes(needle),
+    )
   }
   const total = all.length
   const meetups = all.slice(offset, offset + limit)
@@ -625,15 +668,19 @@ export async function adminUpdateMeetup(id: string, patch: AdminMeetupUpdate): P
     data.dateISO = patch.dateISO
   }
   if (patch.timeStart !== undefined) data.timeStart = patch.timeStart.trim().slice(0, 20)
-  if (patch.durationH !== undefined) data.durationH = patch.durationH != null && Number.isFinite(patch.durationH) ? Math.min(24, Math.max(0.5, patch.durationH)) : null
+  if (patch.durationH !== undefined)
+    data.durationH =
+      patch.durationH != null && Number.isFinite(patch.durationH) ? Math.min(24, Math.max(0.5, patch.durationH)) : null
   if (patch.modality !== undefined) data.modality = MODALITIES.has(patch.modality) ? patch.modality : 'tierra'
   if (patch.targetSpecies !== undefined) data.targetSpecies = patch.targetSpecies.trim().slice(0, 60)
   if (patch.level !== undefined) data.level = LEVELS.has(patch.level) ? patch.level : 'cualquiera'
-  if (patch.maxPlaces !== undefined) data.maxPlaces = Math.min(30, Math.max(1, Math.round(Number(patch.maxPlaces) || 4)))
+  if (patch.maxPlaces !== undefined)
+    data.maxPlaces = Math.min(30, Math.max(1, Math.round(Number(patch.maxPlaces) || 4)))
   if (patch.minToConfirm !== undefined) data.minToConfirm = Math.max(1, Math.round(Number(patch.minToConfirm) || 1))
   if (patch.meetingPoint !== undefined) data.meetingPoint = patch.meetingPoint.trim().slice(0, 120)
   if (patch.notes !== undefined) data.notes = patch.notes.trim().slice(0, 600)
-  if (patch.status !== undefined) data.status = (['open', 'confirmed', 'cancelled'] as const).includes(patch.status) ? patch.status : 'open'
+  if (patch.status !== undefined)
+    data.status = (['open', 'confirmed', 'cancelled'] as const).includes(patch.status) ? patch.status : 'open'
   if (Object.keys(data).length === 0) return getMeetup(id)
 
   if (isDatabaseConfigured()) {

@@ -29,7 +29,9 @@ const zones: Record<string, MonthClimate[]> = existsSync(OUT)
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-async function fetchChunk(spots: typeof FISHING_SPOTS): Promise<{ daily: { time: string[]; wind_speed_10m_max: (number | null)[] } }[]> {
+async function fetchChunk(
+  spots: typeof FISHING_SPOTS,
+): Promise<{ daily: { time: string[]; wind_speed_10m_max: (number | null)[] } }[]> {
   const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${spots.map((s) => s.lat.toFixed(3)).join(',')}&longitude=${spots
     .map((s) => s.lon.toFixed(3))
     .join(',')}&start_date=${START}&end_date=${END}&daily=wind_speed_10m_max&timezone=auto&wind_speed_unit=kmh`

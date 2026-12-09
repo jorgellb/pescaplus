@@ -22,10 +22,6 @@ export async function GET(request: NextRequest) {
    * acumulando clics y el registro de eventos empieza vacío. Convivirán hasta
    * que `Event` tenga historia suficiente.
    */
-  const [stats, analitica, recorrido] = await Promise.all([
-    getClickStats(),
-    analiticaCompleta(dias),
-    embudo(dias),
-  ])
+  const [stats, analitica, recorrido] = await Promise.all([getClickStats(), analiticaCompleta(dias), embudo(dias)])
   return NextResponse.json({ success: true, stats, analitica, recorrido })
 }

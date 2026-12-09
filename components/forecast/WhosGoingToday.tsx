@@ -17,7 +17,12 @@ export default function WhosGoingToday({ spotSlug, loggedIn }: { spotSlug: strin
     const load = () => {
       fetch(`/api/quien-va?zona=${encodeURIComponent(spotSlug)}`)
         .then((r) => (r.ok ? r.json() : null))
-        .then((d) => { if (d?.success) { setCount(d.count); setGoing(d.going) } })
+        .then((d) => {
+          if (d?.success) {
+            setCount(d.count)
+            setGoing(d.going)
+          }
+        })
         .catch(() => {})
         .finally(() => setLoaded(true))
     }
@@ -33,7 +38,10 @@ export default function WhosGoingToday({ spotSlug, loggedIn }: { spotSlug: strin
         body: JSON.stringify({ spotSlug }),
       })
       const data = await res.json()
-      if (res.ok && data.success) { setCount(data.count); setGoing(data.going) }
+      if (res.ok && data.success) {
+        setCount(data.count)
+        setGoing(data.going)
+      }
     } catch {
       /* fallo de red: no es crítico */
     } finally {
@@ -50,9 +58,19 @@ export default function WhosGoingToday({ spotSlug, loggedIn }: { spotSlug: strin
         {!loaded ? (
           <span className="text-ink/60">Cargando…</span>
         ) : going ? (
-          othersCount > 0 ? <>Vas tú y <strong className="text-ink">{othersCount}</strong> {othersCount === 1 ? 'pescador más' : 'pescadores más'} hoy a esta zona.</> : <>Vas tú hoy a esta zona.</>
+          othersCount > 0 ? (
+            <>
+              Vas tú y <strong className="text-ink">{othersCount}</strong>{' '}
+              {othersCount === 1 ? 'pescador más' : 'pescadores más'} hoy a esta zona.
+            </>
+          ) : (
+            <>Vas tú hoy a esta zona.</>
+          )
         ) : count > 0 ? (
-          <><strong className="text-ink">{count}</strong> {count === 1 ? 'pescador va' : 'pescadores van'} hoy a esta zona.</>
+          <>
+            <strong className="text-ink">{count}</strong> {count === 1 ? 'pescador va' : 'pescadores van'} hoy a esta
+            zona.
+          </>
         ) : (
           <>Aún nadie ha marcado que va hoy. ¿Eres el primero?</>
         )}

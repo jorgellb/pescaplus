@@ -7,7 +7,8 @@ import { rateLimit, clientIp, tooManyRequests } from '@/lib/rate-limit'
 import { logAdminAction } from '@/lib/admin-audit'
 
 export async function GET(request: NextRequest) {
-  if (!isRequestAuthenticated(request)) return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
+  if (!isRequestAuthenticated(request))
+    return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
   const { searchParams } = request.nextUrl
   const q = searchParams.get('q') ?? undefined
   const offset = Number(searchParams.get('offset')) || 0
@@ -37,7 +38,8 @@ const createSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
-  if (!isRequestAuthenticated(request)) return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
+  if (!isRequestAuthenticated(request))
+    return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
   const ip = clientIp(request)
   const limit = rateLimit(`admin-mutate:${ip}`, 60, 60_000)
   if (!limit.ok) return tooManyRequests(limit.retryAfter)
@@ -47,7 +49,13 @@ export async function POST(request: NextRequest) {
   try {
     const charter = await adminCreateCharter(operatorId, input)
     revalidatePath('/charters')
-    await logAdminAction({ action: 'create', entity: 'charter', entityId: charter.id, summary: `Chárter de ${charter.operator?.businessName || charter.operator?.name || operatorId} (${charter.dateISO})`, ip })
+    await logAdminAction({
+      action: 'create',
+      entity: 'charter',
+      entityId: charter.id,
+      summary: `Chárter de ${charter.operator?.businessName || charter.operator?.name || operatorId} (${charter.dateISO})`,
+      ip,
+    })
     return NextResponse.json({ success: true, charter }, { status: 201 })
   } catch (error) {
     return NextResponse.json({ success: false, error: (error as Error).message }, { status: 500 })

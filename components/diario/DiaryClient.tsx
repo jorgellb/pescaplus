@@ -60,7 +60,12 @@ function contextFor(e: CatchEntry): EntryContext | null {
   const spot = getSpot(e.spotSlug)
   if (!spot || !/^\d{4}-\d{2}-\d{2}$/.test(e.dateISO)) return null
   const sol = solunarDay(spot.lat, spot.lon, e.dateISO)
-  return { rating: sol.rating, coef: tideCoefficient(sol.moonPhase), phase: sol.moonPhase, phaseBucket: phaseBucket(sol.moonPhase) }
+  return {
+    rating: sol.rating,
+    coef: tideCoefficient(sol.moonPhase),
+    phase: sol.moonPhase,
+    phaseBucket: phaseBucket(sol.moonPhase),
+  }
 }
 
 function load(): CatchEntry[] {
@@ -129,11 +134,17 @@ export default function DiaryClient() {
           c.width = Math.round(img.width * escala)
           c.height = Math.round(img.height * escala)
           const ctx = c.getContext('2d')
-          if (!ctx) { reject(new Error('sin canvas')); return }
+          if (!ctx) {
+            reject(new Error('sin canvas'))
+            return
+          }
           ctx.drawImage(img, 0, 0, c.width, c.height)
           resolve(c.toDataURL('image/jpeg', 0.8))
         }
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('no es una imagen')) }
+        img.onerror = () => {
+          URL.revokeObjectURL(url)
+          reject(new Error('no es una imagen'))
+        }
         img.src = url
       })
 
@@ -163,9 +174,7 @@ export default function DiaryClient() {
       // Se distingue si los dos modelos coincidieron: es la diferencia entre
       // "esto es" y "esto se parece a", y el pescador merece saberlo.
       const seguro = data.result.agreement && mejor.score >= 70
-      setIdNote(
-        `${seguro ? 'Es' : 'Quizá'} ${mejor.name}${mejor.evidence ? ` (${mejor.evidence})` : ''}. Confírmalo.`,
-      )
+      setIdNote(`${seguro ? 'Es' : 'Quizá'} ${mejor.name}${mejor.evidence ? ` (${mejor.evidence})` : ''}. Confírmalo.`)
     } catch {
       setIdNote('No se ha podido leer la foto.')
     } finally {
@@ -182,11 +191,15 @@ export default function DiaryClient() {
     setSharing(e.id)
     try {
       const res = await fetch('/api/capturas', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         // La hora va si se anotó: con ella la captura se sella con la marea y
         // la actividad de ese momento, no con las del mediodía por defecto.
         body: JSON.stringify({
-          spotSlug: e.spotSlug, speciesId: e.speciesId, dateISO: e.dateISO, qty: e.qty,
+          spotSlug: e.spotSlug,
+          speciesId: e.speciesId,
+          dateISO: e.dateISO,
+          qty: e.qty,
           ...(e.timeISO ? { timeISO: e.timeISO } : {}),
           ...(e.lure ? { lure: e.lure } : {}),
         }),
@@ -195,12 +208,28 @@ export default function DiaryClient() {
       if (res.ok && data.success) {
         const next = [...shared, e.id]
         setShared(next)
-        try { localStorage.setItem(SHARED_KEY, JSON.stringify(next)) } catch { /* almacenamiento lleno */ }
+        try {
+          localStorage.setItem(SHARED_KEY, JSON.stringify(next))
+        } catch {
+          /* almacenamiento lleno */
+        }
       }
-    } catch { /* sin red: se puede reintentar */ } finally { setSharing(null) }
+    } catch {
+      /* sin red: se puede reintentar */
+    } finally {
+      setSharing(null)
+    }
   }
   const [ready, setReady] = useState(false)
-  const [form, setForm] = useState({ dateISO: '', timeISO: '', spotSlug: '', speciesId: 'lubina', qty: 1, lure: '', note: '' })
+  const [form, setForm] = useState({
+    dateISO: '',
+    timeISO: '',
+    spotSlug: '',
+    speciesId: 'lubina',
+    qty: 1,
+    lure: '',
+    note: '',
+  })
 
   useEffect(() => {
     const init = () => {
@@ -208,7 +237,9 @@ export default function DiaryClient() {
       try {
         const raw = localStorage.getItem(SHARED_KEY)
         if (raw) setShared(JSON.parse(raw) as string[])
-      } catch { /* almacenamiento bloqueado: se podrá recompartir */ }
+      } catch {
+        /* almacenamiento bloqueado: se podrá recompartir */
+      }
       const params = new URLSearchParams(window.location.search)
       const zona = params.get('zona')
       setForm((f) => ({
@@ -257,7 +288,9 @@ export default function DiaryClient() {
   }, [entries])
 
   const analysis = useMemo(() => {
-    const withCtx = entries.map((e) => ({ e, c: contexts.get(e.id) })).filter((x): x is { e: CatchEntry; c: EntryContext } => !!x.c)
+    const withCtx = entries
+      .map((e) => ({ e, c: contexts.get(e.id) }))
+      .filter((x): x is { e: CatchEntry; c: EntryContext } => !!x.c)
     if (withCtx.length < 3) return null
     const n = withCtx.length
     const phases = new Map<string, number>()
@@ -297,13 +330,17 @@ export default function DiaryClient() {
     URL.revokeObjectURL(url)
   }
 
-  if (!ready) return <div className="border border-ink/10 rounded-2xl bg-paper p-6 text-sm text-ink/60">Cargando tu diario…</div>
+  if (!ready)
+    return <div className="border border-ink/10 rounded-2xl bg-paper p-6 text-sm text-ink/60">Cargando tu diario…</div>
 
   return (
     <div className="space-y-6">
       {/* Add form */}
       <div className="border border-ink/10 rounded-2xl bg-paper shadow-hard p-4 sm:p-5 space-y-3">
-        <h2 className="font-display uppercase text-xl leading-none inline-flex items-center gap-2"><Icon name="plus" className="w-5 h-5" strokeWidth={2} />Apunta una captura</h2>
+        <h2 className="font-display uppercase text-xl leading-none inline-flex items-center gap-2">
+          <Icon name="plus" className="w-5 h-5" strokeWidth={2} />
+          Apunta una captura
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <label className="block">
             <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink/60">Día</span>
@@ -432,7 +469,9 @@ export default function DiaryClient() {
           </span>
         </label>
         <label className="block">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink/60">Nota privada (tamaño, detalles…)</span>
+          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink/60">
+            Nota privada (tamaño, detalles…)
+          </span>
           <input
             type="text"
             value={form.note}
@@ -454,20 +493,30 @@ export default function DiaryClient() {
       {/* Patterns */}
       {analysis && (
         <div className="border border-accent/30 rounded-2xl bg-accent/[0.04] p-4 sm:p-5 space-y-2">
-          <h2 className="font-display uppercase text-xl leading-none inline-flex items-center gap-2"><Icon name="chartBar" className="w-5 h-5" strokeWidth={1.8} />Tus patrones ({analysis.n} capturas)</h2>
+          <h2 className="font-display uppercase text-xl leading-none inline-flex items-center gap-2">
+            <Icon name="chartBar" className="w-5 h-5" strokeWidth={1.8} />
+            Tus patrones ({analysis.n} capturas)
+          </h2>
           <ul className="text-[15px] text-ink/85 leading-relaxed space-y-1">
             <li>
-              <Icon name="moon" className="w-4 h-4 inline -mt-0.5" strokeWidth={1.8} /> El <strong>{analysis.topPhasePct}%</strong> de tus capturas fueron con <strong>{analysis.topPhase}</strong>.
+              <Icon name="moon" className="w-4 h-4 inline -mt-0.5" strokeWidth={1.8} /> El{' '}
+              <strong>{analysis.topPhasePct}%</strong> de tus capturas fueron con <strong>{analysis.topPhase}</strong>.
             </li>
             <li>
-              <Icon name="chartUp" className="w-4 h-4 inline -mt-0.5" strokeWidth={1.8} /> La actividad solunar media de tus días de pesca es <strong>{analysis.meanRating}/5</strong>
-              {analysis.meanRating >= 3.5 ? ' — sales los días buenos, se nota.' : ' — prueba a elegir días de 4–5 en el planificador.'}
+              <Icon name="chartUp" className="w-4 h-4 inline -mt-0.5" strokeWidth={1.8} /> La actividad solunar media de
+              tus días de pesca es <strong>{analysis.meanRating}/5</strong>
+              {analysis.meanRating >= 3.5
+                ? ' — sales los días buenos, se nota.'
+                : ' — prueba a elegir días de 4–5 en el planificador.'}
             </li>
             <li>
-              <Icon name="wave" className="w-4 h-4 inline -mt-0.5" strokeWidth={1.8} /> El <strong>{analysis.bigCoefPct}%</strong> con coeficiente de marea alto (≥70).
+              <Icon name="wave" className="w-4 h-4 inline -mt-0.5" strokeWidth={1.8} /> El{' '}
+              <strong>{analysis.bigCoefPct}%</strong> con coeficiente de marea alto (≥70).
             </li>
             <li>
-              <Icon name="fish" className="w-4 h-4 inline -mt-0.5" strokeWidth={1.8} /> Tu especie estrella: <strong>{analysis.topSpecies}</strong> · tu zona: <strong>{analysis.topSpot}</strong> ({analysis.topSpotCount} salidas).
+              <Icon name="fish" className="w-4 h-4 inline -mt-0.5" strokeWidth={1.8} /> Tu especie estrella:{' '}
+              <strong>{analysis.topSpecies}</strong> · tu zona: <strong>{analysis.topSpot}</strong> (
+              {analysis.topSpotCount} salidas).
             </li>
           </ul>
           <p className="font-mono text-[10px] uppercase tracking-wide text-ink/60">
@@ -485,7 +534,10 @@ export default function DiaryClient() {
       {/* Entries */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display uppercase text-xl leading-none inline-flex items-center gap-2"><Icon name="rod" className="w-5 h-5" strokeWidth={1.8} />Tus capturas</h2>
+          <h2 className="font-display uppercase text-xl leading-none inline-flex items-center gap-2">
+            <Icon name="rod" className="w-5 h-5" strokeWidth={1.8} />
+            Tus capturas
+          </h2>
           {entries.length > 0 && (
             <button onClick={exportJson} className="text-[11px] text-accent hover:underline">
               <Icon name="download" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={2} /> Exportar copia (JSON)
@@ -504,7 +556,10 @@ export default function DiaryClient() {
               const sp = SEA_SPECIES.find((x) => x.id === e.speciesId)
               const c = contexts.get(e.id)
               return (
-                <li key={e.id} className="border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <li
+                  key={e.id}
+                  className="border border-ink/[0.07] rounded-xl bg-paper px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1"
+                >
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold text-ink text-sm">
                       {e.qty > 1 ? `${e.qty}× ` : ''}
@@ -512,12 +567,22 @@ export default function DiaryClient() {
                     </span>
                     <span className="block font-mono text-[10px] uppercase tracking-widest text-ink/60">
                       {fmtDateLong(e.dateISO)}
-                      {c ? <> · <Icon name={phaseIcon(c.phase)} className="w-3 h-3 inline -mt-0.5" /> {PHASE_LABEL[c.phaseBucket]} · actividad {c.rating}/5 · coef {c.coef}</> : ''}
+                      {c ? (
+                        <>
+                          {' '}
+                          · <Icon name={phaseIcon(c.phase)} className="w-3 h-3 inline -mt-0.5" />{' '}
+                          {PHASE_LABEL[c.phaseBucket]} · actividad {c.rating}/5 · coef {c.coef}
+                        </>
+                      ) : (
+                        ''
+                      )}
                     </span>
                     {e.note && <span className="block text-[13px] text-ink/70 mt-0.5">{e.note}</span>}
                   </span>
                   {shared.includes(e.id) ? (
-                    <span className="text-[12px] font-semibold text-accent" title="Compartida de forma anónima"><Icon name="check" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={2.2} /> Compartida</span>
+                    <span className="text-[12px] font-semibold text-accent" title="Compartida de forma anónima">
+                      <Icon name="check" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={2.2} /> Compartida
+                    </span>
                   ) : (
                     <button
                       onClick={() => share(e)}
@@ -544,7 +609,11 @@ export default function DiaryClient() {
 
       <p className="text-[12px] text-ink/60 leading-relaxed">
         Consejo: apunta también las salidas sin pesca — el contraste es lo que revela patrones de verdad. Y elige el
-        próximo día bueno en el <Link href="/mejores-horas" className="text-accent underline">calendario de tu zona</Link>.
+        próximo día bueno en el{' '}
+        <Link href="/mejores-horas" className="text-accent underline">
+          calendario de tu zona
+        </Link>
+        .
       </p>
     </div>
   )

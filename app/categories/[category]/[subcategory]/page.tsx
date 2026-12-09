@@ -66,7 +66,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
    */
   const titulo = propio.title ?? tituloDeTipo(nombre, productos.length, precioDesde(productos))
   const descripcion =
-    propio.description ?? descripcionDeTipo(nombre, productos.length, precioDesde(productos), productos.slice(0, 2).map((p) => p.title))
+    propio.description ??
+    descripcionDeTipo(
+      nombre,
+      productos.length,
+      precioDesde(productos),
+      productos.slice(0, 2).map((p) => p.title),
+    )
   return {
     title: { absolute: titulo },
     description: descripcion,
@@ -101,7 +107,9 @@ export default async function SubcategoryPage({ params }: Params) {
   const nombre = nombreDeTipo(category, sub, catName)
   const tipo = tipoSeo(category, subcategory)
   const desde = precioDesde(products)
-  const description = products.length ? `${resumenDeTipo(products.length, desde)}. ${fishingType.tagline}` : fishingType.tagline
+  const description = products.length
+    ? `${resumenDeTipo(products.length, desde)}. ${fishingType.tagline}`
+    : fishingType.tagline
   // El texto del admin manda; si no hay, la guía escrita para este tipo.
   const texto = (await seoText(category, subcategory)) || tipo?.guia || ''
 
@@ -136,8 +144,13 @@ export default async function SubcategoryPage({ params }: Params) {
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-5">
-            <Link href="/" className="hover:text-accent">Inicio</Link> <span className="mx-1">/</span>{' '}
-            <Link href={`/categories/${category}`} className="hover:text-accent">{catName}</Link>{' '}
+            <Link href="/" className="hover:text-accent">
+              Inicio
+            </Link>{' '}
+            <span className="mx-1">/</span>{' '}
+            <Link href={`/categories/${category}`} className="hover:text-accent">
+              {catName}
+            </Link>{' '}
             <span className="mx-1">/</span> <span className="text-ink">{sub.name}</span>
           </nav>
           <div className="flex items-center gap-5">
@@ -145,19 +158,29 @@ export default async function SubcategoryPage({ params }: Params) {
               <CategoryIcon id={fishingType.id} className="w-10 h-10" strokeWidth={1.6} />
             </span>
             <div className="min-w-0">
-              <h1 className="font-display uppercase text-[1.7rem] sm:text-4xl md:text-5xl leading-[1.05] text-ink break-words">{nombre}</h1>
+              <h1 className="font-display uppercase text-[1.7rem] sm:text-4xl md:text-5xl leading-[1.05] text-ink break-words">
+                {nombre}
+              </h1>
               <p className="text-ink/60 text-sm md:text-base mt-2 max-w-2xl">{description}</p>
               {/* Texto propio de la subcategoría (del admin, o la guía del tipo). */}
               {texto && (
                 <div className="mt-4 max-w-2xl space-y-2">
-                  {texto.split('\n').filter(Boolean).map((parrafo, i) => (
-                    <p key={i} className="text-ink/75 text-[15px] leading-relaxed">{parrafo}</p>
-                  ))}
+                  {texto
+                    .split('\n')
+                    .filter(Boolean)
+                    .map((parrafo, i) => (
+                      <p key={i} className="text-ink/75 text-[15px] leading-relaxed">
+                        {parrafo}
+                      </p>
+                    ))}
                 </div>
               )}
             </div>
           </div>
-          <Link href={`/categories/${category}`} className="inline-block mt-5 text-xs font-semibold text-accent hover:underline">
+          <Link
+            href={`/categories/${category}`}
+            className="inline-block mt-5 text-xs font-semibold text-accent hover:underline"
+          >
             ← Ver toda la categoría {catName}
           </Link>
         </div>
@@ -167,14 +190,23 @@ export default async function SubcategoryPage({ params }: Params) {
         {/* Sibling subcategories (real pages) */}
         {subsConProductos.length > 1 && (
           <div className="flex flex-wrap gap-2">
-            <span className="inline-flex items-center font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 mr-1">Subcategorías:</span>
-            <Link href={`/categories/${category}`} className="px-3.5 py-1.5 text-[11px] font-semibold border border-ink/10 rounded-full text-ink hover:bg-ink hover:text-paper transition-colors">Todas</Link>
+            <span className="inline-flex items-center font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 mr-1">
+              Subcategorías:
+            </span>
+            <Link
+              href={`/categories/${category}`}
+              className="px-3.5 py-1.5 text-[11px] font-semibold border border-ink/10 rounded-full text-ink hover:bg-ink hover:text-paper transition-colors"
+            >
+              Todas
+            </Link>
             {subsConProductos.map((s) => (
               <Link
                 key={s.id}
                 href={`/categories/${category}/${s.id}`}
                 className={`px-3.5 py-1.5 text-[11px] font-semibold border rounded-full transition-colors ${
-                  s.id === subcategory ? 'bg-ink text-paper border-ink' : 'border-ink/10 text-ink hover:bg-ink hover:text-paper'
+                  s.id === subcategory
+                    ? 'bg-ink text-paper border-ink'
+                    : 'border-ink/10 text-ink hover:bg-ink hover:text-paper'
                 }`}
               >
                 {s.name}
@@ -184,7 +216,8 @@ export default async function SubcategoryPage({ params }: Params) {
         )}
 
         <p className="font-mono text-xs uppercase tracking-widest text-ink/60">
-          <span className="font-bold text-ink">{products.length}</span> {products.length === 1 ? 'producto' : 'productos'}
+          <span className="font-bold text-ink">{products.length}</span>{' '}
+          {products.length === 1 ? 'producto' : 'productos'}
         </p>
 
         {products.length === 0 ? (
@@ -192,7 +225,10 @@ export default async function SubcategoryPage({ params }: Params) {
             <Icon name="anchor" className="w-12 h-12 mx-auto text-ink/40" strokeWidth={1.5} />
             <h2 className="font-display uppercase text-2xl text-ink">Sin productos por ahora</h2>
             <p className="text-sm text-ink/60">Vuelve pronto o explora el resto de la categoría.</p>
-            <Link href={`/categories/${category}`} className="inline-block bg-ink text-paper px-5 py-2.5 text-sm font-semibold border border-ink/10 rounded-full hover:bg-accent transition-colors">
+            <Link
+              href={`/categories/${category}`}
+              className="inline-block bg-ink text-paper px-5 py-2.5 text-sm font-semibold border border-ink/10 rounded-full hover:bg-accent transition-colors"
+            >
               Ver {catName}
             </Link>
           </div>

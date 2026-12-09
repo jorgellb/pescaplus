@@ -53,7 +53,14 @@ export async function upsertPrediction(input: {
   const store = memory()
   const existing = store.find((r) => r.spotSlug === input.spotSlug && r.dateISO === input.dateISO)
   if (existing) Object.assign(existing, input)
-  else store.push({ id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, obsWindKmh: null, errorKmh: null, resolvedAt: null, ...input })
+  else
+    store.push({
+      id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      obsWindKmh: null,
+      errorKmh: null,
+      resolvedAt: null,
+      ...input,
+    })
 }
 
 export async function listUnresolved(beforeDateISO: string): Promise<ForecastCheckRow[]> {
@@ -148,7 +155,5 @@ export async function getSpotAccuracyHistory(spotSlug: string, days = 14): Promi
       .sort((a, b) => b.dateISO.localeCompare(a.dateISO))
       .slice(0, days)
   }
-  return rows
-    .filter((r): r is { dateISO: string; errorKmh: number } => r.errorKmh != null)
-    .reverse()
+  return rows.filter((r): r is { dateISO: string; errorKmh: number } => r.errorKmh != null).reverse()
 }

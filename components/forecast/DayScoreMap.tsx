@@ -26,7 +26,12 @@ export default function DayScoreMap({ spots, showNav }: { spots: SpotDayScore[];
   return (
     <div className="border border-ink/10 rounded-2xl bg-paper shadow-hard overflow-hidden">
       <div className="p-4 sm:p-6">
-        <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="w-full h-auto" role="img" aria-label="Mapa de España coloreado por puntuación de pesca del día">
+        <svg
+          viewBox={`0 0 ${MAP_W} ${MAP_H}`}
+          className="w-full h-auto"
+          role="img"
+          aria-label="Mapa de España coloreado por puntuación de pesca del día"
+        >
           <style>{`
             .region-bg { fill: #06141b; fill-opacity: 0.045; stroke: #06141b; stroke-opacity: 0.2; stroke-width: 0.7; }
             .day-spot text { display: none; paint-order: stroke; stroke: #ffffff; stroke-width: 3.5px; }
@@ -38,8 +43,25 @@ export default function DayScoreMap({ spots, showNav }: { spots: SpotDayScore[];
             <path key={r.name} className="region-bg" d={r.path} style={{ pointerEvents: 'none' }} />
           ))}
 
-          <rect x={CANARY_BOX.x} y={CANARY_BOX.y} width={CANARY_BOX.w} height={CANARY_BOX.h} fill="none" stroke="#06141b" strokeOpacity={0.18} rx={10} />
-          <text x={CANARY_BOX.x + 10} y={CANARY_BOX.y + 16} fontSize={9.5} fontFamily="monospace" fill="#06141b" fillOpacity={0.45} letterSpacing={2}>
+          <rect
+            x={CANARY_BOX.x}
+            y={CANARY_BOX.y}
+            width={CANARY_BOX.w}
+            height={CANARY_BOX.h}
+            fill="none"
+            stroke="#06141b"
+            strokeOpacity={0.18}
+            rx={10}
+          />
+          <text
+            x={CANARY_BOX.x + 10}
+            y={CANARY_BOX.y + 16}
+            fontSize={9.5}
+            fontFamily="monospace"
+            fill="#06141b"
+            fillOpacity={0.45}
+            letterSpacing={2}
+          >
             CANARIAS
           </text>
 
@@ -50,15 +72,45 @@ export default function DayScoreMap({ spots, showNav }: { spots: SpotDayScore[];
             const noNav = showNav && s.navegabilidad === 'no'
             const titleSuffix = s.waveUnknown ? ' · sin dato de oleaje' : noNav ? ' · no navegable' : ''
             return (
-              <a key={s.slug} href={`/mejores-horas/${s.slug}`} className="day-spot" aria-label={`${s.name}: puntuación ${s.score}`}>
+              <a
+                key={s.slug}
+                href={`/mejores-horas/${s.slug}`}
+                className="day-spot"
+                aria-label={`${s.name}: puntuación ${s.score}`}
+              >
                 <title>{`${s.name} · ${s.score}/100${titleSuffix}`}</title>
                 <circle cx={x} cy={y} r={9} fill="transparent" />
                 {s.type === 'mar' ? (
-                  <circle className="dot" cx={x} cy={y} r={4} fill={fill} stroke={noNav ? '#b23b2e' : '#ffffff'} strokeWidth={noNav ? 1.8 : 1.1} />
+                  <circle
+                    className="dot"
+                    cx={x}
+                    cy={y}
+                    r={4}
+                    fill={fill}
+                    stroke={noNav ? '#b23b2e' : '#ffffff'}
+                    strokeWidth={noNav ? 1.8 : 1.1}
+                  />
                 ) : (
-                  <rect className="dot" x={x - 3.6} y={y - 3.6} width={7.2} height={7.2} rx={1.5} fill={fill} stroke="#ffffff" strokeWidth={1.1} />
+                  <rect
+                    className="dot"
+                    x={x - 3.6}
+                    y={y - 3.6}
+                    width={7.2}
+                    height={7.2}
+                    rx={1.5}
+                    fill={fill}
+                    stroke="#ffffff"
+                    strokeWidth={1.1}
+                  />
                 )}
-                <text x={labelLeft ? x - 10 : x + 10} y={y + 4} fontSize={12.5} fontWeight={700} fill="#06141b" textAnchor={labelLeft ? 'end' : 'start'}>
+                <text
+                  x={labelLeft ? x - 10 : x + 10}
+                  y={y + 4}
+                  fontSize={12.5}
+                  fontWeight={700}
+                  fill="#06141b"
+                  textAnchor={labelLeft ? 'end' : 'start'}
+                >
                   {`${s.name} · ${s.score}`}
                 </text>
               </a>
@@ -70,7 +122,11 @@ export default function DayScoreMap({ spots, showNav }: { spots: SpotDayScore[];
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-widest text-ink/60">
           {LEGEND.map((l) => (
             <span key={l.label} className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full inline-block border border-paper" style={{ backgroundColor: l.color }} /> {l.label}
+              <span
+                className="w-2.5 h-2.5 rounded-full inline-block border border-paper"
+                style={{ backgroundColor: l.color }}
+              />{' '}
+              {l.label}
             </span>
           ))}
           {showNav && (
@@ -80,7 +136,11 @@ export default function DayScoreMap({ spots, showNav }: { spots: SpotDayScore[];
           )}
           {hasUnknown && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full inline-block border border-paper" style={{ backgroundColor: '#746c5e' }} /> Sin dato de oleaje
+              <span
+                className="w-2.5 h-2.5 rounded-full inline-block border border-paper"
+                style={{ backgroundColor: '#746c5e' }}
+              />{' '}
+              Sin dato de oleaje
             </span>
           )}
         </div>

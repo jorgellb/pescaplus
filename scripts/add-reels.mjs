@@ -19,11 +19,11 @@ const TRACKING_ID = process.env.ALIEXPRESS_TRACKING_ID ?? 'pescaplus'
 const GATEWAY = process.env.ALIEXPRESS_GATEWAY ?? 'https://api-sg.aliexpress.com/sync'
 const NVIDIA_API_KEY = process.env.OPENROUTER_API_KEY
 const NVIDIA_BASE_URL = process.env.OPENROUTER_BASE_URL ?? 'https://openrouter.ai/api/v1'
-const DEFAULT_MODELS = [
-  'google/gemma-4-26b-a4b-it:free',
-  'google/gemma-4-31b-it:free',
-]
-const NVIDIA_MODELS = (process.env.OPENROUTER_MODELS?.split(',').map((s) => s.trim()).filter(Boolean)) || DEFAULT_MODELS
+const DEFAULT_MODELS = ['google/gemma-4-26b-a4b-it:free', 'google/gemma-4-31b-it:free']
+const NVIDIA_MODELS =
+  process.env.OPENROUTER_MODELS?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean) || DEFAULT_MODELS
 const nvidiaOn = NVIDIA_API_KEY && NVIDIA_API_KEY !== 'your_openrouter_api_key'
 
 const WANT = Number(process.argv[2] ?? 6)
@@ -32,24 +32,44 @@ const KEYWORDS = ['spinning reel fishing', 'baitcasting reel', 'fishing reel met
 
 // Must look like an actual reel; must NOT be an accessory / other gear.
 const REEL_RE = /\b(reel|carrete|baitcast\w*|spincast|spinning reel)\b/i
-const EXCLUDE_RE = /\b(bag|case|cover|pouch|bolsa|funda|estuche|maleta|line|l[ií]nea|sedal|hilo|braid|rod|ca[nñ]a|stand|holder|soporte|mango|handle|knob|grip|spool only|spare spool|lubricant|oil|glove|guante|seat|cubierta|transductor|sticker|bearing kit|repair)\b/i
+const EXCLUDE_RE =
+  /\b(bag|case|cover|pouch|bolsa|funda|estuche|maleta|line|l[ií]nea|sedal|hilo|braid|rod|ca[nñ]a|stand|holder|soporte|mango|handle|knob|grip|spool only|spare spool|lubricant|oil|glove|guante|seat|cubierta|transductor|sticker|bearing kit|repair)\b/i
 
 // --- AliExpress ---
 function sign(params, secret) {
-  const base = Object.keys(params).sort().map((k) => `${k}${params[k]}`).join('')
+  const base = Object.keys(params)
+    .sort()
+    .map((k) => `${k}${params[k]}`)
+    .join('')
   return crypto.createHmac('sha256', secret).update(base, 'utf8').digest('hex').toUpperCase()
 }
 async function aliCall(method, business) {
-  const params = { method, app_key: APP_KEY, sign_method: 'sha256', timestamp: Date.now().toString(), format: 'json', v: '2.0', ...business }
+  const params = {
+    method,
+    app_key: APP_KEY,
+    sign_method: 'sha256',
+    timestamp: Date.now().toString(),
+    format: 'json',
+    v: '2.0',
+    ...business,
+  }
   params.sign = sign(params, APP_SECRET)
-  const res = await fetch(`${GATEWAY}?${new URLSearchParams(params)}`, { method: 'POST', headers: { Accept: 'application/json' } })
+  const res = await fetch(`${GATEWAY}?${new URLSearchParams(params)}`, {
+    method: 'POST',
+    headers: { Accept: 'application/json' },
+  })
   const json = await res.json()
   return json[`${method.replace(/\./g, '_')}_response`] ?? json
 }
 async function searchCategory(keyword) {
   const data = await aliCall('aliexpress.affiliate.product.query', {
-    keywords: keyword, page_no: '1', page_size: '40', sort: 'LAST_VOLUME_DESC',
-    target_currency: 'EUR', target_language: 'ES', tracking_id: TRACKING_ID,
+    keywords: keyword,
+    page_no: '1',
+    page_size: '40',
+    sort: 'LAST_VOLUME_DESC',
+    target_currency: 'EUR',
+    target_language: 'ES',
+    tracking_id: TRACKING_ID,
   })
   return data?.resp_result?.result?.products?.product ?? []
 }
@@ -70,7 +90,9 @@ function cleanTitle(raw) {
   return String(raw || '')
     .replace(/[|•·‖]+.*$/g, ' ')
     .replace(/\b(hot|sale|new|free shipping|env[ií]o gratis|oferta|promoci[oó]n|20\d\d|dropship\w*)\b/gi, ' ')
-    .replace(/[!¡]+/g, ' ').replace(/\s{2,}/g, ' ').trim()
+    .replace(/[!¡]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
 }
 function offlineSeo(title, label, price, currency) {
   const core = cleanTitle(title) || `Equipo de ${label}`
@@ -78,15 +100,26 @@ function offlineSeo(title, label, price, currency) {
   return {
     title: `${short} · ${label}`.slice(0, 75),
     description: `${short} para la pesca al spinning y baitcasting. Carrete seleccionado por su relación calidad-precio y las valoraciones de pescadores reales. Envío internacional disponible desde AliExpress.`,
-    seoDescription: `${short} para ${label}. Comprar al mejor precio${price ? ` desde ${Number(price).toFixed(2)} ${currency}` : ''} con envío rápido. Guía en PescaPlus.`.slice(0, 160),
+    seoDescription:
+      `${short} para ${label}. Comprar al mejor precio${price ? ` desde ${Number(price).toFixed(2)} ${currency}` : ''} con envío rápido. Guía en PescaPlus.`.slice(
+        0,
+        160,
+      ),
     aiOptimized: false,
   }
 }
 function extractJson(text) {
-  const c = String(text || '').replace(/```json/gi, '').replace(/```/g, '')
-  const s = c.indexOf('{'), e = c.lastIndexOf('}')
+  const c = String(text || '')
+    .replace(/```json/gi, '')
+    .replace(/```/g, '')
+  const s = c.indexOf('{'),
+    e = c.lastIndexOf('}')
   if (s === -1 || e <= s) return null
-  try { return JSON.parse(c.slice(s, e + 1)) } catch { return null }
+  try {
+    return JSON.parse(c.slice(s, e + 1))
+  } catch {
+    return null
+  }
 }
 let rrIndex = 0
 async function nvidiaJson(instruction) {
@@ -97,19 +130,34 @@ async function nvidiaJson(instruction) {
     const t = setTimeout(() => ctrl.abort(), 12000)
     try {
       const res = await fetch(`${NVIDIA_BASE_URL}/chat/completions`, {
-        method: 'POST', signal: ctrl.signal,
-        headers: { Authorization: `Bearer ${NVIDIA_API_KEY}`, Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, messages: [
-          { role: 'system', content: 'Redactas fichas SEO en español y respondes solo con JSON válido.' },
-          { role: 'user', content: instruction },
-        ], max_tokens: 700, temperature: 0.7, top_p: 0.9 }),
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: {
+          Authorization: `Bearer ${NVIDIA_API_KEY}`,
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: 'Redactas fichas SEO en español y respondes solo con JSON válido.' },
+            { role: 'user', content: instruction },
+          ],
+          max_tokens: 700,
+          temperature: 0.7,
+          top_p: 0.9,
+        }),
       })
       if (res.ok) {
         const data = await res.json()
         const p = extractJson(data.choices?.[0]?.message?.content)
         if (p) return p
       }
-    } catch { /* try next model */ } finally { clearTimeout(t) }
+    } catch {
+      /* try next model */
+    } finally {
+      clearTimeout(t)
+    }
   }
   return null
 }
@@ -132,8 +180,13 @@ Responde SOLO con JSON: {"title": string (máx 70 chars, atractivo, deja claro q
 }
 
 function slugify(title) {
-  const b = String(title).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 60)
+  const b = String(title)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+    .slice(0, 60)
   return b || 'producto'
 }
 
@@ -147,7 +200,9 @@ async function main() {
   const existing = JSON.parse(m[1])
   const usedIds = new Set(existing.map((p) => p.id))
   const usedAli = new Set(existing.map((p) => String(p.aliexpressId)))
-  console.log(`Catálogo actual: ${existing.length} productos · carretes: ${existing.filter((p) => p.typeFishing === 'carretes').length}`)
+  console.log(
+    `Catálogo actual: ${existing.length} productos · carretes: ${existing.filter((p) => p.typeFishing === 'carretes').length}`,
+  )
 
   // Gather reel candidates across several keywords.
   const seen = new Set()
@@ -155,7 +210,12 @@ async function main() {
   for (const kw of KEYWORDS) {
     process.stdout.write(`\n[buscar] "${kw}"… `)
     let raw = []
-    try { raw = await searchCategory(kw) } catch (e) { process.stdout.write(`error: ${e.message}`); continue }
+    try {
+      raw = await searchCategory(kw)
+    } catch (e) {
+      process.stdout.write(`error: ${e.message}`)
+      continue
+    }
     for (const p of raw) {
       const id = String(p.product_id ?? '')
       const title = String(p.product_title ?? '')
@@ -171,7 +231,7 @@ async function main() {
   }
 
   // Best sellers first.
-  candidates.sort((a, b) => (Number(b.lastest_volume ?? 0)) - (Number(a.lastest_volume ?? 0)))
+  candidates.sort((a, b) => Number(b.lastest_volume ?? 0) - Number(a.lastest_volume ?? 0))
   const picked = candidates.slice(0, WANT)
   console.log(`\n\nSeleccionados ${picked.length}/${WANT} carretes nuevos. Generando SEO…`)
 
@@ -204,7 +264,9 @@ async function main() {
       seoDescription: seo.seoDescription,
       aiOptimized: seo.aiOptimized,
     })
-    console.log(`  + ${seo.title}  (${price} ${currency}, ${p.lastest_volume ?? 0} vendidos)${seo.aiOptimized ? '' : ' [offline]'}`)
+    console.log(
+      `  + ${seo.title}  (${price} ${currency}, ${p.lastest_volume ?? 0} vendidos)${seo.aiOptimized ? '' : ' [offline]'}`,
+    )
   }
 
   if (added.length === 0) {
@@ -220,7 +282,12 @@ async function main() {
 export const CATALOG_SEED: CatalogSeed[] = ${JSON.stringify(merged, null, 2)}
 `
   writeFileSync(OUT, header)
-  console.log(`\n✅ ${added.length} carretes añadidos. Catálogo: ${merged.length} productos · carretes: ${merged.filter((p) => p.typeFishing === 'carretes').length}`)
+  console.log(
+    `\n✅ ${added.length} carretes añadidos. Catálogo: ${merged.length} productos · carretes: ${merged.filter((p) => p.typeFishing === 'carretes').length}`,
+  )
 }
 
-main().catch((e) => { console.error('\n❌', e.message); process.exit(1) })
+main().catch((e) => {
+  console.error('\n❌', e.message)
+  process.exit(1)
+})

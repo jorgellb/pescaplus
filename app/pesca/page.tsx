@@ -77,9 +77,7 @@ function spreadZones<T extends { slug: string; name: string; region: string }>(z
 export default function PescaHub() {
   const pairs = allSpeciesZonePairs()
   // Solo las especies que realmente tienen zonas en la malla.
-  const species = SEA_SPECIES
-    .map((sp) => ({ sp, zones: zonesForSpecies(sp.id) }))
-    .filter((x) => x.zones.length > 0)
+  const species = SEA_SPECIES.map((sp) => ({ sp, zones: zonesForSpecies(sp.id) })).filter((x) => x.zones.length > 0)
 
   const seaRegions = [...new Set(FISHING_SPOTS.filter((s) => s.type === 'mar').map((s) => s.region))].sort()
 
@@ -87,7 +85,8 @@ export default function PescaHub() {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: FAQS.map((f) => ({
-      '@type': 'Question', name: f.q,
+      '@type': 'Question',
+      name: f.q,
       acceptedAnswer: { '@type': 'Answer', text: f.a },
     })),
   }
@@ -99,8 +98,10 @@ export default function PescaHub() {
     name: 'Especies de pesca en España',
     numberOfItems: species.length,
     itemListElement: species.map((x, i) => ({
-      '@type': 'ListItem', position: i + 1,
-      name: x.sp.name, url: `${SITE_URL}/especies/${x.sp.id}`,
+      '@type': 'ListItem',
+      position: i + 1,
+      name: x.sp.name,
+      url: `${SITE_URL}/especies/${x.sp.id}`,
     })),
   }
 
@@ -108,33 +109,47 @@ export default function PescaHub() {
     <Layout>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(listLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{
-        __html: JSON.stringify(breadcrumbJsonLd([
-          { name: 'Inicio', url: SITE_URL },
-          { name: 'Qué pescar', url: `${SITE_URL}/pesca` },
-        ])),
-      }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: 'Inicio', url: SITE_URL },
+              { name: 'Qué pescar', url: `${SITE_URL}/pesca` },
+            ]),
+          ),
+        }}
+      />
 
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
           <nav className="text-[13px] text-ink/60 mb-4">
-            <Link href="/" className="hover:text-accent">Inicio</Link>
-            <span className="mx-2">/</span><span className="text-ink">Qué pescar</span>
+            <Link href="/" className="hover:text-accent">
+              Inicio
+            </Link>
+            <span className="mx-2">/</span>
+            <span className="text-ink">Qué pescar</span>
           </nav>
           <h1 className="font-display text-3xl sm:text-4xl md:text-5xl text-ink">
             Qué pescar en España, especie por especie y zona por zona
           </h1>
           <p className="text-ink/65 text-[17px] max-w-3xl mt-4 leading-relaxed">
             {species.length} especies × {seaRegions.length} regiones del litoral:{' '}
-            <strong className="text-ink/80 font-semibold">{pairs.length} guías</strong> con la mejor época,
-            la técnica que funciona, los cebos, la talla mínima legal y la previsión de mejores horas
-            de esa zona. Elige por lo que quieres pescar o por dónde vas a pescar.
+            <strong className="text-ink/80 font-semibold">{pairs.length} guías</strong> con la mejor época, la técnica
+            que funciona, los cebos, la talla mínima legal y la previsión de mejores horas de esa zona. Elige por lo que
+            quieres pescar o por dónde vas a pescar.
           </p>
           <div className="flex flex-wrap gap-3 mt-7">
-            <Link href="/donde-pescar" className="bg-accent text-paper px-5 py-3 text-[15px] font-semibold rounded-full hover:brightness-110 transition-all">
+            <Link
+              href="/donde-pescar"
+              className="bg-accent text-paper px-5 py-3 text-[15px] font-semibold rounded-full hover:brightness-110 transition-all"
+            >
               Ver el mapa del día
             </Link>
-            <Link href="/mejores-horas" className="bg-paper text-ink px-5 py-3 text-[15px] font-semibold rounded-full border border-ink/12 hover:border-accent hover:text-accent transition-colors">
+            <Link
+              href="/mejores-horas"
+              className="bg-paper text-ink px-5 py-3 text-[15px] font-semibold rounded-full border border-ink/12 hover:border-accent hover:text-accent transition-colors"
+            >
               Previsión por zona
             </Link>
           </div>
@@ -151,7 +166,9 @@ export default function PescaHub() {
             <article key={sp.id} className="border border-ink/[0.07] rounded-2xl bg-paper p-5 shadow-hard">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h3 className="font-display text-xl text-ink">
-                  <Link href={`/especies/${sp.id}`} className="hover:text-accent transition-colors">{sp.name}</Link>
+                  <Link href={`/especies/${sp.id}`} className="hover:text-accent transition-colors">
+                    {sp.name}
+                  </Link>
                 </h3>
                 <p className="text-[13px] text-ink/60">
                   Mejor época: <span className="text-ink/70">{monthsPhrase(sp.bestMonths)}</span> · {zones.length} zonas
@@ -160,15 +177,20 @@ export default function PescaHub() {
               <ul className="flex flex-wrap gap-1.5 mt-3">
                 {spreadZones(zones, 14).map((z) => (
                   <li key={z.slug}>
-                    <Link href={`/pesca/${sp.id}/${z.slug}`}
-                      className="inline-block px-3 py-1.5 text-[13.5px] text-ink/80 border border-ink/[0.09] rounded-full hover:border-accent hover:text-accent transition-colors">
+                    <Link
+                      href={`/pesca/${sp.id}/${z.slug}`}
+                      className="inline-block px-3 py-1.5 text-[13.5px] text-ink/80 border border-ink/[0.09] rounded-full hover:border-accent hover:text-accent transition-colors"
+                    >
                       {sp.name} en {z.name}
                     </Link>
                   </li>
                 ))}
                 {zones.length > 14 && (
                   <li>
-                    <Link href={`/especies/${sp.id}`} className="inline-block px-3 py-1.5 text-[13.5px] font-semibold text-accent hover:underline">
+                    <Link
+                      href={`/especies/${sp.id}`}
+                      className="inline-block px-3 py-1.5 text-[13.5px] font-semibold text-accent hover:underline"
+                    >
                       +{zones.length - 14} zonas →
                     </Link>
                   </li>
@@ -193,7 +215,10 @@ export default function PescaHub() {
                   <ul className="space-y-1.5">
                     {spots.map((s) => (
                       <li key={s.slug}>
-                        <Link href={`/mejores-horas/${s.slug}`} className="text-[14.5px] text-ink/75 hover:text-accent transition-colors">
+                        <Link
+                          href={`/mejores-horas/${s.slug}`}
+                          className="text-[14.5px] text-ink/75 hover:text-accent transition-colors"
+                        >
                           Pesca en {s.name}
                         </Link>
                       </li>

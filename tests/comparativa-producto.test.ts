@@ -45,7 +45,10 @@ describe('unidadesDelTitulo', () => {
     expect(unidadesDelTitulo('30 piezas de pesas de tungsteno')).toEqual({ cantidad: 30, unidad: 'unidad' })
     expect(unidadesDelTitulo('DNDYUJU 100x conectores giratorios')).toEqual({ cantidad: 100, unidad: 'unidad' })
     expect(unidadesDelTitulo('Pack de 25 emerillones de acero')).toEqual({ cantidad: 25, unidad: 'unidad' })
-    expect(unidadesDelTitulo('Anzuelos para Carpa Juego de 6 con Sedal y Boilie')).toEqual({ cantidad: 6, unidad: 'unidad' })
+    expect(unidadesDelTitulo('Anzuelos para Carpa Juego de 6 con Sedal y Boilie')).toEqual({
+      cantidad: 6,
+      unidad: 'unidad',
+    })
     expect(unidadesDelTitulo('5 Pares Anzuelos Dobles con Púas')).toEqual({ cantidad: 5, unidad: 'par' })
   })
 
@@ -78,7 +81,10 @@ describe('unidadesDelTitulo', () => {
     expect(unidadesDelTitulo('Anzuelo de acero FTK 12 uds – 24 uds para pesca de fondo')).toBeNull()
     expect(unidadesDelTitulo('Kit de Pesca Profesional 170-410 Piezas Completo')).toBeNull()
     // Un rango de gramos no estorba a una cantidad clara.
-    expect(unidadesDelTitulo('Señuelos de metal con ojos 3D de 10 a 60 g, pack de 5')).toEqual({ cantidad: 5, unidad: 'unidad' })
+    expect(unidadesDelTitulo('Señuelos de metal con ojos 3D de 10 a 60 g, pack de 5')).toEqual({
+      cantidad: 5,
+      unidad: 'unidad',
+    })
   })
 
   it('«3X» y «4X» en un anzuelo son la resistencia del alambre, no cuántos trae', () => {
@@ -139,7 +145,11 @@ describe('compararProducto', () => {
   })
 
   it('no compara con productos sin precio', () => {
-    const c = compararProducto(este, [...otros, producto('gratis', 'Sin precio', 0)], 'Minutería › Emerillones y giratorios')!
+    const c = compararProducto(
+      este,
+      [...otros, producto('gratis', 'Sin precio', 0)],
+      'Minutería › Emerillones y giratorios',
+    )!
     expect(c.total).toBe(6)
     expect(c.filas.some((f) => f.id === 'gratis')).toBe(false)
   })
@@ -172,13 +182,17 @@ describe('resumenComparativa', () => {
     const texto = resumenComparativa(compararProducto(barato, otros, 'Minutería › Emerillones y giratorios')!).join(' ')
     expect(texto).toContain('es el más barato y el más vendido')
     const caro = producto('y', 'Giratorios caros', 9, 4.7, 1)
-    expect(resumenComparativa(compararProducto(caro, otros, 'Minutería › Emerillones y giratorios')!).join(' ')).toContain('es el más caro')
+    expect(
+      resumenComparativa(compararProducto(caro, otros, 'Minutería › Emerillones y giratorios')!).join(' '),
+    ).toContain('es el más caro')
   })
 
   it('de la mitad cara para arriba se cuenta desde el más caro, y las ventas flojas no se presumen', () => {
     // «el 5.º más barato de 6» se lee mejor como «el 2.º más caro».
     const casiCaro = producto('z', 'Giratorios de rodamiento', 4, 4.7, 10)
-    const texto = resumenComparativa(compararProducto(casiCaro, otros, 'Minutería › Emerillones y giratorios')!).join(' ')
+    const texto = resumenComparativa(compararProducto(casiCaro, otros, 'Minutería › Emerillones y giratorios')!).join(
+      ' ',
+    )
     expect(texto).toContain('es el 2.º más caro.')
     expect(texto).not.toContain('más vendido')
   })

@@ -43,8 +43,35 @@ export function quitarMarca(titulo: string): string {
  * pesca para» se lee como un corte, «Caña de pesca» no.
  */
 const CONECTORES = new Set([
-  'a', 'al', 'con', 'de', 'del', 'e', 'el', 'en', 'la', 'las', 'lo', 'los', 'o', 'para', 'por', 'que',
-  'sin', 'su', 'sus', 'tu', 'tus', 'u', 'un', 'una', 'y', 'ideal', 'ideales', 'perfecto', 'perfecta',
+  'a',
+  'al',
+  'con',
+  'de',
+  'del',
+  'e',
+  'el',
+  'en',
+  'la',
+  'las',
+  'lo',
+  'los',
+  'o',
+  'para',
+  'por',
+  'que',
+  'sin',
+  'su',
+  'sus',
+  'tu',
+  'tus',
+  'u',
+  'un',
+  'una',
+  'y',
+  'ideal',
+  'ideales',
+  'perfecto',
+  'perfecta',
 ])
 
 function limpiarCola(texto: string): string {
@@ -81,11 +108,63 @@ export function recortarPorPalabras(texto: string, max: number): string {
  * fichas y no posiciona ninguna.
  */
 const GENERICAS = new Set([
-  'pesca', 'pescar', 'pescador', 'pescadores', 'de', 'del', 'la', 'el', 'los', 'las', 'y', 'o', 'para', 'con', 'en',
-  'alta', 'calidad', 'premium', 'mejor', 'mejores', 'nuevo', 'nueva', 'profesional', 'resistente', 'resistentes',
-  'anzuelo', 'anzuelos', 'linea', 'lineas', 'hilo', 'sedal', 'senuelo', 'senuelos', 'cana', 'canas', 'carrete', 'carretes',
-  'plomo', 'plomos', 'minuteria', 'herramienta', 'herramientas', 'equipo', 'accesorio', 'accesorios', 'electronica',
-  'embarcacion', 'embarcaciones', 'metal', 'set', 'kit', 'pack', 'piezas', 'unidades', 'tienda', 'compra', 'comprar',
+  'pesca',
+  'pescar',
+  'pescador',
+  'pescadores',
+  'de',
+  'del',
+  'la',
+  'el',
+  'los',
+  'las',
+  'y',
+  'o',
+  'para',
+  'con',
+  'en',
+  'alta',
+  'calidad',
+  'premium',
+  'mejor',
+  'mejores',
+  'nuevo',
+  'nueva',
+  'profesional',
+  'resistente',
+  'resistentes',
+  'anzuelo',
+  'anzuelos',
+  'linea',
+  'lineas',
+  'hilo',
+  'sedal',
+  'senuelo',
+  'senuelos',
+  'cana',
+  'canas',
+  'carrete',
+  'carretes',
+  'plomo',
+  'plomos',
+  'minuteria',
+  'herramienta',
+  'herramientas',
+  'equipo',
+  'accesorio',
+  'accesorios',
+  'electronica',
+  'embarcacion',
+  'embarcaciones',
+  'metal',
+  'set',
+  'kit',
+  'pack',
+  'piezas',
+  'unidades',
+  'tienda',
+  'compra',
+  'comprar',
   'pescaplus',
 ])
 
@@ -97,7 +176,9 @@ export function esTituloGenerico(titulo: string): boolean {
 }
 
 function claveTitulo(titulo: string): string {
-  return normalizar(quitarMarca(titulo)).replace(/[^a-z0-9]+/g, ' ').trim()
+  return normalizar(quitarMarca(titulo))
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
 }
 
 /** Meta títulos que comparten dos o más productos: ninguno de ellos los usa. */
@@ -176,7 +257,11 @@ function frasesCompletas(texto: string): string[] {
 }
 
 function palabras(texto: string): Set<string> {
-  return new Set(normalizar(texto).split(/[^a-z0-9]+/).filter((w) => w.length > 3))
+  return new Set(
+    normalizar(texto)
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length > 3),
+  )
 }
 
 /** Dos frases dicen lo mismo si comparten más de la mitad de sus palabras. */
@@ -319,7 +404,9 @@ export function preguntasDeProducto(d: DatosPreguntas): { q: string; a: string }
     if (d.nombradas.length) partes.push(`Su ficha ${pl ? 'los' : 'lo'} recomienda para ${enumerar(d.nombradas)}.`)
     for (const t of tecnicasConEspecies.slice(0, 2)) {
       const verbo = d.nombradas.length ? (pl ? 'Además son' : 'Además es') : pl ? 'Son' : 'Es'
-      partes.push(`${verbo} material de ${t.nombre}, la técnica con la que se pescan ${enumerar(t.especies)} según nuestras fichas de especie.`)
+      partes.push(
+        `${verbo} material de ${t.nombre}, la técnica con la que se pescan ${enumerar(t.especies)} según nuestras fichas de especie.`,
+      )
     }
     faqs.push({ q: `¿Para qué peces ${pl ? 'sirven' : 'sirve'} ${d.nombre}?`, a: partes.join(' ') })
   } else {

@@ -6,7 +6,10 @@ import { adminUpdateOperator, adminDeleteOperator, getOperator } from '@/lib/ope
 import { rateLimit, clientIp, tooManyRequests } from '@/lib/rate-limit'
 import { logAdminAction } from '@/lib/admin-audit'
 
-const numOrEmpty = z.union([z.number(), z.literal('')]).nullable().optional()
+const numOrEmpty = z
+  .union([z.number(), z.literal('')])
+  .nullable()
+  .optional()
 
 const patchSchema = z.object({
   name: z.string().min(1).max(80).optional(),
@@ -31,7 +34,8 @@ const patchSchema = z.object({
 })
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (!isRequestAuthenticated(request)) return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
+  if (!isRequestAuthenticated(request))
+    return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
   const ip = clientIp(request)
   const limit = rateLimit(`admin-mutate:${ip}`, 60, 60_000)
   if (!limit.ok) return tooManyRequests(limit.retryAfter)
@@ -42,7 +46,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const operator = await adminUpdateOperator(id, parsed.data)
     if (!operator) return NextResponse.json({ success: false, error: 'Operador no encontrado.' }, { status: 404 })
     revalidatePath('/charters')
-    await logAdminAction({ action: 'update', entity: 'operator', entityId: id, summary: operator.businessName || operator.name, ip })
+    await logAdminAction({
+      action: 'update',
+      entity: 'operator',
+      entityId: id,
+      summary: operator.businessName || operator.name,
+      ip,
+    })
     return NextResponse.json({ success: true, operator })
   } catch (error) {
     return NextResponse.json({ success: false, error: (error as Error).message }, { status: 500 })
@@ -50,7 +60,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (!isRequestAuthenticated(request)) return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
+  if (!isRequestAuthenticated(request))
+    return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 })
   const ip = clientIp(request)
   const limit = rateLimit(`admin-mutate:${ip}`, 60, 60_000)
   if (!limit.ok) return tooManyRequests(limit.retryAfter)
@@ -60,6 +71,12 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   const removed = await adminDeleteOperator(id)
   if (!removed) return NextResponse.json({ success: false, error: 'No se pudo eliminar.' }, { status: 500 })
   revalidatePath('/charters')
-  await logAdminAction({ action: 'delete', entity: 'operator', entityId: id, summary: existing.businessName || existing.name, ip })
+  await logAdminAction({
+    action: 'delete',
+    entity: 'operator',
+    entityId: id,
+    summary: existing.businessName || existing.name,
+    ip,
+  })
   return NextResponse.json({ success: true })
 }

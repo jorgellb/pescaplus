@@ -12,10 +12,9 @@ const OUT = join(__dirname, '..', 'lib', 'guides-data.ts')
 
 const KEY = process.env.OPENROUTER_API_KEY
 const URL = process.env.OPENROUTER_BASE_URL ?? 'https://openrouter.ai/api/v1'
-const MODELS = (process.env.OPENROUTER_MODELS?.split(',').map((s) => s.trim()).filter(Boolean)) || [
-  'google/gemma-4-26b-a4b-it:free',
-  'google/gemma-4-31b-it:free',
-]
+const MODELS = process.env.OPENROUTER_MODELS?.split(',')
+  .map((s) => s.trim())
+  .filter(Boolean) || ['google/gemma-4-26b-a4b-it:free', 'google/gemma-4-31b-it:free']
 const nvidiaOn = KEY && KEY !== 'your_openrouter_api_key'
 
 const TOPICS = [
@@ -27,10 +26,17 @@ const TOPICS = [
 
 let rr = 0
 function extractJson(text) {
-  const c = String(text || '').replace(/```json/gi, '').replace(/```/g, '')
-  const s = c.indexOf('{'), e = c.lastIndexOf('}')
+  const c = String(text || '')
+    .replace(/```json/gi, '')
+    .replace(/```/g, '')
+  const s = c.indexOf('{'),
+    e = c.lastIndexOf('}')
   if (s === -1 || e <= s) return null
-  try { return JSON.parse(c.slice(s, e + 1)) } catch { return null }
+  try {
+    return JSON.parse(c.slice(s, e + 1))
+  } catch {
+    return null
+  }
 }
 async function nvidiaJson(instruction) {
   const start = rr++ % MODELS.length
@@ -40,22 +46,41 @@ async function nvidiaJson(instruction) {
     const t = setTimeout(() => ctrl.abort(), 20000)
     try {
       const r = await fetch(`${URL}/chat/completions`, {
-        method: 'POST', signal: ctrl.signal,
+        method: 'POST',
+        signal: ctrl.signal,
         headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ model, messages: [
-          { role: 'system', content: 'Eres un redactor experto en pesca. Respondes solo con JSON válido.' },
-          { role: 'user', content: instruction },
-        ], max_tokens: 1800, temperature: 0.75, top_p: 0.9 }),
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: 'Eres un redactor experto en pesca. Respondes solo con JSON válido.' },
+            { role: 'user', content: instruction },
+          ],
+          max_tokens: 1800,
+          temperature: 0.75,
+          top_p: 0.9,
+        }),
       })
-      if (r.ok) { const p = extractJson((await r.json()).choices?.[0]?.message?.content); if (p) return p }
-    } catch { /* next model */ } finally { clearTimeout(t) }
+      if (r.ok) {
+        const p = extractJson((await r.json()).choices?.[0]?.message?.content)
+        if (p) return p
+      }
+    } catch {
+      /* next model */
+    } finally {
+      clearTimeout(t)
+    }
   }
   return null
 }
 
 function slugify(title) {
-  const b = String(title).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 60)
+  const b = String(title)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+    .slice(0, 60)
   return b || 'guia'
 }
 
@@ -64,7 +89,9 @@ function coverFor(typeFishing) {
     const src = readFileSync(join(__dirname, '..', 'lib', 'catalog-data.ts'), 'utf8')
     const arr = JSON.parse(src.match(/CatalogSeed\[\]\s*=\s*(\[[\s\S]*\])\s*$/)[1])
     return arr.find((p) => p.typeFishing === typeFishing)?.imageUrl || ''
-  } catch { return '' }
+  } catch {
+    return ''
+  }
 }
 
 async function main() {
@@ -85,7 +112,8 @@ Tono experto, útil y ameno. Devuelve SOLO JSON válido:
         seoDescription: `Guía: ${topic}. Consejos y recomendaciones en PescaPlus.`.slice(0, 160),
       }
     }
-    let id = slugify(p.title); let n = 2
+    let id = slugify(p.title)
+    let n = 2
     while (used.has(id)) id = `${slugify(p.title)}-${n++}`
     used.add(id)
     const at = new Date(Date.now() - i * 2 * 86400000).toISOString()
@@ -116,4 +144,7 @@ export const GUIDE_SEED: Guide[] = ${JSON.stringify(guides, null, 2)}
   writeFileSync(OUT, header)
   console.log(`\n\n✅ ${guides.length} guías escritas en lib/guides-data.ts`)
 }
-main().catch((e) => { console.error('\n❌', e.message); process.exit(1) })
+main().catch((e) => {
+  console.error('\n❌', e.message)
+  process.exit(1)
+})

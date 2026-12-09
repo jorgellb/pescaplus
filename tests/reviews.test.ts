@@ -2,21 +2,54 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { requestMagicLink, consumeMagicLink } from '@/lib/auth'
 import { registerOperator, setOperatorVerified } from '@/lib/operators-store'
 import { createCharter } from '@/lib/charters-store'
-import { createReview, listReviewsForOperator, listReviewsForUser, getUserReviewForCharter, getReview, anglerRatingsForCharter, publishDueReviews, REVIEW_BLIND_DAYS } from '@/lib/reviews-store'
+import {
+  createReview,
+  listReviewsForOperator,
+  listReviewsForUser,
+  getUserReviewForCharter,
+  getReview,
+  anglerRatingsForCharter,
+  publishDueReviews,
+  REVIEW_BLIND_DAYS,
+} from '@/lib/reviews-store'
 
 const g = globalThis as unknown as Record<string, unknown[]>
 beforeEach(() => {
-  for (const k of ['__pescaplusUsers', '__pescaplusTokens', '__pescaplusSessions', '__pescaplusOperators', '__pescaplusCharters', '__pescaplusBookings', '__pescaplusReviews']) g[k] = []
+  for (const k of [
+    '__pescaplusUsers',
+    '__pescaplusTokens',
+    '__pescaplusSessions',
+    '__pescaplusOperators',
+    '__pescaplusCharters',
+    '__pescaplusBookings',
+    '__pescaplusReviews',
+  ])
+    g[k] = []
 })
 
-function tokenFromLink(link: string): string { return new URL(link).searchParams.get('token') || '' }
-async function makeUser(email: string) { return (await consumeMagicLink(tokenFromLink((await requestMagicLink(email)).devLink!)))! }
+function tokenFromLink(link: string): string {
+  return new URL(link).searchParams.get('token') || ''
+}
+async function makeUser(email: string) {
+  return (await consumeMagicLink(tokenFromLink((await requestMagicLink(email)).devLink!)))!
+}
 
 async function scenario() {
   const patron = await makeUser('patron@x.es')
-  const op = await registerOperator({ name: 'Paco', email: 'patron@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' }, patron.id)
+  const op = await registerOperator(
+    { name: 'Paco', email: 'patron@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' },
+    patron.id,
+  )
   await setOperatorVerified(op.id, true)
-  const charter = await createCharter(op.id, op.manageToken, { spotSlug: 'tarifa', dateISO: '2020-06-06', timeStart: '08:00', modality: 'barco', pricePerPerson: 70, maxPlaces: 6, minToConfirm: 1 })
+  const charter = await createCharter(op.id, op.manageToken, {
+    spotSlug: 'tarifa',
+    dateISO: '2020-06-06',
+    timeStart: '08:00',
+    modality: 'barco',
+    pricePerPerson: 70,
+    maxPlaces: 6,
+    minToConfirm: 1,
+  })
   return { patron, op, charter }
 }
 
@@ -26,8 +59,23 @@ describe('reseñas bidireccionales', () => {
     const ana = await makeUser('ana@x.es')
     const luis = await makeUser('luis@x.es')
 
-    await createReview({ operatorId: op.id, charterId: charter.id, authorUserId: patron.id, direction: 'toAngler', subjectUserId: ana.id, rating: 5, text: 'Puntual' })
-    await createReview({ operatorId: op.id, charterId: charter.id, authorUserId: patron.id, direction: 'toAngler', subjectUserId: luis.id, rating: 4 })
+    await createReview({
+      operatorId: op.id,
+      charterId: charter.id,
+      authorUserId: patron.id,
+      direction: 'toAngler',
+      subjectUserId: ana.id,
+      rating: 5,
+      text: 'Puntual',
+    })
+    await createReview({
+      operatorId: op.id,
+      charterId: charter.id,
+      authorUserId: patron.id,
+      direction: 'toAngler',
+      subjectUserId: luis.id,
+      rating: 4,
+    })
 
     // Cada pescador tiene la suya (la clave única incluye el sujeto). Siguen a
     // ciegas hasta que cada uno corresponda, así que se comprueban por autor.
@@ -53,9 +101,23 @@ describe('reseñas bidireccionales', () => {
     const ana = await makeUser('ana2@x.es')
 
     // Pescador → patrón.
-    await createReview({ operatorId: op.id, charterId: charter.id, authorUserId: ana.id, rating: 5, text: 'Gran patrón' })
+    await createReview({
+      operatorId: op.id,
+      charterId: charter.id,
+      authorUserId: ana.id,
+      rating: 5,
+      text: 'Gran patrón',
+    })
     // Patrón → pescador.
-    await createReview({ operatorId: op.id, charterId: charter.id, authorUserId: patron.id, direction: 'toAngler', subjectUserId: ana.id, rating: 3, text: 'Correcto' })
+    await createReview({
+      operatorId: op.id,
+      charterId: charter.id,
+      authorUserId: patron.id,
+      direction: 'toAngler',
+      subjectUserId: ana.id,
+      rating: 3,
+      text: 'Correcto',
+    })
 
     const opReviews = await listReviewsForOperator(op.id)
     expect(opReviews).toHaveLength(1)
@@ -72,8 +134,23 @@ describe('reseñas bidireccionales', () => {
   it('re-valorar al mismo pescador actualiza, no duplica', async () => {
     const { patron, op, charter } = await scenario()
     const ana = await makeUser('ana3@x.es')
-    await createReview({ operatorId: op.id, charterId: charter.id, authorUserId: patron.id, direction: 'toAngler', subjectUserId: ana.id, rating: 2 })
-    await createReview({ operatorId: op.id, charterId: charter.id, authorUserId: patron.id, direction: 'toAngler', subjectUserId: ana.id, rating: 5, text: 'Mejoró' })
+    await createReview({
+      operatorId: op.id,
+      charterId: charter.id,
+      authorUserId: patron.id,
+      direction: 'toAngler',
+      subjectUserId: ana.id,
+      rating: 2,
+    })
+    await createReview({
+      operatorId: op.id,
+      charterId: charter.id,
+      authorUserId: patron.id,
+      direction: 'toAngler',
+      subjectUserId: ana.id,
+      rating: 5,
+      text: 'Mejoró',
+    })
     // El autor ve siempre la suya (aún a ciegas): una sola, actualizada.
     const own = await getReview(charter.id, patron.id, ana.id)
     expect(own!.rating).toBe(5)
@@ -87,8 +164,15 @@ describe('reseñas bidireccionales', () => {
 
   it('valorar a un pescador exige indicar quién', async () => {
     const { patron, op, charter } = await scenario()
-    await expect(createReview({ operatorId: op.id, charterId: charter.id, authorUserId: patron.id, direction: 'toAngler', rating: 4 }))
-      .rejects.toThrow(/pescador/i)
+    await expect(
+      createReview({
+        operatorId: op.id,
+        charterId: charter.id,
+        authorUserId: patron.id,
+        direction: 'toAngler',
+        rating: 4,
+      }),
+    ).rejects.toThrow(/pescador/i)
   })
 })
 
@@ -98,14 +182,27 @@ describe('doble ciego', () => {
     const ana = await makeUser('ciega@x.es')
 
     // Solo valora el pescador → nadie la ve todavía.
-    const first = await createReview({ operatorId: op.id, charterId: charter.id, authorUserId: ana.id, rating: 5, text: 'Crack' })
+    const first = await createReview({
+      operatorId: op.id,
+      charterId: charter.id,
+      authorUserId: ana.id,
+      rating: 5,
+      text: 'Crack',
+    })
     expect(first.pending).toBe(true)
     expect(await listReviewsForOperator(op.id)).toHaveLength(0)
     // Pero su autora sí la ve.
     expect((await getReview(charter.id, ana.id))!.rating).toBe(5)
 
     // El patrón corresponde → se publican LAS DOS a la vez.
-    const second = await createReview({ operatorId: op.id, charterId: charter.id, authorUserId: patron.id, direction: 'toAngler', subjectUserId: ana.id, rating: 4 })
+    const second = await createReview({
+      operatorId: op.id,
+      charterId: charter.id,
+      authorUserId: patron.id,
+      direction: 'toAngler',
+      subjectUserId: ana.id,
+      rating: 4,
+    })
     expect(second.pending).toBe(false)
     expect(await listReviewsForOperator(op.id)).toHaveLength(1)
     expect(await listReviewsForUser(ana.id)).toHaveLength(1)
@@ -114,11 +211,26 @@ describe('doble ciego', () => {
   it('las reseñas de otras salidas no desbloquean la tuya', async () => {
     const { patron, op, charter } = await scenario()
     const ana = await makeUser('a1@x.es')
-    const otra = await createCharter(op.id, op.manageToken, { spotSlug: 'tarifa', dateISO: '2020-07-07', timeStart: '09:00', modality: 'barco', pricePerPerson: 80, maxPlaces: 4, minToConfirm: 1 })
+    const otra = await createCharter(op.id, op.manageToken, {
+      spotSlug: 'tarifa',
+      dateISO: '2020-07-07',
+      timeStart: '09:00',
+      modality: 'barco',
+      pricePerPerson: 80,
+      maxPlaces: 4,
+      minToConfirm: 1,
+    })
 
     await createReview({ operatorId: op.id, charterId: charter.id, authorUserId: ana.id, rating: 5 })
     // El patrón valora a Ana en OTRA salida: no es la contraparte de la anterior.
-    await createReview({ operatorId: op.id, charterId: otra.id, authorUserId: patron.id, direction: 'toAngler', subjectUserId: ana.id, rating: 3 })
+    await createReview({
+      operatorId: op.id,
+      charterId: otra.id,
+      authorUserId: patron.id,
+      direction: 'toAngler',
+      subjectUserId: ana.id,
+      rating: 3,
+    })
     expect(await listReviewsForOperator(op.id)).toHaveLength(0)
     expect(await listReviewsForUser(ana.id)).toHaveLength(0)
   })
@@ -126,7 +238,13 @@ describe('doble ciego', () => {
   it('al vencer el plazo se publica aunque no haya respuesta', async () => {
     const { op, charter } = await scenario()
     const ana = await makeUser('vencida@x.es')
-    await createReview({ operatorId: op.id, charterId: charter.id, authorUserId: ana.id, rating: 5, text: 'Sin respuesta' })
+    await createReview({
+      operatorId: op.id,
+      charterId: charter.id,
+      authorUserId: ana.id,
+      rating: 5,
+      text: 'Sin respuesta',
+    })
     expect(await listReviewsForOperator(op.id)).toHaveLength(0)
 
     // Retrocedemos su fecha más allá del plazo ciego.

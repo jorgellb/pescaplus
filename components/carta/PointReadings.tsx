@@ -16,9 +16,14 @@ export interface PointConditions {
   available: boolean
   hasMarine?: boolean
   ahora?: {
-    windKmh: number | null; gustKmh: number | null; windDirLabel: string | null
-    waveM: number | null; wavePeriod: number | null; seaTempC: number | null
-    score: number; activity: number
+    windKmh: number | null
+    gustKmh: number | null
+    windDirLabel: string | null
+    waveM: number | null
+    wavePeriod: number | null
+    seaTempC: number | null
+    score: number
+    activity: number
   }
   ventana?: { start: number; end: number; avg: number } | null
   marea?: {
@@ -40,7 +45,8 @@ export const nf = (v: number | null | undefined, dec = 0) =>
 
 /** "hoy 19:00 – 05:00" / "mañana 06:00 – 11:00", en hora de aquí. */
 export function ventanaTexto(v: { start: number; end: number }): string {
-  const hora = (t: number) => new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' })
+  const hora = (t: number) =>
+    new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' })
   const dia = (t: number) => {
     const hoy = new Date().toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' })
     const manana = new Date(Date.now() + 86400000).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' })
@@ -63,20 +69,24 @@ export function ventanaTexto(v: { start: number; end: number }): string {
  * lo hay, no se enseña un hueco ni se rellena con nada: se calla esa parte.
  */
 export function Marea({ m }: { m: NonNullable<PointConditions['marea']> }) {
-  const hora = (t: number) => new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' })
+  const hora = (t: number) =>
+    new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' })
   return (
     <div className="mt-2 pt-2 border-t border-ink/[0.07]">
       <p className="text-[13px] text-ink">
-        <span className="text-ink/60">Marea:</span>{' '}
-        <span className="font-semibold">{m.coeficienteTexto}</span>
-        <span className="text-ink/60"> · coef. {m.coeficiente} · {m.lunaFase}</span>
+        <span className="text-ink/60">Marea:</span> <span className="font-semibold">{m.coeficienteTexto}</span>
+        <span className="text-ink/60">
+          {' '}
+          · coef. {m.coeficiente} · {m.lunaFase}
+        </span>
       </p>
       {m.disponible && (
         <>
           {m.subiendo != null && (
             <p className="text-[12px] text-ink/70">
               Ahora {m.subiendo ? 'subiendo ↑' : 'bajando ↓'}
-              {m.proximas[0] && ` · ${m.proximas[0].tipo === 'alta' ? 'pleamar' : 'bajamar'} a las ${hora(m.proximas[0].t)}`}
+              {m.proximas[0] &&
+                ` · ${m.proximas[0].tipo === 'alta' ? 'pleamar' : 'bajamar'} a las ${hora(m.proximas[0].t)}`}
             </p>
           )}
           {/* En el Mediterráneo el rango es de centímetros: planificar una
@@ -171,7 +181,12 @@ export function SeabedReading({ s, relief }: { s: Seabed | null; relief: Soundin
           {s.confidence && <span className="text-[11.5px] text-ink/60"> · fiabilidad {s.confidence}</span>}
         </p>
       )}
-      {s?.habitat && <p className="text-[11.5px] text-ink/60">{s.habitat}{s.biozone ? ` · ${s.biozone}` : ''}</p>}
+      {s?.habitat && (
+        <p className="text-[11.5px] text-ink/60">
+          {s.habitat}
+          {s.biozone ? ` · ${s.biozone}` : ''}
+        </p>
+      )}
     </div>
   )
 }
@@ -205,16 +220,23 @@ export function SoundingReading({ s, onRetry }: { s: Sounding | null; onRetry?: 
     <>
       <p className="font-display text-[26px] leading-none text-ink">{s.label}</p>
       {s.minM != null && s.maxM != null && s.maxM - s.minM >= 1 && (
-        <p className="text-[12px] text-ink/60 mt-1">Entre {nf(s.minM, 1)} y {nf(s.maxM, 1)} m alrededor del punto</p>
+        <p className="text-[12px] text-ink/60 mt-1">
+          Entre {nf(s.minM, 1)} y {nf(s.maxM, 1)} m alrededor del punto
+        </p>
       )}
       {s.kind === 'aproximada' && (
         <p className="text-[12px] text-amber-900 mt-1">Sale del modelo global: tómalo solo como orientación.</p>
       )}
       {s.source && (
         <p className="text-[11px] text-ink/60 mt-1">
-          Fuente: {s.sourceUrl
-            ? <a href={s.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">{s.source}</a>
-            : s.source}
+          Fuente:{' '}
+          {s.sourceUrl ? (
+            <a href={s.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">
+              {s.source}
+            </a>
+          ) : (
+            s.source
+          )}
         </p>
       )}
     </>

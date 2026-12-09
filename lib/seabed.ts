@@ -31,8 +31,7 @@ export const SEABED_NOTE =
   'Mapa predictivo de escala amplia: describe la zona, no el punto exacto. No sustituye a una ecosonda.'
 
 /** La leyenda oficial, para que los colores de la capa signifiquen algo. */
-export const SEABED_LEGEND_URL =
-  `${WMS}?service=WMS&version=1.3.0&request=GetLegendGraphic&layer=${LAYER}&format=image%2Fpng`
+export const SEABED_LEGEND_URL = `${WMS}?service=WMS&version=1.3.0&request=GetLegendGraphic&layer=${LAYER}&format=image%2Fpng`
 
 /**
  * La resolución REAL de cada fuente, dicha sin adornos.
@@ -70,8 +69,13 @@ export interface Seabed {
 }
 
 const DESCONOCIDO: Seabed = {
-  substrate: null, raw: null, label: 'Sin datos de fondo aquí',
-  habitat: null, biozone: null, confidence: null, slope: null,
+  substrate: null,
+  raw: null,
+  label: 'Sin datos de fondo aquí',
+  habitat: null,
+  biozone: null,
+  confidence: null,
+  slope: null,
 }
 
 /**
@@ -82,14 +86,14 @@ const CLASES: Record<string, string> = {
   'rock or other hard substrata': 'Roca o fondo duro',
   'coarse substrate': 'Fondo grueso (grava y cascajo)',
   'mixed sediment': 'Sedimento mixto',
-  'sand': 'Arena',
+  sand: 'Arena',
   'sandy mud': 'Fango arenoso',
   'muddy sand': 'Arena fangosa',
   'sandy mud or muddy sand': 'Arena fangosa o fango arenoso',
-  'mud': 'Fango',
+  mud: 'Fango',
   'mud or sandy mud': 'Fango o fango arenoso',
-  'seabed': 'Fondo sin clasificar',
-  'sediment': 'Sedimento sin clasificar',
+  seabed: 'Fondo sin clasificar',
+  sediment: 'Sedimento sin clasificar',
   'fine mud, sandy mud or muddy sand': 'Fango fino, fango arenoso o arena fangosa',
 }
 
@@ -98,8 +102,13 @@ export function translateSubstrate(raw: string | null | undefined): Seabed {
   if (!limpio) return DESCONOCIDO
   const es = CLASES[limpio.toLowerCase()]
   return {
-    substrate: es ?? limpio, raw: limpio, label: es ?? limpio,
-    habitat: null, biozone: null, confidence: null, slope: null,
+    substrate: es ?? limpio,
+    raw: limpio,
+    label: es ?? limpio,
+    habitat: null,
+    biozone: null,
+    confidence: null,
+    slope: null,
   }
 }
 
@@ -118,14 +127,18 @@ function bboxAlrededor(lat: number, lon: number): string {
 
 /** Una consulta a GetFeatureInfo con reintentos, devolviendo las propiedades. */
 async function consultarWMS(
-  lat: number, lon: number, capa: string, propiedades: string,
+  lat: number,
+  lon: number,
+  capa: string,
+  propiedades: string,
 ): Promise<Record<string, unknown> | null> {
-  const url = `${WMS}?service=WMS&version=1.3.0&request=GetFeatureInfo`
-    + `&layers=${capa}&query_layers=${capa}&styles=&format=image%2Fpng`
-    + `&info_format=application%2Fjson&crs=EPSG%3A3857`
-    + `&width=3&height=3&i=1&j=1&feature_count=1`
-    + (propiedades ? `&propertyName=${propiedades}` : '')
-    + `&bbox=${encodeURIComponent(bboxAlrededor(lat, lon))}`
+  const url =
+    `${WMS}?service=WMS&version=1.3.0&request=GetFeatureInfo` +
+    `&layers=${capa}&query_layers=${capa}&styles=&format=image%2Fpng` +
+    `&info_format=application%2Fjson&crs=EPSG%3A3857` +
+    `&width=3&height=3&i=1&j=1&feature_count=1` +
+    (propiedades ? `&propertyName=${propiedades}` : '') +
+    `&bbox=${encodeURIComponent(bboxAlrededor(lat, lon))}`
 
   // Mismo motivo que en las sondas: la primera conexión saliente puede morir.
   for (const espera of [0, 400, 1200]) {
@@ -186,13 +199,13 @@ export async function getSlope(lat: number, lon: number): Promise<Slope | null> 
   const dLon = D / Math.max(0.2, Math.cos((lat * Math.PI) / 180))
   const [centro, n, s, e, o] = await Promise.all([
     profundidad(lat, lon),
-    profundidad(lat + D, lon), profundidad(lat - D, lon),
-    profundidad(lat, lon + dLon), profundidad(lat, lon - dLon),
+    profundidad(lat + D, lon),
+    profundidad(lat - D, lon),
+    profundidad(lat, lon + dLon),
+    profundidad(lat, lon - dLon),
   ])
   if (centro == null) return null
-  const desniveles = [n, s, e, o]
-    .filter((v): v is number => v != null)
-    .map((v) => Math.abs(v - centro) / 200 * 100)
+  const desniveles = [n, s, e, o].filter((v): v is number => v != null).map((v) => (Math.abs(v - centro) / 200) * 100)
   if (desniveles.length === 0) return null
 
   const pct = Math.round(Math.max(...desniveles) * 10) / 10
@@ -239,11 +252,12 @@ export async function getSeabed(lat: number, lon: number): Promise<Seabed> {
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return DESCONOCIDO
   if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return DESCONOCIDO
 
-  const url = `${WMS}?service=WMS&version=1.3.0&request=GetFeatureInfo`
-    + `&layers=${LAYER}&query_layers=${LAYER}&styles=&format=image%2Fpng`
-    + `&info_format=application%2Fjson&crs=EPSG%3A3857`
-    + `&width=3&height=3&i=1&j=1&feature_count=1&propertyName=substrate`
-    + `&bbox=${encodeURIComponent(bboxAlrededor(lat, lon))}`
+  const url =
+    `${WMS}?service=WMS&version=1.3.0&request=GetFeatureInfo` +
+    `&layers=${LAYER}&query_layers=${LAYER}&styles=&format=image%2Fpng` +
+    `&info_format=application%2Fjson&crs=EPSG%3A3857` +
+    `&width=3&height=3&i=1&j=1&feature_count=1&propertyName=substrate` +
+    `&bbox=${encodeURIComponent(bboxAlrededor(lat, lon))}`
 
   // Mismo motivo que en las sondas: la primera conexión saliente puede morir.
   for (const espera of [0, 400, 1200]) {

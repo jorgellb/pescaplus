@@ -25,12 +25,28 @@ export default function AccuracyTrend({ history }: { history: AccuracyPoint[] })
   const colorFor = (e: number) => (Math.abs(e) <= 5 ? '#0b6f66' : Math.abs(e) <= 10 ? '#b45309' : '#b91c1c')
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto max-w-[220px]" role="img" aria-label={`Error de previsión de viento en los últimos ${history.length} días verificados`}>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className="w-full h-auto max-w-[220px]"
+      role="img"
+      aria-label={`Error de previsión de viento en los últimos ${history.length} días verificados`}
+    >
       <line x1={padL} x2={padL + innerW} y1={y0} y2={y0} stroke={INK} strokeOpacity={0.15} strokeWidth={1} />
       {history.map((h, i) => {
         const barY = h.errorKmh >= 0 ? y(h.errorKmh) : y0
         const barH = Math.max(1.5, Math.abs(y(h.errorKmh) - y0))
-        return <rect key={h.dateISO} x={x(i) - barW / 2} y={barY} width={barW} height={barH} rx={1} fill={colorFor(h.errorKmh)} opacity={0.85} />
+        return (
+          <rect
+            key={h.dateISO}
+            x={x(i) - barW / 2}
+            y={barY}
+            width={barW}
+            height={barH}
+            rx={1}
+            fill={colorFor(h.errorKmh)}
+            opacity={0.85}
+          />
+        )
       })}
     </svg>
   )

@@ -132,7 +132,8 @@ export function parseSentence(linea: string): ParsedSentence | null {
       const pies = num(campos[1])
       const metros = num(campos[3])
       const brazas = num(campos[5])
-      const v = metros ?? (pies != null ? pies * PIES_A_M : undefined) ?? (brazas != null ? brazas * BRAZAS_A_M : undefined)
+      const v =
+        metros ?? (pies != null ? pies * PIES_A_M : undefined) ?? (brazas != null ? brazas * BRAZAS_A_M : undefined)
       return v == null ? null : { type, fix: { depthBelowTransducerM: v } }
     }
     /** Profundidad del agua + calado del transductor: la buena, si viene. */
@@ -154,7 +155,9 @@ export function parseSentence(linea: string): ParsedSentence | null {
     case 'DBK':
     case 'DBS': {
       const metros = num(campos[3]) ?? (num(campos[1]) != null ? num(campos[1])! * PIES_A_M : undefined)
-      return metros == null ? null : { type, fix: type === 'DBS' ? { depthM: metros } : { depthBelowTransducerM: metros } }
+      return metros == null
+        ? null
+        : { type, fix: type === 'DBS' ? { depthM: metros } : { depthBelowTransducerM: metros } }
     }
     case 'GGA': {
       const lat = coord(campos[2], campos[3])
@@ -180,7 +183,7 @@ export function parseSentence(linea: string): ParsedSentence | null {
       const t = num(campos[1])
       if (t == null) return null
       // Puede venir en Fahrenheit, aunque sea raro.
-      const c = (campos[2] ?? 'C').toUpperCase() === 'F' ? (t - 32) * 5 / 9 : t
+      const c = (campos[2] ?? 'C').toUpperCase() === 'F' ? ((t - 32) * 5) / 9 : t
       return { type, fix: { waterTempC: Math.round(c * 10) / 10 } }
     }
     default:
@@ -216,12 +219,17 @@ export function createNmeaReader() {
         if (!linea.trim()) continue
         state.read += 1
         const p = parseSentence(linea)
-        if (!p) { state.discarded += 1; continue }
+        if (!p) {
+          state.discarded += 1
+          continue
+        }
         Object.assign(state, p.fix)
       }
       return { ...state }
     },
-    get state(): NmeaState { return { ...state } },
+    get state(): NmeaState {
+      return { ...state }
+    },
   }
 }
 
@@ -236,9 +244,7 @@ export function createNmeaReader() {
 export function usableDepth(fix: NmeaFix, caladoManualM?: number): number | null {
   if (fix.depthM != null) return Math.round(fix.depthM * 100) / 100
   if (fix.depthBelowTransducerM == null) return null
-  const offset = fix.transducerOffsetM != null && fix.transducerOffsetM >= 0
-    ? fix.transducerOffsetM
-    : caladoManualM
+  const offset = fix.transducerOffsetM != null && fix.transducerOffsetM >= 0 ? fix.transducerOffsetM : caladoManualM
   if (offset == null) return null
   return Math.round((fix.depthBelowTransducerM + offset) * 100) / 100
 }

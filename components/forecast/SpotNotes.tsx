@@ -21,7 +21,9 @@ export default function SpotNotes({ spotSlug, loggedIn }: { spotSlug: string; lo
       }
       fetch(`/api/notas-zona?zona=${encodeURIComponent(spotSlug)}`)
         .then((r) => (r.ok ? r.json() : null))
-        .then((d) => { if (d?.success) setText(d.text) })
+        .then((d) => {
+          if (d?.success) setText(d.text)
+        })
         .catch(() => {})
         .finally(() => setLoaded(true))
     }
@@ -53,11 +55,15 @@ export default function SpotNotes({ spotSlug, loggedIn }: { spotSlug: string; lo
     return (
       <div className="border border-ink/[0.07] rounded-2xl bg-paper p-5 space-y-2">
         <p className="font-display uppercase text-lg leading-none inline-flex items-center gap-2">
-          <Icon name="notepad" className="w-4 h-4" strokeWidth={1.8} />Tus notas de esta zona
+          <Icon name="notepad" className="w-4 h-4" strokeWidth={1.8} />
+          Tus notas de esta zona
         </p>
         <p className="text-sm text-ink/60">
           Guarda tus propios apuntes de esta zona —qué funciona, con qué marea, qué evitar— visibles solo para ti.{' '}
-          <Link href="/entrar" className="text-accent font-semibold hover:underline">Inicia sesión</Link> para empezar tu cuaderno.
+          <Link href="/entrar" className="text-accent font-semibold hover:underline">
+            Inicia sesión
+          </Link>{' '}
+          para empezar tu cuaderno.
         </p>
       </div>
     )
@@ -70,9 +76,12 @@ export default function SpotNotes({ spotSlug, loggedIn }: { spotSlug: string; lo
   return (
     <div className="border border-ink/[0.07] rounded-2xl bg-paper p-5 space-y-3">
       <p className="font-display uppercase text-lg leading-none inline-flex items-center gap-2">
-        <Icon name="notepad" className="w-4 h-4" strokeWidth={1.8} />Tus notas de esta zona
+        <Icon name="notepad" className="w-4 h-4" strokeWidth={1.8} />
+        Tus notas de esta zona
       </p>
-      <p className="text-[12.5px] text-ink/60">Privadas: solo tú las ves. Se guardan en tu cuenta, no en este navegador.</p>
+      <p className="text-[12.5px] text-ink/60">
+        Privadas: solo tú las ves. Se guardan en tu cuenta, no en este navegador.
+      </p>
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -91,7 +100,8 @@ export default function SpotNotes({ spotSlug, loggedIn }: { spotSlug: string; lo
         </button>
         {saved && (
           <span className="text-sm text-accent inline-flex items-center gap-1">
-            <Icon name="checkCircle" className="w-3.5 h-3.5" strokeWidth={2} />Guardado
+            <Icon name="checkCircle" className="w-3.5 h-3.5" strokeWidth={2} />
+            Guardado
           </span>
         )}
       </div>

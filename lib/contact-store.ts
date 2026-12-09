@@ -46,7 +46,12 @@ export async function saveContactMessage(input: ContactInput): Promise<void> {
     }
   }
   const store = memory()
-  store.push({ ...data, id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, handled: false, createdAt: Date.now() })
+  store.push({
+    ...data,
+    id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    handled: false,
+    createdAt: Date.now(),
+  })
   if (store.length > 2000) store.splice(0, store.length - 2000)
 }
 

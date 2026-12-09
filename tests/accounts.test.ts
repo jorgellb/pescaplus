@@ -2,7 +2,13 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { requestMagicLink, consumeMagicLink, createSession, getUserFromRequest, SESSION_COOKIE } from '@/lib/auth'
 import { updateUserProfile } from '@/lib/users-store'
 import { registerOperator, setOperatorVerified, getOwnedOperator, getOperatorByUser } from '@/lib/operators-store'
-import { createCharter, requestBooking, createPaidBooking, cancelBookingByUser, listBookingsByUser } from '@/lib/charters-store'
+import {
+  createCharter,
+  requestBooking,
+  createPaidBooking,
+  cancelBookingByUser,
+  listBookingsByUser,
+} from '@/lib/charters-store'
 import { updateOperatorProfile } from '@/lib/operators-store'
 import { createMeetup, joinMeetup, leaveMeetupByUser, listRsvpsByUser } from '@/lib/meetups-store'
 import { createReview, listReviewsForOperator, getUserReviewForCharter } from '@/lib/reviews-store'
@@ -10,7 +16,18 @@ import { createReview, listReviewsForOperator, getUserReviewForCharter } from '@
 // No DATABASE_URL in tests → memory backend for every store.
 const g = globalThis as unknown as Record<string, unknown[]>
 beforeEach(() => {
-  for (const k of ['__pescaplusUsers', '__pescaplusTokens', '__pescaplusSessions', '__pescaplusOperators', '__pescaplusCharters', '__pescaplusBookings', '__pescaplusReviews', '__pescaplusMeetups', '__pescaplusRsvps']) g[k] = []
+  for (const k of [
+    '__pescaplusUsers',
+    '__pescaplusTokens',
+    '__pescaplusSessions',
+    '__pescaplusOperators',
+    '__pescaplusCharters',
+    '__pescaplusBookings',
+    '__pescaplusReviews',
+    '__pescaplusMeetups',
+    '__pescaplusRsvps',
+  ])
+    g[k] = []
 })
 
 function tokenFromLink(link: string): string {
@@ -58,9 +75,20 @@ describe('accounts — bookings / operator ownership / reviews', () => {
 
   it('links charter bookings to the account and lists them', async () => {
     const patron = await makeUser('patron@x.es')
-    const op = await registerOperator({ name: 'Paco', email: 'patron@x.es', spotSlug: 'tarifa', licenseRef: 'L1', insuranceRef: 'S1' }, patron.id)
+    const op = await registerOperator(
+      { name: 'Paco', email: 'patron@x.es', spotSlug: 'tarifa', licenseRef: 'L1', insuranceRef: 'S1' },
+      patron.id,
+    )
     await setOperatorVerified(op.id, true)
-    const charter = await createCharter(op.id, op.manageToken, { spotSlug: 'tarifa', dateISO: '2020-01-01', timeStart: '08:00', modality: 'barco', pricePerPerson: 90, maxPlaces: 6, minToConfirm: 1 })
+    const charter = await createCharter(op.id, op.manageToken, {
+      spotSlug: 'tarifa',
+      dateISO: '2020-01-01',
+      timeStart: '08:00',
+      modality: 'barco',
+      pricePerPerson: 90,
+      maxPlaces: 6,
+      minToConfirm: 1,
+    })
 
     const angler = await makeUser('ana@x.es')
     await requestBooking(charter.id, { name: 'Ana', contact: 'ana@x.es', people: 2, userId: angler.id })
@@ -75,7 +103,10 @@ describe('accounts — bookings / operator ownership / reviews', () => {
 
   it('operator is owned by the account that registered it', async () => {
     const patron = await makeUser('dueño@x.es')
-    const op = await registerOperator({ name: 'Dueño', email: 'dueño@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' }, patron.id)
+    const op = await registerOperator(
+      { name: 'Dueño', email: 'dueño@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' },
+      patron.id,
+    )
     const owned = await getOwnedOperator(patron.id)
     expect(owned!.id).toBe(op.id)
     expect(owned!.manageToken).toBe(op.manageToken)
@@ -86,12 +117,29 @@ describe('accounts — bookings / operator ownership / reviews', () => {
 
   it('a customer can review a past charter; the review lists and prefills', async () => {
     const patron = await makeUser('p2@x.es')
-    const op = await registerOperator({ name: 'P2', email: 'p2@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' }, patron.id)
+    const op = await registerOperator(
+      { name: 'P2', email: 'p2@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' },
+      patron.id,
+    )
     await setOperatorVerified(op.id, true)
-    const charter = await createCharter(op.id, op.manageToken, { spotSlug: 'tarifa', dateISO: '2020-05-05', timeStart: '08:00', modality: 'barco', pricePerPerson: 50, maxPlaces: 4, minToConfirm: 1 })
+    const charter = await createCharter(op.id, op.manageToken, {
+      spotSlug: 'tarifa',
+      dateISO: '2020-05-05',
+      timeStart: '08:00',
+      modality: 'barco',
+      pricePerPerson: 50,
+      maxPlaces: 4,
+      minToConfirm: 1,
+    })
     const angler = await makeUser('cliente@x.es')
 
-    const review = await createReview({ operatorId: op.id, charterId: charter.id, authorUserId: angler.id, rating: 5, text: 'Genial' })
+    const review = await createReview({
+      operatorId: op.id,
+      charterId: charter.id,
+      authorUserId: angler.id,
+      rating: 5,
+      text: 'Genial',
+    })
     expect(review.rating).toBe(5)
     // Doble ciego: aún no es pública (ver tests/reviews.test.ts), pero su autora
     // la ve y le sirve de prefill.
@@ -104,7 +152,9 @@ describe('accounts — bookings / operator ownership / reviews', () => {
     expect((await getUserReviewForCharter(charter.id, angler.id))!.rating).toBe(3)
 
     // Valoración fuera de rango.
-    await expect(createReview({ operatorId: op.id, charterId: charter.id, authorUserId: angler.id, rating: 9 })).rejects.toThrow(/1 a 5/)
+    await expect(
+      createReview({ operatorId: op.id, charterId: charter.id, authorUserId: angler.id, rating: 9 }),
+    ).rejects.toThrow(/1 a 5/)
   })
 })
 
@@ -115,9 +165,20 @@ describe('accounts — gestión desde el panel (cancelar / salir / editar ficha)
 
   it('el pescador cancela su reserva sin pagar, pero no una ya pagada', async () => {
     const patron = await makeUser('p@x.es')
-    const op = await registerOperator({ name: 'P', email: 'p@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' }, patron.id)
+    const op = await registerOperator(
+      { name: 'P', email: 'p@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' },
+      patron.id,
+    )
     await setOperatorVerified(op.id, true)
-    const charter = await createCharter(op.id, op.manageToken, { spotSlug: 'tarifa', dateISO: '2030-01-01', timeStart: '08:00', modality: 'barco', pricePerPerson: 40, maxPlaces: 6, minToConfirm: 1 })
+    const charter = await createCharter(op.id, op.manageToken, {
+      spotSlug: 'tarifa',
+      dateISO: '2030-01-01',
+      timeStart: '08:00',
+      modality: 'barco',
+      pricePerPerson: 40,
+      maxPlaces: 6,
+      minToConfirm: 1,
+    })
     const angler = await makeUser('c@x.es')
 
     const b = await requestBooking(charter.id, { name: 'C', contact: 'c@x.es', people: 1, userId: angler.id })
@@ -129,14 +190,29 @@ describe('accounts — gestión desde el panel (cancelar / salir / editar ficha)
     expect(await cancelBookingByUser(b2.id, 'otro')).toBe(false)
 
     // Una reserva pagada no se auto-cancela (reembolso aparte).
-    await createPaidBooking(charter.id, { name: 'C', contact: 'c@x.es', people: 1, userId: angler.id, paymentRef: 'pi_X' })
+    await createPaidBooking(charter.id, {
+      name: 'C',
+      contact: 'c@x.es',
+      people: 1,
+      userId: angler.id,
+      paymentRef: 'pi_X',
+    })
     const paid = (await listBookingsByUser(angler.id)).find((x) => x.booking.status === 'paid')!
     await expect(cancelBookingByUser(paid.booking.id, angler.id)).rejects.toThrow(/pagada/i)
   })
 
   it('el pescador sale de una quedada y libera la plaza (auto-promoción)', async () => {
     await makeUser('h@x.es')
-    const m = await createMeetup({ hostName: 'H', hostContact: 'h@x.es', spotSlug: 'tarifa', dateISO: '2030-02-02', timeStart: '07:00', modality: 'barco', maxPlaces: 1, minToConfirm: 1 })
+    const m = await createMeetup({
+      hostName: 'H',
+      hostContact: 'h@x.es',
+      spotSlug: 'tarifa',
+      dateISO: '2030-02-02',
+      timeStart: '07:00',
+      modality: 'barco',
+      maxPlaces: 1,
+      minToConfirm: 1,
+    })
     const u1 = await makeUser('u1@x.es')
     const u2 = await makeUser('u2@x.es')
     const first = await joinMeetup(m.id, { name: 'U1', contact: 'u1@x.es', places: 1, userId: u1.id })
@@ -153,8 +229,16 @@ describe('accounts — gestión desde el panel (cancelar / salir / editar ficha)
 
   it('el patrón edita su ficha pública (no la licencia)', async () => {
     const patron = await makeUser('p3@x.es')
-    const op = await registerOperator({ name: 'P3', email: 'p3@x.es', spotSlug: 'tarifa', licenseRef: 'L-secreta', insuranceRef: 'S' }, patron.id)
-    const updated = await updateOperatorProfile(op.id, op.manageToken, { businessName: 'Charter del Sur', boatName: 'La Gaviota', capacity: 10, bio: 'Salidas al atún' })
+    const op = await registerOperator(
+      { name: 'P3', email: 'p3@x.es', spotSlug: 'tarifa', licenseRef: 'L-secreta', insuranceRef: 'S' },
+      patron.id,
+    )
+    const updated = await updateOperatorProfile(op.id, op.manageToken, {
+      businessName: 'Charter del Sur',
+      boatName: 'La Gaviota',
+      capacity: 10,
+      bio: 'Salidas al atún',
+    })
     expect(updated!.businessName).toBe('Charter del Sur')
     expect(updated!.capacity).toBe(10)
     expect(updated!.licenseRef).toBe('L-secreta') // intacta

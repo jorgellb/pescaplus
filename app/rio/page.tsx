@@ -31,15 +31,13 @@ export const metadata: Metadata = {
 }
 
 export default function RioPage() {
+  // oxlint-disable-next-line react/purity -- componente de servidor: la fecha se toma una vez por petición, no en cada render del cliente
+  const ahora = new Date()
   const mesActual = Number(
-    // oxlint-disable-next-line react/purity -- componente de servidor: la fecha se toma una vez por petición, no en cada render del cliente
-    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', month: 'numeric' }).format(new Date()),
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', month: 'numeric' }).format(ahora),
   )
 
-  const breadcrumbLd = breadcrumbJsonLd([
-    { name: 'Inicio', url: SITE_URL },
-    { name: 'Agua dulce' },
-  ])
+  const breadcrumbLd = breadcrumbJsonLd([{ name: 'Inicio', url: SITE_URL }, { name: 'Agua dulce' }])
 
   return (
     <Layout>
@@ -48,8 +46,10 @@ export default function RioPage() {
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
           <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-5">
-            <Link href="/" className="hover:text-accent">Inicio</Link> <span className="mx-1">/</span>{' '}
-            <span className="text-ink">Agua dulce</span>
+            <Link href="/" className="hover:text-accent">
+              Inicio
+            </Link>{' '}
+            <span className="mx-1">/</span> <span className="text-ink">Agua dulce</span>
           </nav>
           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">● Río y embalse</p>
           <h1 className="font-display uppercase text-4xl sm:text-5xl md:text-6xl leading-[1.02] text-ink">
@@ -65,23 +65,23 @@ export default function RioPage() {
 
       <section className="max-w-5xl mx-auto px-4 py-10 sm:px-6 space-y-8">
         {/*
-          * El aviso va arriba del todo y no en letra pequeña al final: en agua
-          * dulce la mitad de las especies deportivas son exóticas invasoras, y
-          * devolverlas al agua —lo que cualquier pescador haría por instinto— es
-          * ilegal en varias comunidades. Es la diferencia entre una jornada y una
-          * sanción, así que se dice antes de que nadie coja la caña.
-          */}
+         * El aviso va arriba del todo y no en letra pequeña al final: en agua
+         * dulce la mitad de las especies deportivas son exóticas invasoras, y
+         * devolverlas al agua —lo que cualquier pescador haría por instinto— es
+         * ilegal en varias comunidades. Es la diferencia entre una jornada y una
+         * sanción, así que se dice antes de que nadie coja la caña.
+         */}
         <div className="border border-amber-300 bg-amber-50 rounded-xl p-5">
           <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-amber-900 mb-2">
             Antes de salir: normativa
           </p>
           <p className="text-[15px] text-amber-950 leading-relaxed">
-            En agua dulce la norma cambia por <strong>comunidad autónoma</strong>, por río y por temporada, mucho más que
-            en el mar. Varias de las especies de esta lista —black bass, lucio, lucioperca, siluro, perca sol— están
-            catalogadas como <strong>exóticas invasoras</strong> por el Real Decreto 630/2013: su suelta está prohibida y
-            algunas comunidades obligan a sacrificar los ejemplares capturados en lugar de devolverlos. Otras, como la{' '}
-            <strong>anguila</strong>, están en peligro crítico y su pesca está prohibida o muy restringida. Cada ficha lo
-            avisa, pero la orden anual de tu comunidad manda siempre sobre lo que leas aquí.
+            En agua dulce la norma cambia por <strong>comunidad autónoma</strong>, por río y por temporada, mucho más
+            que en el mar. Varias de las especies de esta lista —black bass, lucio, lucioperca, siluro, perca sol— están
+            catalogadas como <strong>exóticas invasoras</strong> por el Real Decreto 630/2013: su suelta está prohibida
+            y algunas comunidades obligan a sacrificar los ejemplares capturados en lugar de devolverlos. Otras, como la{' '}
+            <strong>anguila</strong>, están en peligro crítico y su pesca está prohibida o muy restringida. Cada ficha
+            lo avisa, pero la orden anual de tu comunidad manda siempre sobre lo que leas aquí.
           </p>
         </div>
 
@@ -113,7 +113,9 @@ export default function RioPage() {
                      * altura y se ve de un vistazo cuáles faltan por ilustrar.
                      */
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-ink/60">
-                      <span className="text-3xl" aria-hidden>{sp.emoji}</span>
+                      <span className="text-3xl" aria-hidden>
+                        {sp.emoji}
+                      </span>
                       <span className="font-mono text-[10px] uppercase tracking-widest">Foto pendiente</span>
                     </div>
                   )}
@@ -140,9 +142,7 @@ export default function RioPage() {
                       </span>
                     ))}
                   </div>
-                  <p className="font-mono text-[11px] uppercase tracking-widest text-accent">
-                    Pesca {deSpecies(sp)} →
-                  </p>
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-accent">Pesca {deSpecies(sp)} →</p>
                 </div>
               </Link>
             )

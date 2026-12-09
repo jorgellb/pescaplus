@@ -75,7 +75,9 @@ export default function CurvaMarea({
   const delDia = extremes.filter((e) => e.time >= inicio && e.time <= fin)
   const hAhora = tideHeightAt(extremes, ahora)
   const hora = (t: number) =>
-    new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(new Date(t))
+    new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(
+      new Date(t),
+    )
 
   return (
     <figure className="border border-ink/[0.07] rounded-xl bg-paper p-4 overflow-hidden">
@@ -84,23 +86,43 @@ export default function CurvaMarea({
       </figcaption>
 
       <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${ANCHO} ${ALTO}`} className="w-full h-auto min-w-[420px]"
-             role="img"
-             aria-label={`Curva de marea del día. ${delDia.map((e) => `${e.type === 'alta' ? 'Pleamar' : 'Bajamar'} a las ${hora(e.time)} con ${e.height.toFixed(2)} metros`).join('. ')}`}>
+        <svg
+          viewBox={`0 0 ${ANCHO} ${ALTO}`}
+          className="w-full h-auto min-w-[420px]"
+          role="img"
+          aria-label={`Curva de marea del día. ${delDia.map((e) => `${e.type === 'alta' ? 'Pleamar' : 'Bajamar'} a las ${hora(e.time)} con ${e.height.toFixed(2)} metros`).join('. ')}`}
+        >
           {/* Rejilla recesiva: cada 6 h, para orientarse sin competir con la curva */}
           {[0, 6, 12, 18, 24].map((h) => (
             <g key={h}>
-              <line x1={x(inicio + h * 3600_000)} y1={PAD_Y - 6} x2={x(inicio + h * 3600_000)} y2={ALTO - PAD_Y}
-                    className="stroke-ink/10" strokeWidth="1" />
-              <text x={x(inicio + h * 3600_000)} y={ALTO - 8} textAnchor="middle"
-                    className="fill-ink/50 font-mono" style={{ fontSize: 11 }}>
+              <line
+                x1={x(inicio + h * 3600_000)}
+                y1={PAD_Y - 6}
+                x2={x(inicio + h * 3600_000)}
+                y2={ALTO - PAD_Y}
+                className="stroke-ink/10"
+                strokeWidth="1"
+              />
+              <text
+                x={x(inicio + h * 3600_000)}
+                y={ALTO - 8}
+                textAnchor="middle"
+                className="fill-ink/50 font-mono"
+                style={{ fontSize: 11 }}
+              >
                 {String(h).padStart(2, '0')}h
               </text>
             </g>
           ))}
 
           <path d={area} className="fill-accent/10" />
-          <path d={d} className="stroke-accent fill-none" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          <path
+            d={d}
+            className="stroke-accent fill-none"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
 
           {/* Pleamares y bajamares, etiquetadas directamente */}
           {delDia.map((e) => {
@@ -110,12 +132,22 @@ export default function CurvaMarea({
             return (
               <g key={e.time}>
                 <circle cx={ex} cy={ey} r="4.5" className="fill-paper stroke-accent" strokeWidth="2" />
-                <text x={ex} y={alta ? ey - 12 : ey + 20} textAnchor="middle"
-                      className="fill-ink font-mono font-bold" style={{ fontSize: 11 }}>
+                <text
+                  x={ex}
+                  y={alta ? ey - 12 : ey + 20}
+                  textAnchor="middle"
+                  className="fill-ink font-mono font-bold"
+                  style={{ fontSize: 11 }}
+                >
                   {hora(e.time)}
                 </text>
-                <text x={ex} y={alta ? ey - 24 : ey + 32} textAnchor="middle"
-                      className="fill-ink/60 font-mono" style={{ fontSize: 10 }}>
+                <text
+                  x={ex}
+                  y={alta ? ey - 24 : ey + 32}
+                  textAnchor="middle"
+                  className="fill-ink/60 font-mono"
+                  style={{ fontSize: 10 }}
+                >
                   {e.height.toFixed(2)} m
                 </text>
               </g>
@@ -125,11 +157,23 @@ export default function CurvaMarea({
           {/* Ahora: la línea que responde a la pregunta de verdad */}
           {hAhora != null && ahora >= inicio && ahora <= fin && (
             <g>
-              <line x1={x(ahora)} y1={PAD_Y - 6} x2={x(ahora)} y2={ALTO - PAD_Y}
-                    className="stroke-ink/45" strokeWidth="1.5" strokeDasharray="4 3" />
+              <line
+                x1={x(ahora)}
+                y1={PAD_Y - 6}
+                x2={x(ahora)}
+                y2={ALTO - PAD_Y}
+                className="stroke-ink/45"
+                strokeWidth="1.5"
+                strokeDasharray="4 3"
+              />
               <circle cx={x(ahora)} cy={y(hAhora)} r="5" className="fill-ink stroke-paper" strokeWidth="2" />
-              <text x={x(ahora)} y={PAD_Y - 12} textAnchor="middle"
-                    className="fill-ink font-mono font-bold" style={{ fontSize: 11 }}>
+              <text
+                x={x(ahora)}
+                y={PAD_Y - 12}
+                textAnchor="middle"
+                className="fill-ink font-mono font-bold"
+                style={{ fontSize: 11 }}
+              >
                 ahora · {hAhora.toFixed(2)} m
               </text>
             </g>
@@ -138,16 +182,16 @@ export default function CurvaMarea({
       </div>
 
       {/*
-        * La lectura hora a hora, en números.
-        *
-        * La curva enseña la FORMA y esta tira da el DATO: a las 07:00 hay 2,14 m
-        * y está subiendo. Son dos preguntas distintas —«cómo va el día» y «qué
-        * altura hay a la hora a la que puedo ir»— y la segunda no se responde
-        * mirando un trazo, hay que leerla.
-        *
-        * Se marca la hora actual y se separa el sentido con una flecha, porque
-        * para pescar importa tanto la altura como si sube o baja.
-        */}
+       * La lectura hora a hora, en números.
+       *
+       * La curva enseña la FORMA y esta tira da el DATO: a las 07:00 hay 2,14 m
+       * y está subiendo. Son dos preguntas distintas —«cómo va el día» y «qué
+       * altura hay a la hora a la que puedo ir»— y la segunda no se responde
+       * mirando un trazo, hay que leerla.
+       *
+       * Se marca la hora actual y se separa el sentido con una flecha, porque
+       * para pescar importa tanto la altura como si sube o baja.
+       */}
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[560px] border-collapse">
           <caption className="sr-only">Altura de la marea hora a hora</caption>

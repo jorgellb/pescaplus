@@ -77,9 +77,25 @@ export async function findOrCreateUserByEmail(rawEmail: string): Promise<User> {
     }
   }
   const existing = mem().find((u) => u.email === email)
-  if (existing) { existing.emailVerified = true; return { ...existing } }
+  if (existing) {
+    existing.emailVerified = true
+    return { ...existing }
+  }
   const now = Date.now()
-  const user: StoredUser = { id: `usr-${now}-${Math.random().toString(36).slice(2, 8)}`, email, name: '', phone: '', phoneVerified: false, bio: '', avatar, emailVerified: true, avgRating: 0, reviewCount: 0, createdAt: now, updatedAt: now }
+  const user: StoredUser = {
+    id: `usr-${now}-${Math.random().toString(36).slice(2, 8)}`,
+    email,
+    name: '',
+    phone: '',
+    phoneVerified: false,
+    bio: '',
+    avatar,
+    emailVerified: true,
+    avgRating: 0,
+    reviewCount: 0,
+    createdAt: now,
+    updatedAt: now,
+  }
   mem().unshift(user)
   return { ...user }
 }
@@ -152,7 +168,8 @@ export async function adminCreateUser(input: AdminUserCreateInput): Promise<User
   const name = (input.name ?? '').trim().slice(0, 80)
   const phone = (input.phone ?? '').trim().slice(0, 40)
   const bio = (input.bio ?? '').trim().slice(0, 600)
-  const avatar = input.avatar && AVATARS.includes(input.avatar) ? input.avatar : AVATARS[Math.floor(Math.random() * AVATARS.length)]
+  const avatar =
+    input.avatar && AVATARS.includes(input.avatar) ? input.avatar : AVATARS[Math.floor(Math.random() * AVATARS.length)]
 
   if (isDatabaseConfigured()) {
     const { prisma } = await import('@/lib/prisma')
@@ -169,7 +186,20 @@ export async function adminCreateUser(input: AdminUserCreateInput): Promise<User
   }
   if (mem().some((u) => u.email === email)) throw new Error('Ya existe una cuenta con ese email.')
   const now = Date.now()
-  const user: StoredUser = { id: `usr-${now}-${Math.random().toString(36).slice(2, 8)}`, email, name, phone, phoneVerified: false, bio, avatar, emailVerified: true, avgRating: 0, reviewCount: 0, createdAt: now, updatedAt: now }
+  const user: StoredUser = {
+    id: `usr-${now}-${Math.random().toString(36).slice(2, 8)}`,
+    email,
+    name,
+    phone,
+    phoneVerified: false,
+    bio,
+    avatar,
+    emailVerified: true,
+    avgRating: 0,
+    reviewCount: 0,
+    createdAt: now,
+    updatedAt: now,
+  }
   mem().unshift(user)
   return { ...user }
 }
@@ -186,7 +216,10 @@ export async function adminListUsers(limit = 500): Promise<User[]> {
       return []
     }
   }
-  return mem().slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, limit)
+  return mem()
+    .slice()
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, limit)
 }
 
 /**

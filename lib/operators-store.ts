@@ -72,7 +72,8 @@ export interface OperatorWithToken extends Operator {
   manageToken: string
 }
 
-const WRITE_FAIL = 'La base de datos no está disponible ahora mismo; el cambio no se ha guardado. Inténtalo de nuevo en unos minutos.'
+const WRITE_FAIL =
+  'La base de datos no está disponible ahora mismo; el cambio no se ha guardado. Inténtalo de nuevo en unos minutos.'
 
 function token(): string {
   return secureToken('op_')
@@ -139,7 +140,7 @@ function rowToOperator(row: any): Operator {
     insuranceRef: row.insuranceRef ?? '',
     bio: row.bio ?? '',
     verified: row.verified,
-    verifiedAt: row.verifiedAt instanceof Date ? row.verifiedAt.getTime() : row.verifiedAt ?? null,
+    verifiedAt: row.verifiedAt instanceof Date ? row.verifiedAt.getTime() : (row.verifiedAt ?? null),
     stripeAccountId: row.stripeAccountId ?? '',
     stripeReady: row.stripeReady ?? false,
     avgRating: row.avgRating ?? 0,
@@ -164,11 +165,29 @@ export async function registerOperator(input: OperatorInput, userId?: string | n
     }
   }
   const stored: StoredOperator = {
-    id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, ...data,
-    marina: '', boatLength: null, boatBeam: null, boatEngineHp: null, boatMaxSpeedKn: null, boatYear: null,
-    crewSize: 1, photos: [], navigation: [], safety: [], amenities: [], gear: [],
-    verified: false, verifiedAt: null, stripeAccountId: '', stripeReady: false,
-    avgRating: 0, reviewCount: 0, userId: owner, createdAt: Date.now(), manageToken,
+    id: `mem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    ...data,
+    marina: '',
+    boatLength: null,
+    boatBeam: null,
+    boatEngineHp: null,
+    boatMaxSpeedKn: null,
+    boatYear: null,
+    crewSize: 1,
+    photos: [],
+    navigation: [],
+    safety: [],
+    amenities: [],
+    gear: [],
+    verified: false,
+    verifiedAt: null,
+    stripeAccountId: '',
+    stripeReady: false,
+    avgRating: 0,
+    reviewCount: 0,
+    userId: owner,
+    createdAt: Date.now(),
+    manageToken,
   }
   mem().unshift(stored)
   return { ...stored }
@@ -207,7 +226,11 @@ function spec(v: unknown, min: number, max: number, decimals = 0): number | null
 }
 
 /** Owner edits their public patrón profile (not licence/insurance/verification). */
-export async function updateOperatorProfile(operatorId: string, manageToken: string, input: OperatorProfileInput): Promise<Operator | null> {
+export async function updateOperatorProfile(
+  operatorId: string,
+  manageToken: string,
+  input: OperatorProfileInput,
+): Promise<Operator | null> {
   const op = await getOperatorByToken(operatorId, manageToken)
   if (!op) return null
   const data: Record<string, unknown> = {}
@@ -216,7 +239,8 @@ export async function updateOperatorProfile(operatorId: string, manageToken: str
   if (input.phone !== undefined) data.phone = String(input.phone).trim().slice(0, 40)
   if (input.boatName !== undefined) data.boatName = String(input.boatName).trim().slice(0, 80)
   if (input.boatType !== undefined) data.boatType = String(input.boatType).trim().slice(0, 80)
-  if (input.capacity !== undefined) data.capacity = Math.min(50, Math.max(1, Math.round(Number(input.capacity) || op.capacity)))
+  if (input.capacity !== undefined)
+    data.capacity = Math.min(50, Math.max(1, Math.round(Number(input.capacity) || op.capacity)))
   if (input.bio !== undefined) data.bio = String(input.bio).trim().slice(0, 800)
   if (input.marina !== undefined) data.marina = String(input.marina).trim().slice(0, 160)
   if (input.boatLength !== undefined) data.boatLength = spec(input.boatLength, 2, 60, 2)
@@ -276,7 +300,9 @@ export async function claimOperatorByEmail(email: string, userId: string): Promi
       const { prisma } = await import('@/lib/prisma')
       // No pisar cuentas ya vinculadas ni robar operadores de otro usuario.
       await prisma.operator.updateMany({ where: { email: norm, userId: null }, data: { userId } })
-    } catch (error) { console.warn('Operator claim-by-email failed:', error) }
+    } catch (error) {
+      console.warn('Operator claim-by-email failed:', error)
+    }
     return
   }
   const o = mem().find((x) => x.email === norm && !x.userId)
@@ -300,7 +326,11 @@ export async function getOwnedOperator(userId: string): Promise<OperatorWithToke
 }
 
 /** Link an existing (token-managed) operator to a user account. */
-export async function linkOperatorToUser(operatorId: string, manageToken: string, userId: string): Promise<Operator | null> {
+export async function linkOperatorToUser(
+  operatorId: string,
+  manageToken: string,
+  userId: string,
+): Promise<Operator | null> {
   const op = await getOperatorByToken(operatorId, manageToken)
   if (!op) return null
   if (op.userId && op.userId !== userId) return null // ya vinculado a otra cuenta
@@ -462,7 +492,12 @@ export async function adminUpdateOperator(id: string, input: AdminOperatorUpdate
   if (isDatabaseConfigured()) {
     const { prisma } = await import('@/lib/prisma')
     try {
-      const dbData = { ...data, ...(input.verified !== undefined ? { verified: input.verified, verifiedAt: input.verified ? new Date() : null } : {}) }
+      const dbData = {
+        ...data,
+        ...(input.verified !== undefined
+          ? { verified: input.verified, verifiedAt: input.verified ? new Date() : null }
+          : {}),
+      }
       if (Object.keys(dbData).length === 0) return getOperator(id)
       const row = await prisma.operator.update({ where: { id }, data: dbData })
       return rowToOperator(row)
@@ -474,7 +509,10 @@ export async function adminUpdateOperator(id: string, input: AdminOperatorUpdate
   const stored = mem().find((o) => o.id === id)
   if (!stored) return null
   Object.assign(stored, data)
-  if (input.verified !== undefined) { stored.verified = input.verified; stored.verifiedAt = input.verified ? Date.now() : null }
+  if (input.verified !== undefined) {
+    stored.verified = input.verified
+    stored.verifiedAt = input.verified ? Date.now() : null
+  }
   return { ...stored }
 }
 
@@ -561,7 +599,13 @@ export async function adminListOperatorsPage(opts: AdminOperatorListOpts = {}): 
   let all = mem().slice()
   if (q) {
     const needle = q.toLowerCase()
-    all = all.filter((o) => o.name.toLowerCase().includes(needle) || o.businessName.toLowerCase().includes(needle) || o.email.toLowerCase().includes(needle) || o.spotSlug.toLowerCase().includes(needle))
+    all = all.filter(
+      (o) =>
+        o.name.toLowerCase().includes(needle) ||
+        o.businessName.toLowerCase().includes(needle) ||
+        o.email.toLowerCase().includes(needle) ||
+        o.spotSlug.toLowerCase().includes(needle),
+    )
   }
   if (opts.verified !== undefined) all = all.filter((o) => o.verified === opts.verified)
   const total = all.length

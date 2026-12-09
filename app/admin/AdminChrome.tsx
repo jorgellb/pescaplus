@@ -111,7 +111,8 @@ export default function AdminChrome({
 
       {usingDefaultPassword && (
         <div className="bg-amber-500/10 border-b border-amber-500/20 text-amber-300 text-xs text-center py-2 px-4 inline-flex items-center justify-center gap-1.5 w-full">
-          <Icon name="warning" className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />Estás usando la contraseña de administración por defecto. Define{' '}
+          <Icon name="warning" className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+          Estás usando la contraseña de administración por defecto. Define{' '}
           <code className="font-mono font-bold">ADMIN_PASSWORD</code> antes de desplegar en producción.
         </div>
       )}

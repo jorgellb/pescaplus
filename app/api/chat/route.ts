@@ -71,10 +71,7 @@ export async function POST(request: NextRequest): Promise<Response> {
 
     const parsed = chatRequestSchema.safeParse(await request.json())
     if (!parsed.success) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid request payload' },
-        { status: 400 },
-      )
+      return NextResponse.json({ success: false, error: 'Invalid request payload' }, { status: 400 })
     }
 
     const { messages, typeFishing, stream } = parsed.data
@@ -110,10 +107,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     return NextResponse.json({ success: true, response, products: toRefs(relevant) })
   } catch (error) {
     console.error('Error in chat route:', error)
-    return NextResponse.json(
-      { success: false, error: 'Error processing chat' },
-      { status: 500 },
-    )
+    return NextResponse.json({ success: false, error: 'Error processing chat' }, { status: 500 })
   }
 }
 
@@ -121,7 +115,10 @@ export async function GET(request: NextRequest): Promise<NextResponse<ChatApiRes
   try {
     const limit = rateLimit(`chat:${clientIp(request)}`, 20, 60_000)
     if (!limit.ok) {
-      return NextResponse.json({ success: false, error: 'Demasiadas solicitudes. Inténtalo en un momento.' }, { status: 429 })
+      return NextResponse.json(
+        { success: false, error: 'Demasiadas solicitudes. Inténtalo en un momento.' },
+        { status: 429 },
+      )
     }
 
     const typeFishing = new URL(request.url).searchParams.get('typeFishing') || 'general'
@@ -134,9 +131,6 @@ export async function GET(request: NextRequest): Promise<NextResponse<ChatApiRes
     return NextResponse.json({ success: true, response, products: toRefs(relevant) })
   } catch (error) {
     console.error('Error in chat GET route:', error)
-    return NextResponse.json(
-      { success: false, error: 'Error processing chat' },
-      { status: 500 },
-    )
+    return NextResponse.json({ success: false, error: 'Error processing chat' }, { status: 500 })
   }
 }

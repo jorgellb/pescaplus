@@ -42,15 +42,22 @@ export default function ProductCard({
         </span>
         {videoUrl && !soldOut && (
           <div className="absolute top-2.5 right-2.5 z-20 pointer-events-none">
-            <span className="bg-paper/90 text-ink text-[10px] font-semibold px-2 py-1 rounded-full shadow-sm backdrop-blur-sm">▶ Vídeo</span>
+            <span className="bg-paper/90 text-ink text-[10px] font-semibold px-2 py-1 rounded-full shadow-sm backdrop-blur-sm">
+              ▶ Vídeo
+            </span>
           </div>
         )}
         {soldOut && (
           <div className="absolute top-2.5 right-2.5 z-20 pointer-events-none">
-            <span className="bg-ink/85 text-paper text-[10px] font-semibold st px-2 py-1 rounded-full backdrop-blur-sm">Agotado</span>
+            <span className="bg-ink/85 text-paper text-[10px] font-semibold st px-2 py-1 rounded-full backdrop-blur-sm">
+              Agotado
+            </span>
           </div>
         )}
-        <FavoriteButton product={{ id, title, price, currency, imageUrl: src }} className="absolute bottom-2.5 right-2.5 z-20 shadow-sm" />
+        <FavoriteButton
+          product={{ id, title, price, currency, imageUrl: src }}
+          className="absolute bottom-2.5 right-2.5 z-20 shadow-sm"
+        />
       </div>
 
       {/* Details */}
@@ -69,7 +76,8 @@ export default function ProductCard({
 
         <div className="mt-3 flex items-center justify-between gap-2 pt-3 border-t border-ink/10">
           <span className="font-display text-[26px] leading-none text-ink self-center">
-            {price.toFixed(2)}<span className="text-sm align-top">{currency === 'EUR' ? '€' : ` ${currency}`}</span>
+            {price.toFixed(2)}
+            <span className="text-sm align-top">{currency === 'EUR' ? '€' : ` ${currency}`}</span>
           </span>
           {soldOut ? (
             <Link

@@ -11,7 +11,7 @@ explica qué medir después.
 minutos y sirve sin despeinarse.
 
 - La idea inicial era ARM (VM.Standard.A1.Flex), pero **la capacidad gratuita de
-  ARM en OCI se agota constantemente** — la consola responde *«Out of capacity»*
+  ARM en OCI se agota constantemente** — la consola responde _«Out of capacity»_
   una y otra vez. No es un error del usuario. Si se quiere ARM, hay que insistir
   cambiando de dominio de disponibilidad o probar a otras horas; x86 se consigue
   al primer intento y para esta carga da igual.
@@ -30,6 +30,7 @@ sudo sysctl -w vm.swappiness=10 && echo 'vm.swappiness=10' | sudo tee -a /etc/sy
 ```
 
 **Red — el error clásico:** OCI bloquea por partida doble.
+
 1. En la consola: VCN → Security List → abrir 80 y 443 de entrada.
 2. **Dentro de la máquina**, Ubuntu trae iptables cerrado igualmente:
    ```bash
@@ -45,9 +46,11 @@ sudo sysctl -w vm.swappiness=10 && echo 'vm.swappiness=10' | sudo tee -a /etc/sy
    cayendo a TCP. Funciona, pero perdiendo tiempo en cada visita.
 
    Se comprueba en un segundo:
+
    ```bash
    curl --http3-only -s -o /dev/null -w "%{http_code} %{http_version}\n" https://pescaplus.es/
    ```
+
    `200 3` es correcto; `000` significa que UDP 443 está cerrado. Entonces, o se
    abre en la Security List, o hay que quitar `--entrypoints.https.http3` del
    proxy para dejar de anunciar algo que no funciona.
@@ -61,6 +64,7 @@ curl -fsSL https://coolify.io/install.sh | sudo bash
 Entra en `http://IP:8000`, crea la cuenta y añade el repositorio de GitHub.
 
 **Configuración del recurso:**
+
 - Tipo: **Dockerfile** (está en la raíz del repo).
 - Puerto expuesto: **3000**.
 - Health check: **`/api/salud`** — devuelve el estado del proceso y, aparte, si
@@ -70,7 +74,7 @@ Entra en `http://IP:8000`, crea la cuenta y añade el repositorio de GitHub.
 
 ## 3. Variables de entorno
 
-Todas en Coolify (pestaña *Environment Variables*). La lista completa y
+Todas en Coolify (pestaña _Environment Variables_). La lista completa y
 comentada está en `.env.example`.
 
 > ⚠️ **`DATABASE_URL` y `DATABASE_CA_CERT` hay que marcarlas también como
@@ -109,14 +113,14 @@ comentada está en `.env.example`.
 
 Las que **no pueden faltar**:
 
-| Variable | Por qué |
-|---|---|
-| `DATABASE_URL` | Sin ella la tienda sirve el catálogo semilla de 84 productos como si fuera el real. Ya pasó. |
-| `DATABASE_CA_CERT` | Verifica el certificado de Aiven. Sin ella conecta igual, pero sin verificar. |
-| `NEXT_PUBLIC_APP_URL` | `https://pescaplus.es`. Alimenta sitemap, metadatos y enlaces de los correos. |
-| `ADMIN_PASSWORD` | Sin ella queda la de desarrollo. |
-| `ADMIN_SESSION_SECRET` | Firma la sesión del panel. |
-| `CRON_SECRET` | Protege `/api/cron/*`. Sin ella esas rutas devuelven 401. |
+| Variable                                                 | Por qué                                                                                                            |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                                           | Sin ella la tienda sirve el catálogo semilla de 84 productos como si fuera el real. Ya pasó.                       |
+| `DATABASE_CA_CERT`                                       | Verifica el certificado de Aiven. Sin ella conecta igual, pero sin verificar.                                      |
+| `NEXT_PUBLIC_APP_URL`                                    | `https://pescaplus.es`. Alimenta sitemap, metadatos y enlaces de los correos.                                      |
+| `ADMIN_PASSWORD`                                         | Sin ella queda la de desarrollo.                                                                                   |
+| `ADMIN_SESSION_SECRET`                                   | Firma la sesión del panel.                                                                                         |
+| `CRON_SECRET`                                            | Protege `/api/cron/*`. Sin ella esas rutas devuelven 401.                                                          |
 | `GROQ_API_KEY` · `NVIDIA_API_KEY` · `OPENROUTER_API_KEY` | Tres cupos diarios independientes. Con los tres, el pulido SEO recorre el catálogo entero; con uno solo se planta. |
 
 ## 3 bis. El volumen de las fotos (si falta, se pierden)
@@ -124,7 +128,7 @@ Las que **no pueden faltar**:
 Las fotos de los barcos ya **no** van a Vercel Blob: se guardan en el disco de la
 máquina. Con eso desaparece la última atadura con Vercel.
 
-En Coolify → *Storages*, monta un volumen persistente en:
+En Coolify → _Storages_, monta un volumen persistente en:
 
 ```
 /app/datos/fotos
@@ -134,10 +138,10 @@ En Coolify → *Storages*, monta un volumen persistente en:
 despliegue se las lleva por delante — sin dar ningún error.** Por eso
 `/api/salud` publica el estado del almacenamiento:
 
-| Valor | Qué significa |
-|---|---|
-| `"fotos":"ok"` | volumen montado, las fotos sobreviven |
-| `"fotos":"efimero"` | **se puede escribir, pero se perderá en el próximo despliegue** |
+| Valor                     | Qué significa                                                                     |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| `"fotos":"ok"`            | volumen montado, las fotos sobreviven                                             |
+| `"fotos":"efimero"`       | **se puede escribir, pero se perderá en el próximo despliegue**                   |
 | `"fotos":"no-escribible"` | no hay dónde guardar; la subida se desactiva sola y el patrón puede pegar una URL |
 
 Se detecta comparando el dispositivo de la carpeta con el de la raíz: un volumen
@@ -153,14 +157,14 @@ Next guarda el resultado en `.next/cache/images` y a partir de ahí sirve en 0,1
 (`x-nextjs-cache: HIT`). El problema es que esa carpeta vive **dentro** del
 contenedor: cada despliegue la borra y el primer visitante vuelve a pagarlo todo.
 
-En Coolify → *Storages* → **Volume Mount** (no *Directory Mount*), destino:
+En Coolify → _Storages_ → **Volume Mount** (no _Directory Mount_), destino:
 
 ```
 /app/.next/cache/images
 ```
 
-El *Source* lo rellena Coolify solo. Tiene que ser **Volume Mount**: un
-*Directory Mount* llega como `root:root` y el usuario `nextjs` del contenedor no
+El _Source_ lo rellena Coolify solo. Tiene que ser **Volume Mount**: un
+_Directory Mount_ llega como `root:root` y el usuario `nextjs` del contenedor no
 podría escribir.
 
 El Dockerfile crea esa carpeta con `chown nextjs:nodejs` **antes** de `USER
@@ -170,10 +174,10 @@ el punto de montaje como root. Existiendo antes, el volumen hereda el dueño.
 
 Después de montarlo y redesplegar, se comprueba en `/api/salud`:
 
-| Valor | Qué significa |
-|---|---|
-| `"imagenes":"ok"` | volumen montado; la conversión se paga una vez por foto |
-| `"imagenes":"efimero"` | **no hay volumen**: cada despliegue borra la caché |
+| Valor                        | Qué significa                                             |
+| ---------------------------- | --------------------------------------------------------- |
+| `"imagenes":"ok"`            | volumen montado; la conversión se paga una vez por foto   |
+| `"imagenes":"efimero"`       | **no hay volumen**: cada despliegue borra la caché        |
 | `"imagenes":"no-escribible"` | el volumen quedó como root; se reconvierte en CADA visita |
 
 Ojo con el tercero: es peor que no montar nada, y no da ningún error visible.
@@ -188,12 +192,12 @@ se clava por URL y la vieja seguiría sirviéndose.
 ## 4. Los crons (esto NO se migra solo)
 
 En Vercel los declaraba `vercel.json`. **Fuera de Vercel ese fichero no hace
-nada**: hay que recrearlos en Coolify → *Scheduled Tasks*.
+nada**: hay que recrearlos en Coolify → _Scheduled Tasks_.
 
-| Cuándo | Qué | Cron |
-|---|---|---|
-| Lunes 04:00 | `/api/cron/refresh` — repasa precios y enlaces de AliExpress | `0 4 * * 1` |
-| Diario 05:00 | `/api/cron/diario` — verificación + alertas por email | `0 5 * * *` |
+| Cuándo       | Qué                                                          | Cron        |
+| ------------ | ------------------------------------------------------------ | ----------- |
+| Lunes 04:00  | `/api/cron/refresh` — repasa precios y enlaces de AliExpress | `0 4 * * 1` |
+| Diario 05:00 | `/api/cron/diario` — verificación + alertas por email        | `0 5 * * *` |
 
 Comando de cada tarea:
 
@@ -226,7 +230,7 @@ En `/admin/ajustes` la fila «Asistente IA» dice qué proveedores hay
 configurados. Deben aparecer los tres.
 
 **Y el service worker: hay que subirle el número de versión.** Al cambiar de
-alojamiento el sitio se reconstruye entero y *todos* los ficheros de
+alojamiento el sitio se reconstruye entero y _todos_ los ficheros de
 `/_next/static` cambian de nombre, así que quien ya había visitado la web se
 queda con una copia guardada que pide ficheros inexistentes: **salen los menús y
 no sale ni el cuerpo ni las imágenes**. Y no da ningún error — la web parece

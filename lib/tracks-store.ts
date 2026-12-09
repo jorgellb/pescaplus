@@ -1,8 +1,5 @@
 import { isDatabaseConfigured } from '@/lib/products-store'
-import {
-  decimate, trackDistance, trackDuration,
-  type Track, type TrackPoint, type Visibility,
-} from '@/lib/track-types'
+import { decimate, trackDistance, trackDuration, type Track, type TrackPoint, type Visibility } from '@/lib/track-types'
 
 /**
  * Rutas grabadas con el GPS.
@@ -21,7 +18,9 @@ const WRITE_FAIL = 'No se ha podido guardar la ruta. Inténtalo de nuevo en unos
 
 interface Stored extends Track {}
 const g = globalThis as unknown as { __pescaplusTracks?: Stored[] }
-function mem(): Stored[] { return (g.__pescaplusTracks ??= []) }
+function mem(): Stored[] {
+  return (g.__pescaplusTracks ??= [])
+}
 
 function rowTo(row: any): Track {
   const points = Array.isArray(row.points) ? (row.points as TrackPoint[]) : []
@@ -54,8 +53,12 @@ export function validateTrack(input: TrackInput): string | null {
     return 'La ruta no tiene puntos suficientes para guardarse.'
   }
   const malo = input.points.find(
-    (p) => !Number.isFinite(p.lat) || !Number.isFinite(p.lon)
-      || Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180 || !Number.isFinite(p.t),
+    (p) =>
+      !Number.isFinite(p.lat) ||
+      !Number.isFinite(p.lon) ||
+      Math.abs(p.lat) > 90 ||
+      Math.abs(p.lon) > 180 ||
+      !Number.isFinite(p.t),
   )
   if (malo) return 'La ruta contiene posiciones no válidas.'
   return null
@@ -73,7 +76,8 @@ function clean(input: TrackInput) {
         ...(p.acc != null && Number.isFinite(p.acc) ? { acc: Math.round(p.acc) } : {}),
         ...(p.spd != null && Number.isFinite(p.spd) ? { spd: Math.round(p.spd * 10) / 10 } : {}),
         ...(p.depthM != null && Number.isFinite(p.depthM) && p.depthM > 0
-          ? { depthM: Math.round(p.depthM * 100) / 100 } : {}),
+          ? { depthM: Math.round(p.depthM * 100) / 100 }
+          : {}),
       }))
       .sort((a, b) => a.t - b.t),
   )
@@ -111,7 +115,11 @@ export async function createTrack(userId: string, input: TrackInput): Promise<Tr
   const now = Date.now()
   const t: Stored = {
     id: `tr-${now}-${Math.random().toString(36).slice(2, 8)}`,
-    userId, ...data, startedAt: data.startedAt.getTime(), createdAt: now, updatedAt: now,
+    userId,
+    ...data,
+    startedAt: data.startedAt.getTime(),
+    createdAt: now,
+    updatedAt: now,
   }
   mem().unshift(t)
   return { ...t }
@@ -138,7 +146,9 @@ export async function listTracks(userId: string, withPoints = false): Promise<Tr
       return []
     }
   }
-  return mem().filter((t) => t.userId === userId).map((t) => ({ ...t, points: withPoints ? t.points : [] }))
+  return mem()
+    .filter((t) => t.userId === userId)
+    .map((t) => ({ ...t, points: withPoints ? t.points : [] }))
 }
 
 /** Una ruta, solo si es suya. Devuelve null en cualquier otro caso. */

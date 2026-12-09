@@ -1,5 +1,11 @@
 import { isDatabaseConfigured } from '@/lib/products-store'
-import { WAYPOINT_TYPES, type Waypoint, type WaypointType, type WaypointInput, type Visibility } from '@/lib/waypoint-types'
+import {
+  WAYPOINT_TYPES,
+  type Waypoint,
+  type WaypointType,
+  type WaypointInput,
+  type Visibility,
+} from '@/lib/waypoint-types'
 
 /**
  * Personal chart marks.
@@ -24,7 +30,9 @@ const TYPES = new Set(WAYPOINT_TYPES.map((t) => t.id))
 
 interface Stored extends Waypoint {}
 const g = globalThis as unknown as { __pescaplusWaypoints?: Stored[] }
-function mem(): Stored[] { return (g.__pescaplusWaypoints ??= []) }
+function mem(): Stored[] {
+  return (g.__pescaplusWaypoints ??= [])
+}
 
 function rowTo(row: any): Waypoint {
   return {
@@ -83,7 +91,13 @@ export async function createWaypoint(userId: string, input: WaypointInput): Prom
     }
   }
   const now = Date.now()
-  const wp: Stored = { id: `wp-${now}-${Math.random().toString(36).slice(2, 8)}`, userId, ...data, createdAt: now, updatedAt: now }
+  const wp: Stored = {
+    id: `wp-${now}-${Math.random().toString(36).slice(2, 8)}`,
+    userId,
+    ...data,
+    createdAt: now,
+    updatedAt: now,
+  }
   mem().unshift(wp)
   return { ...wp }
 }
@@ -101,7 +115,9 @@ export async function listWaypoints(userId: string): Promise<Waypoint[]> {
       return []
     }
   }
-  return mem().filter((w) => w.userId === userId).map((w) => ({ ...w }))
+  return mem()
+    .filter((w) => w.userId === userId)
+    .map((w) => ({ ...w }))
 }
 
 /** One waypoint, only if it belongs to this user. Returns null otherwise. */
@@ -122,7 +138,11 @@ export async function getWaypoint(id: string, userId: string): Promise<Waypoint 
   return w ? { ...w } : null
 }
 
-export async function updateWaypoint(id: string, userId: string, input: Partial<WaypointInput>): Promise<Waypoint | null> {
+export async function updateWaypoint(
+  id: string,
+  userId: string,
+  input: Partial<WaypointInput>,
+): Promise<Waypoint | null> {
   const current = await getWaypoint(id, userId)
   if (!current) return null // no existe, o no es suyo: misma respuesta
   const merged: WaypointInput = {

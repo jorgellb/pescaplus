@@ -9,7 +9,15 @@ import type { Option } from '@/lib/charter-options'
  * collapse to a first row with a "ver todas" toggle, so the publish form stays
  * scannable instead of becoming a wall of checkboxes.
  */
-export default function ChipSelect({ label, hint, icon, options, value, onChange, collapseAfter = 12 }: {
+export default function ChipSelect({
+  label,
+  hint,
+  icon,
+  options,
+  value,
+  onChange,
+  collapseAfter = 12,
+}: {
   label: string
   hint?: string
   icon?: string
@@ -21,9 +29,7 @@ export default function ChipSelect({ label, hint, icon, options, value, onChange
   const [expanded, setExpanded] = useState(false)
   const collapsed = options.length > collapseAfter && !expanded
   // Selected options always stay visible, even when the list is collapsed.
-  const shown = collapsed
-    ? options.filter((o, i) => i < collapseAfter || value.includes(o.id))
-    : options
+  const shown = collapsed ? options.filter((o, i) => i < collapseAfter || value.includes(o.id)) : options
 
   const toggle = (id: string) => {
     onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id])
@@ -47,7 +53,9 @@ export default function ChipSelect({ label, hint, icon, options, value, onChange
               onClick={() => toggle(o.id)}
               aria-pressed={on}
               className={`inline-flex items-center gap-2 border rounded-full px-3 py-1.5 text-[13.5px] transition-colors ${
-                on ? 'bg-accent text-paper border-accent' : 'bg-paper text-ink/75 border-ink/[0.07] hover:border-accent/50 hover:text-ink'
+                on
+                  ? 'bg-accent text-paper border-accent'
+                  : 'bg-paper text-ink/75 border-ink/[0.07] hover:border-accent/50 hover:text-ink'
               }`}
             >
               <CharterIcon name={o.icon} className="w-4 h-4 shrink-0 opacity-80" />
@@ -56,8 +64,11 @@ export default function ChipSelect({ label, hint, icon, options, value, onChange
           )
         })}
         {options.length > collapseAfter && (
-          <button type="button" onClick={() => setExpanded((v) => !v)}
-            className="text-[13px] font-semibold text-accent hover:underline px-2 py-1.5">
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="text-[13px] font-semibold text-accent hover:underline px-2 py-1.5"
+          >
             {expanded ? 'Ver menos' : `Ver las ${options.length}`}
           </button>
         )}

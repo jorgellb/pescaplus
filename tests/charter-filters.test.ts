@@ -1,7 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import {
-  parseCharterFilter, isFiltered, filterToQuery, matches, describeFilter, fold,
-  EMPTY_FILTER, type FilterableCharter,
+  parseCharterFilter,
+  isFiltered,
+  filterToQuery,
+  matches,
+  describeFilter,
+  fold,
+  EMPTY_FILTER,
+  type FilterableCharter,
 } from '@/lib/charter-filters'
 import { registerOperator, setOperatorVerified } from '@/lib/operators-store'
 import { createCharter, listPublicCharters } from '@/lib/charters-store'
@@ -12,8 +18,13 @@ beforeEach(() => {
 })
 
 const base: FilterableCharter = {
-  spotSlug: 'tarifa', dateISO: '2030-08-15', pricePerPerson: 120, tripType: 'privada',
-  techniques: ['spinning', 'jigging'], species: ['atun-rojo'], areas: ['altamar'],
+  spotSlug: 'tarifa',
+  dateISO: '2030-08-15',
+  pricePerPerson: 120,
+  tripType: 'privada',
+  techniques: ['spinning', 'jigging'],
+  species: ['atun-rojo'],
+  areas: ['altamar'],
   highlights: 'Pesca del atún al amanecer',
   operator: { name: 'Paco', businessName: 'Charter Tarifa', boatName: 'Indira I' },
 }
@@ -21,8 +32,14 @@ const base: FilterableCharter = {
 describe('filtros de chárter — lectura de la URL', () => {
   it('valida contra el catálogo y descarta lo inventado', () => {
     const f = parseCharterFilter({
-      zona: 'tarifa', tecnica: 'spinning,inventada', especie: 'atun-rojo,dragon',
-      tipo: 'privada', precio: '200', desde: '2030-08-01', hasta: '2030-08-31', q: '  atún  ',
+      zona: 'tarifa',
+      tecnica: 'spinning,inventada',
+      especie: 'atun-rojo,dragon',
+      tipo: 'privada',
+      precio: '200',
+      desde: '2030-08-01',
+      hasta: '2030-08-31',
+      q: '  atún  ',
     })
     expect(f.spotSlug).toBe('tarifa')
     expect(f.techniques).toEqual(['spinning'])
@@ -96,12 +113,25 @@ describe('filtros de chárter — el predicado', () => {
 
 describe('filtros aplicados al listado público (memoria)', () => {
   it('devuelve solo lo que coincide, y nunca salidas pasadas', async () => {
-    const op = await registerOperator({ name: 'P', email: 'p@x.es', spotSlug: 'tarifa', licenseRef: 'L', insuranceRef: 'S' })
+    const op = await registerOperator({
+      name: 'P',
+      email: 'p@x.es',
+      spotSlug: 'tarifa',
+      licenseRef: 'L',
+      insuranceRef: 'S',
+    })
     await setOperatorVerified(op.id, true)
-    const mk = (over: Record<string, unknown>) => createCharter(op.id, op.manageToken, {
-      spotSlug: 'tarifa', dateISO: '2030-08-15', timeStart: '08:00', modality: 'barco',
-      pricePerPerson: 120, maxPlaces: 4, minToConfirm: 1, ...over,
-    } as never)
+    const mk = (over: Record<string, unknown>) =>
+      createCharter(op.id, op.manageToken, {
+        spotSlug: 'tarifa',
+        dateISO: '2030-08-15',
+        timeStart: '08:00',
+        modality: 'barco',
+        pricePerPerson: 120,
+        maxPlaces: 4,
+        minToConfirm: 1,
+        ...over,
+      } as never)
 
     await mk({ techniques: ['spinning'], species: ['atun-rojo'], highlights: 'Atún a spinning' })
     await mk({ techniques: ['fondo'], pricePerPerson: 60, highlights: 'Fondo tranquilo' })
@@ -154,7 +184,9 @@ describe('filtros de chárter — la ventana del día', () => {
     expect(q).toContain('dia=5')
     expect(q).toContain('orden=ventana')
     expect(parseCharterFilter(Object.fromEntries(new URLSearchParams(q.slice(1))))).toMatchObject({
-      minRating: 5, sort: 'ventana', spotSlug: 'tarifa',
+      minRating: 5,
+      sort: 'ventana',
+      spotSlug: 'tarifa',
     })
   })
 
@@ -166,8 +198,15 @@ describe('filtros de chárter — la ventana del día', () => {
   it('matches() NO lo aplica: se resuelve aparte, en el store', () => {
     const f = parseCharterFilter({ dia: '5' })
     const c = {
-      spotSlug: 'tarifa', dateISO: '2026-08-10', pricePerPerson: 100, tripType: 'compartida',
-      techniques: [], species: [], areas: [], highlights: '', operator: null,
+      spotSlug: 'tarifa',
+      dateISO: '2026-08-10',
+      pricePerPerson: 100,
+      tripType: 'compartida',
+      techniques: [],
+      species: [],
+      areas: [],
+      highlights: '',
+      operator: null,
     }
     // Aunque el día sea flojo, el predicado deja pasar la salida: filtrar por
     // ventana es responsabilidad de porVentana() en lib/charters-store.ts.

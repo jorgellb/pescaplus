@@ -31,17 +31,61 @@ import { getSpeciesGuide } from '@/lib/species-guides'
  */
 const APAREJOS: string[] = [
   // Señuelos y montajes
-  'sabiki', 'plumilla', 'kabura', 'inchiku', 'tenya', 'jig', 'vinilo', 'shad',
-  'cabeza plomada', 'paseante', 'jerkbait', 'popper', 'crankbait', 'spinnerbait',
-  'cucharilla', 'minnow', 'devón', 'streamer', 'ninfa', 'mosca', 'egi', 'pulpera',
+  'sabiki',
+  'plumilla',
+  'kabura',
+  'inchiku',
+  'tenya',
+  'jig',
+  'vinilo',
+  'shad',
+  'cabeza plomada',
+  'paseante',
+  'jerkbait',
+  'popper',
+  'crankbait',
+  'spinnerbait',
+  'cucharilla',
+  'minnow',
+  'devón',
+  'streamer',
+  'ninfa',
+  'mosca',
+  'egi',
+  'pulpera',
   // Terminal
-  'anzuelo circle', 'anzuelo offset', 'fluorocarbono', 'emerillón', 'plomo',
-  'bajo de acero', 'boya', 'flotador', 'plomada',
+  'anzuelo circle',
+  'anzuelo offset',
+  'fluorocarbono',
+  'emerillón',
+  'plomo',
+  'bajo de acero',
+  'boya',
+  'flotador',
+  'plomada',
   // Cebos
-  'boilie', 'pellet', 'maíz', 'gusana', 'cangrejo', 'lombriz', 'masilla',
+  'boilie',
+  'pellet',
+  'maíz',
+  'gusana',
+  'cangrejo',
+  'lombriz',
+  'masilla',
   // Equipo y accesorios
-  'caña', 'carrete', 'sonda', 'portacañas', 'cesta', 'sacadera', 'bichero',
-  'chaleco', 'wader', 'frontal', 'pinza', 'tijera', 'caja de pesca', 'nevera',
+  'caña',
+  'carrete',
+  'sonda',
+  'portacañas',
+  'cesta',
+  'sacadera',
+  'bichero',
+  'chaleco',
+  'wader',
+  'frontal',
+  'pinza',
+  'tijera',
+  'caja de pesca',
+  'nevera',
 ]
 
 async function main() {
@@ -54,9 +98,17 @@ async function main() {
   for (const sp of especies) {
     const g = getSpeciesGuide(sp.id)
     const texto = [
-      sp.technique, sp.baits, sp.habitat,
-      g?.intro, g?.where, g?.techniques, g?.seasons, ...(g?.tips ?? []),
-    ].join(' ').toLowerCase()
+      sp.technique,
+      sp.baits,
+      sp.habitat,
+      g?.intro,
+      g?.where,
+      g?.techniques,
+      g?.seasons,
+      ...(g?.tips ?? []),
+    ]
+      .join(' ')
+      .toLowerCase()
     for (const a of APAREJOS) {
       if (texto.includes(a.toLowerCase())) {
         if (!menciones.has(a)) menciones.set(a, new Set())
@@ -97,7 +149,9 @@ async function main() {
   if (huecos.length) {
     console.log(`HUECOS — lo recomendamos y NO se puede comprar (${huecos.length}):`)
     for (const f of huecos) {
-      console.log(`  ${f.apar.padEnd(18)} 0 productos · lo nombran ${f.especies.length}: ${f.especies.slice(0, 5).join(', ')}${f.especies.length > 5 ? '…' : ''}`)
+      console.log(
+        `  ${f.apar.padEnd(18)} 0 productos · lo nombran ${f.especies.length}: ${f.especies.slice(0, 5).join(', ')}${f.especies.length > 5 ? '…' : ''}`,
+      )
     }
   } else {
     console.log('Sin huecos: todo lo que se recomienda existe en el catálogo.')

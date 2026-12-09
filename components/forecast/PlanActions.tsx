@@ -25,21 +25,31 @@ export default function PlanActions({ waText }: { waText: string }) {
         rel="noopener noreferrer"
         className="inline-flex items-center gap-2 bg-accent text-paper px-4 py-2.5 text-sm font-semibold border border-accent rounded-full shadow-hard hover-shift hover:bg-ink hover:border-ink transition-colors"
       >
-        <Icon name="message" className="w-4 h-4" strokeWidth={1.8} />Compartir por WhatsApp
+        <Icon name="message" className="w-4 h-4" strokeWidth={1.8} />
+        Compartir por WhatsApp
       </a>
       <button
         onClick={() => window.print()}
         className="inline-flex items-center gap-2 bg-ink text-paper px-4 py-2.5 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover-shift hover:bg-accent hover:border-accent transition-colors"
       >
-        <Icon name="printer" className="w-4 h-4" strokeWidth={1.8} />Imprimir
+        <Icon name="printer" className="w-4 h-4" strokeWidth={1.8} />
+        Imprimir
       </button>
       <button
         onClick={copy}
         className="inline-flex items-center gap-2 bg-paper text-ink px-4 py-2.5 text-sm font-semibold border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors"
       >
-        {copied
-          ? <><Icon name="checkCircle" className="w-4 h-4 text-accent" strokeWidth={1.8} />Copiado</>
-          : <><Icon name="link" className="w-4 h-4" strokeWidth={1.8} />Copiar enlace</>}
+        {copied ? (
+          <>
+            <Icon name="checkCircle" className="w-4 h-4 text-accent" strokeWidth={1.8} />
+            Copiado
+          </>
+        ) : (
+          <>
+            <Icon name="link" className="w-4 h-4" strokeWidth={1.8} />
+            Copiar enlace
+          </>
+        )}
       </button>
     </div>
   )

@@ -47,10 +47,7 @@ export function isUsingDefaultPassword(): boolean {
  * niegan a autenticar en ese caso.
  */
 export function insecureDefaultsInProduction(): boolean {
-  return (
-    process.env.NODE_ENV === 'production' &&
-    (!process.env.ADMIN_PASSWORD || !process.env.ADMIN_SESSION_SECRET)
-  )
+  return process.env.NODE_ENV === 'production' && (!process.env.ADMIN_PASSWORD || !process.env.ADMIN_SESSION_SECRET)
 }
 
 export function verifyPassword(password: string): boolean {

@@ -24,9 +24,7 @@ export default async function GuidesIndex() {
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent mb-3">● Blog</p>
-          <h1 className="font-display uppercase text-5xl md:text-7xl leading-[0.9] text-ink">
-            Guías y consejos
-          </h1>
+          <h1 className="font-display uppercase text-5xl md:text-7xl leading-[0.9] text-ink">Guías y consejos</h1>
           <p className="text-ink/60 text-sm md:text-base mt-4 max-w-xl">
             Cómo elegir tu equipo, técnicas y trucos para cada modalidad de pesca.
           </p>
@@ -49,7 +47,12 @@ export default async function GuidesIndex() {
                 className="group flex flex-col bg-paper border border-ink/10 rounded-xl shadow-hard hover-shift"
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-ink/[0.05] border-b border-ink/[0.07]">
-                  <ProductImage src={proxiedImage(g.coverImage, g.title)} alt={g.coverImageAlt || g.title} sizes="(max-width: 768px) 100vw, 33vw" className="absolute inset-0 w-full h-full object-cover" />
+                  <ProductImage
+                    src={proxiedImage(g.coverImage, g.title)}
+                    alt={g.coverImageAlt || g.title}
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
                   {g.typeFishing && (
                     <span className="absolute top-0 left-0 bg-ink text-paper text-[10px] font-bold uppercase tracking-widest px-2.5 py-1.5">
                       {fishingLabel(g.typeFishing)}
@@ -58,7 +61,11 @@ export default async function GuidesIndex() {
                 </div>
                 <div className="p-5 flex flex-col flex-1">
                   <time className="font-mono text-[11px] uppercase tracking-widest text-ink/60">
-                    {new Date(g.createdAt).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    {new Date(g.createdAt).toLocaleDateString('es-ES', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
                   </time>
                   <h3 className="font-display uppercase text-xl leading-tight text-ink group-hover:text-accent transition-colors mt-2">
                     {g.title}

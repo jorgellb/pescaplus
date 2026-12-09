@@ -9,8 +9,7 @@ interface OceanWavesProps {
  * that translates by -50% so the loop is continuous. Pure SVG, no JS.
  */
 export default function OceanWaves({ className, flip }: OceanWavesProps) {
-  const wave =
-    'M0 60 C 150 20 300 100 450 60 C 600 20 750 100 900 60 C 1050 20 1200 100 1350 60 L 1350 140 L 0 140 Z'
+  const wave = 'M0 60 C 150 20 300 100 450 60 C 600 20 750 100 900 60 C 1050 20 1200 100 1350 60 L 1350 140 L 0 140 Z'
   return (
     <div className={className} style={flip ? { transform: 'rotate(180deg)' } : undefined} aria-hidden>
       <svg viewBox="0 0 1350 140" preserveAspectRatio="none" className="w-full h-full">

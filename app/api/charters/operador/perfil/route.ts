@@ -36,7 +36,9 @@ export async function POST(request: NextRequest) {
   const { operatorId, manageToken, ...profile } = parsed.data
   try {
     const updated = await updateOperatorProfile(operatorId, manageToken, profile)
-    return updated ? NextResponse.json({ success: true }) : NextResponse.json({ success: false, error: 'No autorizado.' }, { status: 403 })
+    return updated
+      ? NextResponse.json({ success: true })
+      : NextResponse.json({ success: false, error: 'No autorizado.' }, { status: 403 })
   } catch (error) {
     return NextResponse.json({ success: false, error: (error as Error).message }, { status: 500 })
   }

@@ -33,7 +33,10 @@ export async function POST(request: NextRequest) {
   try {
     const dir = path.join(process.cwd(), 'content', 'zone-guides')
     await mkdir(dir, { recursive: true })
-    await writeFile(path.join(dir, `${spot.slug}.json`), JSON.stringify({ ...guide, generatedAt: new Date().toISOString() }, null, 2))
+    await writeFile(
+      path.join(dir, `${spot.slug}.json`),
+      JSON.stringify({ ...guide, generatedAt: new Date().toISOString() }, null, 2),
+    )
   } catch {
     /* read-only fs in prod — the response still carries the guide */
   }

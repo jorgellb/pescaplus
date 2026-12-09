@@ -7,7 +7,8 @@ import { SEA_SPECIES } from '@/lib/fishing-species'
 
 export const metadata: Metadata = {
   title: 'Organiza una quedada de pesca',
-  description: 'Publica tu salida de pesca (orilla, kayak o barco a compartir gastos): día, hora, zona, plazas y especie objetivo. Otros pescadores se apuntan.',
+  description:
+    'Publica tu salida de pesca (orilla, kayak o barco a compartir gastos): día, hora, zona, plazas y especie objetivo. Otros pescadores se apuntan.',
   robots: { index: false, follow: true },
 }
 
@@ -24,10 +25,14 @@ export default async function NuevaQuedadaPage({ searchParams }: Params) {
       <section className="bg-paper border-b border-ink/[0.07]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
           <nav className="font-mono text-[11px] uppercase tracking-widest text-ink/60 mb-5">
-            <Link href="/quedadas" className="hover:text-accent">Quedadas</Link> <span className="mx-1">/</span>{' '}
-            <span className="text-ink">Nueva</span>
+            <Link href="/quedadas" className="hover:text-accent">
+              Quedadas
+            </Link>{' '}
+            <span className="mx-1">/</span> <span className="text-ink">Nueva</span>
           </nav>
-          <h1 className="font-display uppercase text-3xl sm:text-4xl md:text-5xl leading-[1.02] text-ink">Organiza una quedada</h1>
+          <h1 className="font-display uppercase text-3xl sm:text-4xl md:text-5xl leading-[1.02] text-ink">
+            Organiza una quedada
+          </h1>
           <p className="text-ink/60 text-sm max-w-2xl mt-3">
             Publica tu salida y otros pescadores se apuntan. Guardarás un enlace privado para gestionarla o cancelarla.
           </p>

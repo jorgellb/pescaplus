@@ -10,22 +10,66 @@ import { proxyProductImages } from '@/lib/img-proxy'
  */
 
 const STOPWORDS = new Set([
-  'que', 'qué', 'cual', 'cuál', 'como', 'cómo', 'para', 'por', 'con', 'una', 'uno', 'unos', 'unas',
-  'los', 'las', 'del', 'este', 'esta', 'esto', 'mejor', 'mejores', 'necesito', 'quiero', 'puedo',
-  'recomiendas', 'recomienda', 'recomendar', 'equipo', 'material', 'pesca', 'pescar', 'pescador',
-  'empezar', 'iniciar', 'basico', 'básico', 'algun', 'algún', 'alguna', 'tengo', 'sobre', 'dame',
-  'hola', 'gracias', 'buenas', 'consejo', 'consejos', 'ayuda', 'donde', 'dónde', 'muy', 'más', 'mas',
+  'que',
+  'qué',
+  'cual',
+  'cuál',
+  'como',
+  'cómo',
+  'para',
+  'por',
+  'con',
+  'una',
+  'uno',
+  'unos',
+  'unas',
+  'los',
+  'las',
+  'del',
+  'este',
+  'esta',
+  'esto',
+  'mejor',
+  'mejores',
+  'necesito',
+  'quiero',
+  'puedo',
+  'recomiendas',
+  'recomienda',
+  'recomendar',
+  'equipo',
+  'material',
+  'pesca',
+  'pescar',
+  'pescador',
+  'empezar',
+  'iniciar',
+  'basico',
+  'básico',
+  'algun',
+  'algún',
+  'alguna',
+  'tengo',
+  'sobre',
+  'dame',
+  'hola',
+  'gracias',
+  'buenas',
+  'consejo',
+  'consejos',
+  'ayuda',
+  'donde',
+  'dónde',
+  'muy',
+  'más',
+  'mas',
 ])
 
 function normalize(value: string): string {
   return value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 }
 
-export async function retrieveProducts(
-  query: string,
-  typeFishing?: string,
-  limit = 5,
-): Promise<Product[]> {
+export async function retrieveProducts(query: string, typeFishing?: string, limit = 5): Promise<Product[]> {
   const products = await listProducts()
   if (products.length === 0) return []
 

@@ -26,17 +26,33 @@ async function run() {
           (id,"aliexpressId",title,description,"imageUrl",images,"videoUrl",price,currency,"affiliateUrl",category,"typeFishing",rating,reviews,"inStock","seoDescription","aiOptimized","subcategory","categories","subcategories","updatedAt")
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,now())`,
         [
-          p.id, p.sku, p.title, p.description, p.imageUrl,
-          p.images ?? [], p.videoUrl ?? '', p.price, p.currency, p.affiliateUrl,
-          p.category ?? 'fishing', p.typeFishing, p.rating ?? 0, p.reviews ?? 0,
-          p.inStock ?? true, p.seoDescription ?? '', p.aiOptimized ?? false, p.subcategory ?? '',
-          (p.categories?.length ? p.categories : [p.typeFishing]),
-          (p.subcategories?.length ? p.subcategories : (p.subcategory ? [p.subcategory] : [])),
+          p.id,
+          p.sku,
+          p.title,
+          p.description,
+          p.imageUrl,
+          p.images ?? [],
+          p.videoUrl ?? '',
+          p.price,
+          p.currency,
+          p.affiliateUrl,
+          p.category ?? 'fishing',
+          p.typeFishing,
+          p.rating ?? 0,
+          p.reviews ?? 0,
+          p.inStock ?? true,
+          p.seoDescription ?? '',
+          p.aiOptimized ?? false,
+          p.subcategory ?? '',
+          p.categories?.length ? p.categories : [p.typeFishing],
+          p.subcategories?.length ? p.subcategories : p.subcategory ? [p.subcategory] : [],
         ],
       )
     }
     await client.query('COMMIT')
-    const c = await client.query('select "typeFishing", count(*)::int n from "Product" group by "typeFishing" order by 1')
+    const c = await client.query(
+      'select "typeFishing", count(*)::int n from "Product" group by "typeFishing" order by 1',
+    )
     console.log('Reseed OK. Reparto:', c.rows.map((r) => `${r.typeFishing}:${r.n}`).join('  '))
     const t = await client.query('select count(*)::int n from "Product"')
     console.log('Total:', t.rows[0].n)
@@ -51,7 +67,12 @@ async function run() {
 }
 
 for (let i = 1; i <= 4; i++) {
-  try { await run(); process.exit(0) }
-  catch (e) { console.log(`intento ${i} falló: ${e.message}`); await new Promise((r) => setTimeout(r, 2000)) }
+  try {
+    await run()
+    process.exit(0)
+  } catch (e) {
+    console.log(`intento ${i} falló: ${e.message}`)
+    await new Promise((r) => setTimeout(r, 2000))
+  }
 }
 process.exit(1)

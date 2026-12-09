@@ -23,10 +23,12 @@ export interface SpeciesSeason {
  * otros, que es lo que aporta el calendario; lo demás se deriva de la ficha.
  */
 const NOTAS: Record<string, string> = {
-  'black-bass': 'Muy activo en primavera (freza) y con el descenso térmico de otoño. Señuelos de superficie al amanecer.',
+  'black-bass':
+    'Muy activo en primavera (freza) y con el descenso térmico de otoño. Señuelos de superficie al amanecer.',
   lucio: 'Depredador de aguas frías: mejor de otoño a inicios de primavera. Respeta la veda de freza.',
   lucioperca: 'Caza a media agua en horas de poca luz; vertical y jigging al atardecer.',
-  'trucha-comun': 'Temporada típica de primavera a verano (según coto y comunidad). Cucharilla, mosca y vinilo pequeño.',
+  'trucha-comun':
+    'Temporada típica de primavera a verano (según coto y comunidad). Cucharilla, mosca y vinilo pequeño.',
   carpa: 'Máxima actividad con agua templada; cebado y pesca a fondo.',
   siluro: 'Gran depredador de aguas cálidas; boyas, clonk y grandes vinilos.',
   barbo: 'Muy activo en primavera y otoño en ríos; pesca a fondo o a coup.',

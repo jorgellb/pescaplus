@@ -41,9 +41,7 @@ export function updateSettings(patch: Partial<AdminSettings>): AdminSettings {
     defaultCurrency: patch.defaultCurrency?.trim() || current.defaultCurrency,
     defaultType: patch.defaultType?.trim() || current.defaultType,
     aiAssistantEnabled:
-      typeof patch.aiAssistantEnabled === 'boolean'
-        ? patch.aiAssistantEnabled
-        : current.aiAssistantEnabled,
+      typeof patch.aiAssistantEnabled === 'boolean' ? patch.aiAssistantEnabled : current.aiAssistantEnabled,
     productsPerPage: Math.min(Math.max(Number(patch.productsPerPage) || current.productsPerPage, 4), 48),
   }
   globalForSettings.__pescaplusSettings = next

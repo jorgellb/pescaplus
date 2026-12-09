@@ -36,14 +36,39 @@ interface BoyaProps {
   tamano?: number
 }
 
-export default function Boya({ variante = 'claro', className, compacta = false, claseBoya, claseOnda, tamano }: BoyaProps) {
+export default function Boya({
+  variante = 'claro',
+  className,
+  compacta = false,
+  claseBoya,
+  claseOnda,
+  tamano,
+}: BoyaProps) {
   const c = COLORES[variante]
   return (
     <svg viewBox="0 0 48 48" width={tamano} height={tamano} className={className} aria-hidden="true" focusable="false">
       {!compacta && (
-        <ellipse className={claseOnda} cx="24" cy="36.5" rx="20" ry="5.6" fill="none" stroke={c.onda} strokeWidth="2" opacity="0.45" />
+        <ellipse
+          className={claseOnda}
+          cx="24"
+          cy="36.5"
+          rx="20"
+          ry="5.6"
+          fill="none"
+          stroke={c.onda}
+          strokeWidth="2"
+          opacity="0.45"
+        />
       )}
-      <ellipse cx="24" cy="36.5" rx={compacta ? 15 : 12.5} ry={compacta ? 4.4 : 3.5} fill="none" stroke={c.onda} strokeWidth="2.4" />
+      <ellipse
+        cx="24"
+        cy="36.5"
+        rx={compacta ? 15 : 12.5}
+        ry={compacta ? 4.4 : 3.5}
+        fill="none"
+        stroke={c.onda}
+        strokeWidth="2.4"
+      />
       <g className={claseBoya}>
         <path d="M24 11V4.6" stroke={c.antena} strokeWidth="2.2" strokeLinecap="round" />
         <circle cx="24" cy="3.6" r="2" fill={MARCA.carta} />
@@ -51,9 +76,9 @@ export default function Boya({ variante = 'claro', className, compacta = false, 
         <path d={BOYA_ABAJO} fill={c.base} />
         <path d="M15.6 25h16.8" stroke={c.banda} strokeWidth="1.8" />
         {/*
-          * El «+» de Plus va en el cuerpo, no en la antena: un travesaño en lo
-          * alto de una vara se lee como una cruz.
-          */}
+         * El «+» de Plus va en el cuerpo, no en la antena: un travesaño en lo
+         * alto de una vara se lee como una cruz.
+         */}
         <path d="M24 15.4v6.4M20.8 18.6h6.4" stroke={MARCA.papel} strokeWidth="2.1" strokeLinecap="round" />
       </g>
     </svg>

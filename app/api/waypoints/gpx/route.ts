@@ -20,7 +20,8 @@ export async function GET(request: NextRequest) {
 /** Importa un GPX. Todo lo importado entra como privado. */
 export async function POST(request: NextRequest) {
   const limit = rateLimit(`gpx:${clientIp(request)}`, 10, 60 * 60_000)
-  if (!limit.ok) return NextResponse.json({ success: false, error: 'Demasiadas importaciones seguidas.' }, { status: 429 })
+  if (!limit.ok)
+    return NextResponse.json({ success: false, error: 'Demasiadas importaciones seguidas.' }, { status: 429 })
   const user = await getUserFromRequest(request)
   if (!user) return NextResponse.json({ success: false, error: 'Inicia sesión.' }, { status: 401 })
 
@@ -34,7 +35,12 @@ export async function POST(request: NextRequest) {
   }
   let imported = 0
   for (const wp of parsed) {
-    try { await createWaypoint(user.id, wp); imported += 1 } catch { /* una marca mala no aborta el lote */ }
+    try {
+      await createWaypoint(user.id, wp)
+      imported += 1
+    } catch {
+      /* una marca mala no aborta el lote */
+    }
   }
   return NextResponse.json({ success: true, imported, found: parsed.length })
 }

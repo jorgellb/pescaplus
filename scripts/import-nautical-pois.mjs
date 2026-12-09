@@ -32,7 +32,10 @@ import { setDefaultResultOrder } from 'node:dns'
  */
 setDefaultResultOrder('ipv4first')
 
-if (!process.env.DATABASE_URL) { console.error('DATABASE_URL no definida.'); process.exit(1) }
+if (!process.env.DATABASE_URL) {
+  console.error('DATABASE_URL no definida.')
+  process.exit(1)
+}
 
 const ENDPOINT = 'https://overpass-api.de/api/interpreter'
 const UA = 'PescaPlus/1.0 (+https://pescaplus.es)'
@@ -55,16 +58,26 @@ const CATEGORIAS = [
 
 /** Los tags que la ficha sabe contar. El resto no se guarda: sería ruido. */
 const TAGS_UTILES = [
-  'name', 'operator', 'access', 'fee', 'surface', 'material',
-  'seamark:wreck:category', 'seamark:wreck:depth', 'depth',
-  'maxdraft', 'seamark:harbour:category', 'website', 'phone',
+  'name',
+  'operator',
+  'access',
+  'fee',
+  'surface',
+  'material',
+  'seamark:wreck:category',
+  'seamark:wreck:depth',
+  'depth',
+  'maxdraft',
+  'seamark:harbour:category',
+  'website',
+  'phone',
 ]
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function overpass(cuerpo, intentos = 3) {
   for (let i = 0; i < intentos; i++) {
-    if (i > 0) await sleep(15000 * i)   // la cuota agotada tarda en soltarse
+    if (i > 0) await sleep(15000 * i) // la cuota agotada tarda en soltarse
     try {
       const res = await fetch(ENDPOINT, {
         method: 'POST',
@@ -98,7 +111,8 @@ function aFila(el, kind, fecha) {
     osmId: String(el.id),
     kind,
     name: String(tags.name ?? '').slice(0, 120),
-    lat, lon,
+    lat,
+    lon,
     details: Object.keys(details).length > 0 ? details : null,
     sourceDate: fecha,
   }
@@ -164,7 +178,11 @@ if (fallidas.length > 0) {
   for (const { kind, consulta, bb } of fallidas) {
     await sleep(PAUSA_MS * 2)
     const data = await overpass(consulta(bb))
-    if (!data) { console.log(`  ${kind} ${bb}: sigue sin responder`); sinSuerte.push(`${kind} ${bb}`); continue }
+    if (!data) {
+      console.log(`  ${kind} ${bb}: sigue sin responder`)
+      sinSuerte.push(`${kind} ${bb}`)
+      continue
+    }
     const filas = (data.elements ?? []).map((el) => aFila(el, kind, fecha)).filter(Boolean)
     total += filas.length
     guardadas += await guardar(filas)

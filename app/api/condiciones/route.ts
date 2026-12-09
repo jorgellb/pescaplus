@@ -20,8 +20,16 @@ export async function GET(request: NextRequest) {
   const rawLon = request.nextUrl.searchParams.get('lon')
   const lat = Number(rawLat)
   const lon = Number(rawLon)
-  if (rawLat === null || rawLon === null || !Number.isFinite(lat) || !Number.isFinite(lon)
-      || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+  if (
+    rawLat === null ||
+    rawLon === null ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lon) ||
+    lat < -90 ||
+    lat > 90 ||
+    lon < -180 ||
+    lon > 180
+  ) {
     return NextResponse.json({ success: false, error: 'Coordenadas no válidas.' }, { status: 400 })
   }
 

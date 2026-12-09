@@ -16,7 +16,13 @@ export default function AdminProductsPage() {
   const [creating, setCreating] = useState(false)
   const [backend, setBackend] = useState<string>('')
   const [selected, setSelected] = useState<Set<string>>(new Set())
-  const [bulk, setBulk] = useState<{ done: number; total: number; ok: number; fail: number; esperando?: boolean } | null>(null)
+  const [bulk, setBulk] = useState<{
+    done: number
+    total: number
+    ok: number
+    fail: number
+    esperando?: boolean
+  } | null>(null)
   const [optFilter, setOptFilter] = useState<'all' | 'yes' | 'no'>('all')
   const [catFilter, setCatFilter] = useState('')
   const [subFilter, setSubFilter] = useState('')
@@ -29,12 +35,11 @@ export default function AdminProductsPage() {
     try {
       fetch('/api/admin/taxonomy')
         .then((r) => r.json())
-        .then((d) => { if (d.success) setTax(d.taxonomy) })
+        .then((d) => {
+          if (d.success) setTax(d.taxonomy)
+        })
         .catch(() => {})
-      const [prodRes, cfgRes] = await Promise.all([
-        fetch('/api/products'),
-        fetch('/api/admin/settings'),
-      ])
+      const [prodRes, cfgRes] = await Promise.all([fetch('/api/products'), fetch('/api/admin/settings')])
       const prodData = await prodRes.json()
       if (prodData.success) setProducts(prodData.products)
       const cfgData = await cfgRes.json().catch(() => null)
@@ -52,7 +57,11 @@ export default function AdminProductsPage() {
   }, [load])
 
   const remove = async (product: Product) => {
-    const ok = await confirm({ title: 'Eliminar producto', message: `¿Eliminar "${product.title}"? Esta acción no se puede deshacer.`, tone: 'danger' })
+    const ok = await confirm({
+      title: 'Eliminar producto',
+      message: `¿Eliminar "${product.title}"? Esta acción no se puede deshacer.`,
+      tone: 'danger',
+    })
     if (!ok) return
     const res = await fetch(`/api/products/${product.id}`, { method: 'DELETE' })
     if (res.ok) {
@@ -76,10 +85,7 @@ export default function AdminProductsPage() {
   }, [products, query, optFilter, catFilter, subFilter])
 
   /** Subcategorías de la categoría elegida. Sin categoría, no hay lista que ofrecer. */
-  const subsDisponibles = useMemo(
-    () => tax.find((c) => c.id === catFilter)?.subcategories ?? [],
-    [tax, catFilter],
-  )
+  const subsDisponibles = useMemo(() => tax.find((c) => c.id === catFilter)?.subcategories ?? [], [tax, catFilter])
 
   const toggleSel = (id: string) =>
     setSelected((prev) => {
@@ -103,7 +109,9 @@ export default function AdminProductsPage() {
   const bulkPolish = async () => {
     const targets = products.filter((p) => selected.has(p.id))
     if (targets.length === 0) return
-    const proceed = await confirm(`¿Optimizar SEO de ${targets.length} producto(s)? Se reescribirán título, descripción, metadatos y alt de imágenes con IA. Puede tardar un poco.`)
+    const proceed = await confirm(
+      `¿Optimizar SEO de ${targets.length} producto(s)? Se reescribirán título, descripción, metadatos y alt de imágenes con IA. Puede tardar un poco.`,
+    )
     if (!proceed) return
 
     setBulk({ done: 0, total: targets.length, ok: 0, fail: 0 })
@@ -200,9 +208,7 @@ export default function AdminProductsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-ink tracking-tight">Productos</h1>
-          <p className="text-sm text-ink/60 mt-1">
-            Crea, edita y elimina productos manualmente o con ayuda de la IA.
-          </p>
+          <p className="text-sm text-ink/60 mt-1">Crea, edita y elimina productos manualmente o con ayuda de la IA.</p>
         </div>
         <button
           onClick={() => setCreating(true)}
@@ -237,32 +243,45 @@ export default function AdminProductsPage() {
           placeholder="Filtrar por título…"
           className="w-full sm:max-w-xs px-4 py-2.5 bg-paper border border-ink/10 rounded-xl text-ink placeholder-ink/60 focus:outline-none focus:border-accent text-sm transition-all"
         />
-          {/* Al cambiar de categoría se limpia la subcategoría: si no, queda
+        {/* Al cambiar de categoría se limpia la subcategoría: si no, queda
               filtrando por una que no existe ahí y el listado sale vacío sin
               que se entienda por qué. */}
-          <select
-            value={catFilter}
-            onChange={(e) => { setCatFilter(e.target.value); setSubFilter('') }}
-            className="px-3 py-2.5 bg-paper border border-ink/10 rounded-xl text-ink text-sm focus:outline-none focus:border-accent"
-          >
-            <option value="">Todas las categorías</option>
-            {tax.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          <select
-            value={subFilter}
-            onChange={(e) => setSubFilter(e.target.value)}
-            disabled={!catFilter || subsDisponibles.length === 0}
-            className="px-3 py-2.5 bg-paper border border-ink/10 rounded-xl text-ink text-sm focus:outline-none focus:border-accent disabled:opacity-50"
-          >
-            <option value="">{catFilter ? 'Todas las subcategorías' : 'Elige categoría'}</option>
-            {subsDisponibles.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+        <select
+          value={catFilter}
+          onChange={(e) => {
+            setCatFilter(e.target.value)
+            setSubFilter('')
+          }}
+          className="px-3 py-2.5 bg-paper border border-ink/10 rounded-xl text-ink text-sm focus:outline-none focus:border-accent"
+        >
+          <option value="">Todas las categorías</option>
+          {tax.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={subFilter}
+          onChange={(e) => setSubFilter(e.target.value)}
+          disabled={!catFilter || subsDisponibles.length === 0}
+          className="px-3 py-2.5 bg-paper border border-ink/10 rounded-xl text-ink text-sm focus:outline-none focus:border-accent disabled:opacity-50"
+        >
+          <option value="">{catFilter ? 'Todas las subcategorías' : 'Elige categoría'}</option>
+          {subsDisponibles.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
         <div className="inline-flex rounded-xl border border-ink/10 overflow-hidden text-xs font-bold">
-          {([
-            ['all', 'Todos'],
-            ['yes', 'Optimizados'],
-            ['no', 'Sin optimizar'],
-          ] as const).map(([key, label]) => (
+          {(
+            [
+              ['all', 'Todos'],
+              ['yes', 'Optimizados'],
+              ['no', 'Sin optimizar'],
+            ] as const
+          ).map(([key, label]) => (
             <button
               key={key}
               onClick={() => setOptFilter(key)}
@@ -284,16 +303,22 @@ export default function AdminProductsPage() {
       {(selected.size > 0 || bulk) && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-accent/40 bg-accent/5 px-4 py-3">
           <div className="flex items-center gap-3 text-sm">
-            <span className="font-bold text-ink">{selected.size} seleccionado{selected.size === 1 ? '' : 's'}</span>
+            <span className="font-bold text-ink">
+              {selected.size} seleccionado{selected.size === 1 ? '' : 's'}
+            </span>
             {bulk && (
               <span className="font-mono text-xs text-ink/60">
-                Pulido {bulk.done}/{bulk.total} · {bulk.ok} ok{bulk.fail ? ` · ${bulk.fail} fallo(s)` : ''}{bulk.esperando ? ' · esperando a la IA…' : ''}
+                Pulido {bulk.done}/{bulk.total} · {bulk.ok} ok{bulk.fail ? ` · ${bulk.fail} fallo(s)` : ''}
+                {bulk.esperando ? ' · esperando a la IA…' : ''}
               </span>
             )}
           </div>
           <div className="flex items-center gap-2">
             {!bulk && (
-              <button onClick={() => setSelected(new Set())} className="text-xs font-semibold text-ink/70 hover:text-ink px-3 py-2 rounded-lg border border-ink/10">
+              <button
+                onClick={() => setSelected(new Set())}
+                className="text-xs font-semibold text-ink/70 hover:text-ink px-3 py-2 rounded-lg border border-ink/10"
+              >
                 Quitar selección
               </button>
             )}
@@ -302,7 +327,14 @@ export default function AdminProductsPage() {
               disabled={!!bulk || selected.size === 0}
               className="inline-flex items-center gap-2 bg-ink text-paper hover:bg-accent font-extrabold text-sm px-4 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
             >
-              {bulk ? `Optimizando… ${bulk.done}/${bulk.total}` : <><Icon name="sparkles" className="w-4 h-4" strokeWidth={1.8} />Pulir SEO ({selected.size})</>}
+              {bulk ? (
+                `Optimizando… ${bulk.done}/${bulk.total}`
+              ) : (
+                <>
+                  <Icon name="sparkles" className="w-4 h-4" strokeWidth={1.8} />
+                  Pulir SEO ({selected.size})
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -338,7 +370,10 @@ export default function AdminProductsPage() {
             </thead>
             <tbody>
               {filtered.map((p) => (
-                <tr key={p.id} className={`border-b border-ink/10 last:border-0 hover:bg-white/[0.02] ${selected.has(p.id) ? 'bg-accent/5' : ''}`}>
+                <tr
+                  key={p.id}
+                  className={`border-b border-ink/10 last:border-0 hover:bg-white/[0.02] ${selected.has(p.id) ? 'bg-accent/5' : ''}`}
+                >
                   <td className="pl-4 pr-1 py-3">
                     <input
                       type="checkbox"
@@ -351,15 +386,24 @@ export default function AdminProductsPage() {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <div className="relative w-11 h-11 rounded-lg overflow-hidden bg-paper border border-ink/10 flex-shrink-0">
-                        <ProductImage src={p.imageUrl} alt={p.title} className="absolute inset-0 w-full h-full object-cover" />
+                        <ProductImage
+                          src={p.imageUrl}
+                          alt={p.title}
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-ink truncate max-w-[280px]">{p.title}</p>
                         <div className="flex items-center gap-2 mt-0.5">
                           {p.aiOptimized ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-accent bg-accent/10 border border-accent/30 px-1.5 py-0.5 rounded"><Icon name="checkCircle" className="w-2.5 h-2.5" strokeWidth={2.2} />Optimizado</span>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-accent bg-accent/10 border border-accent/30 px-1.5 py-0.5 rounded">
+                              <Icon name="checkCircle" className="w-2.5 h-2.5" strokeWidth={2.2} />
+                              Optimizado
+                            </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded">Sin optimizar</span>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded">
+                              Sin optimizar
+                            </span>
                           )}
                           <span className="text-[11px] text-ink/60">{p.inStock ? 'En stock' : 'Sin stock'}</span>
                         </div>
@@ -401,9 +445,7 @@ export default function AdminProductsPage() {
         </div>
       )}
 
-      {(editing || creating) && (
-        <ProductEditor initial={editing} onClose={closeEditor} onSaved={onSaved} />
-      )}
+      {(editing || creating) && <ProductEditor initial={editing} onClose={closeEditor} onSaved={onSaved} />}
     </div>
   )
 }
@@ -411,7 +453,9 @@ export default function AdminProductsPage() {
 function StatCard({ label, value, icon }: { label: string; value: string; icon: IconName }) {
   return (
     <div className="rounded-2xl border border-ink/10 bg-white p-4 flex items-center gap-3">
-      <span className="p-2.5 bg-paper rounded-xl border border-ink/10 text-accent"><Icon name={icon} className="w-5 h-5" strokeWidth={1.7} /></span>
+      <span className="p-2.5 bg-paper rounded-xl border border-ink/10 text-accent">
+        <Icon name={icon} className="w-5 h-5" strokeWidth={1.7} />
+      </span>
       <div>
         <p className="text-xl font-extrabold text-ink leading-none">{value}</p>
         <p className="text-[11px] uppercase tracking-widest text-ink/60 mt-1">{label}</p>

@@ -9,8 +9,7 @@ import { SEA_SPECIES, getSpecies } from '@/lib/fishing-species'
  */
 describe('lo que se deriva de las fichas', () => {
   it('TODAS las especies de mar dicen su profundidad de forma interpretable', () => {
-    const sinRango = SEA_SPECIES
-      .filter((p) => p.id !== 'general')
+    const sinRango = SEA_SPECIES.filter((p) => p.id !== 'general')
       .filter((p) => depthRange(p) === null)
       .map((p) => `${p.id}: "${p.depth}"`)
     expect(sinRango).toEqual([])
@@ -35,8 +34,7 @@ describe('lo que se deriva de las fichas', () => {
    * reconoce — que es justo lo que esta prueba existe para cazar.
    */
   it('solo las pelágicas se quedan sin tipo de fondo', () => {
-    const sinFondo = SEA_SPECIES
-      .filter((p) => p.id !== 'general')
+    const sinFondo = SEA_SPECIES.filter((p) => p.id !== 'general')
       .filter((p) => substratos(p).length === 0)
       .map((p) => p.id)
       .sort()
@@ -64,7 +62,7 @@ describe('qué encaja en un punto', () => {
   it('en un arenal somero propone especies de arena', () => {
     const ids = especiesCompatibles({ sondaM: 4, sustrato: 'Arena', aguaC: 18, mes: 7 }).map((c) => c.speciesId)
     expect(ids.some((i) => ['lenguado', 'herrera', 'dorada'].includes(i))).toBe(true)
-    expect(ids).not.toContain('gallineta')  // vive a 80-200 m
+    expect(ids).not.toContain('gallineta') // vive a 80-200 m
   })
 
   it('enseña QUÉ ha encajado, no una puntuación opaca', () => {

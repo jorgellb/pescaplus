@@ -43,9 +43,21 @@ const VENTAJAS: { icon: IconName; title: string; text: string }[] = [
 ]
 
 const PASOS = [
-  { n: 1, title: 'Te registras', text: 'Cinco minutos: tus datos, tu puerto base, el barco y las referencias de licencia y seguro.' },
-  { n: 2, title: 'Te verificamos', text: 'Comprobamos los papeles a mano. Si falta algo te escribimos; no publicamos nada hasta que esté.' },
-  { n: 3, title: 'Publicas tus salidas', text: 'Fecha, hora, plazas, precio y qué incluye. Cada salida sale con la previsión de su día.' },
+  {
+    n: 1,
+    title: 'Te registras',
+    text: 'Cinco minutos: tus datos, tu puerto base, el barco y las referencias de licencia y seguro.',
+  },
+  {
+    n: 2,
+    title: 'Te verificamos',
+    text: 'Comprobamos los papeles a mano. Si falta algo te escribimos; no publicamos nada hasta que esté.',
+  },
+  {
+    n: 3,
+    title: 'Publicas tus salidas',
+    text: 'Fecha, hora, plazas, precio y qué incluye. Cada salida sale con la previsión de su día.',
+  },
 ]
 
 export default function OperatorPitch() {
@@ -56,8 +68,14 @@ export default function OperatorPitch() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
             { big: 'Gratis', small: 'Publicar y estar en el directorio. Sin cuota ni permanencia.' },
-            { big: `${PLATFORM_FEE_PERCENT} %`, small: 'De comisión, y solo cuando cobras una reserva. Si no vendes, no pagas nada.' },
-            { big: 'A tu cuenta', small: 'El pescador paga por la pasarela y el dinero entra en tu cuenta de Stripe, no en la nuestra.' },
+            {
+              big: `${PLATFORM_FEE_PERCENT} %`,
+              small: 'De comisión, y solo cuando cobras una reserva. Si no vendes, no pagas nada.',
+            },
+            {
+              big: 'A tu cuenta',
+              small: 'El pescador paga por la pasarela y el dinero entra en tu cuenta de Stripe, no en la nuestra.',
+            },
           ].map((c) => (
             <div key={c.big} className="border border-ink/[0.07] rounded-2xl bg-paper p-5 shadow-hard">
               <p className="font-display text-3xl text-accent leading-none">{c.big}</p>
@@ -69,9 +87,7 @@ export default function OperatorPitch() {
 
       {/* — Por qué aquí — */}
       <section>
-        <h2 className="font-display uppercase text-3xl sm:text-4xl leading-[1.02] text-ink">
-          Por qué publicar aquí
-        </h2>
+        <h2 className="font-display uppercase text-3xl sm:text-4xl leading-[1.02] text-ink">Por qué publicar aquí</h2>
         <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
           {VENTAJAS.map((v) => (
             <div key={v.title} className="flex gap-3">
@@ -106,10 +122,10 @@ export default function OperatorPitch() {
         <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink/60">Seamos claros</p>
         <p className="text-[14px] text-ink/75 leading-relaxed mt-2">
           PescaPlus acaba de abrir la parte de chárters y{' '}
-          <strong className="text-ink">todavía no hay salidas publicadas</strong>. Quien entre ahora será
-          el primer patrón de su zona y no tendrá a nadie compitiendo por delante. Si lo que buscas es
-          una plataforma con cola de reservas hecha, hoy no somos eso; si lo que buscas es un sitio
-          donde el pescador llega ya mirando la previsión de tu puerto, sí.
+          <strong className="text-ink">todavía no hay salidas publicadas</strong>. Quien entre ahora será el primer
+          patrón de su zona y no tendrá a nadie compitiendo por delante. Si lo que buscas es una plataforma con cola de
+          reservas hecha, hoy no somos eso; si lo que buscas es un sitio donde el pescador llega ya mirando la previsión
+          de tu puerto, sí.
         </p>
       </section>
     </div>

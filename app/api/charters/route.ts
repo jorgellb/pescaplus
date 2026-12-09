@@ -33,10 +33,12 @@ const schema = z.object({
   policies: z.array(z.string().max(40)).max(20).optional(),
   seasons: z.array(z.string().max(40)).max(12).optional(),
   // Repetición semanal: publica la misma salida en varias fechas.
-  repeat: z.object({
-    weekdays: z.array(z.number().int().min(0).max(6)).max(7),
-    untilISO: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  }).optional(),
+  repeat: z
+    .object({
+      weekdays: z.array(z.number().int().min(0).max(6)).max(7),
+      untilISO: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    })
+    .optional(),
 })
 
 export async function POST(request: NextRequest) {
@@ -44,19 +46,23 @@ export async function POST(request: NextRequest) {
   if (!limit.ok) return NextResponse.json({ success: false, error: 'Demasiados intentos.' }, { status: 429 })
   const parsed = schema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ success: false, error: 'Revisa los datos.' }, { status: 400 })
-  if (!getSpot(parsed.data.spotSlug)) return NextResponse.json({ success: false, error: 'Zona no válida.' }, { status: 400 })
+  if (!getSpot(parsed.data.spotSlug))
+    return NextResponse.json({ success: false, error: 'Zona no válida.' }, { status: 400 })
   const err = validateCharter(parsed.data)
   if (err) return NextResponse.json({ success: false, error: err }, { status: 400 })
   try {
     const { operatorId, manageToken, repeat, ...input } = parsed.data
     const { charters, truncated } = await createCharterSeries(operatorId, manageToken, input, repeat)
-    return NextResponse.json({
-      success: true,
-      id: charters[0]?.id,
-      count: charters.length,
-      seriesId: charters[0]?.seriesId || '',
-      truncated,
-    }, { status: 201 })
+    return NextResponse.json(
+      {
+        success: true,
+        id: charters[0]?.id,
+        count: charters.length,
+        seriesId: charters[0]?.seriesId || '',
+        truncated,
+      },
+      { status: 201 },
+    )
   } catch (error) {
     return NextResponse.json({ success: false, error: (error as Error).message }, { status: 400 })
   }

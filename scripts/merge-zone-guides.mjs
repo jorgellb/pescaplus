@@ -5,7 +5,9 @@ import { join } from 'path'
 const dir = 'content/zone-guides'
 const out = {}
 let n = 0
-for (const f of readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
+for (const f of readdirSync(dir)
+  .filter((x) => x.endsWith('.json'))
+  .sort()) {
   const slug = f.replace(/\.json$/, '')
   out[slug] = JSON.parse(readFileSync(join(dir, f), 'utf8'))
   n++

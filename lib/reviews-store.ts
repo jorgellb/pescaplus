@@ -44,12 +44,21 @@ export interface Review {
 const WRITE_FAIL = 'No se ha podido guardar tu reseña ahora mismo. Inténtalo de nuevo en unos minutos.'
 
 interface StoredReview {
-  id: string; operatorId: string; charterId: string; authorUserId: string
-  direction: ReviewDirection; subjectUserId: string; rating: number; text: string
-  publishedAt: number | null; createdAt: number
+  id: string
+  operatorId: string
+  charterId: string
+  authorUserId: string
+  direction: ReviewDirection
+  subjectUserId: string
+  rating: number
+  text: string
+  publishedAt: number | null
+  createdAt: number
 }
 const g = globalThis as unknown as { __pescaplusReviews?: StoredReview[] }
-function mem(): StoredReview[] { return (g.__pescaplusReviews ??= []) }
+function mem(): StoredReview[] {
+  return (g.__pescaplusReviews ??= [])
+}
 
 export function validateReview(rating: number): string | null {
   if (!Number.isFinite(rating) || rating < 1 || rating > 5) return 'La valoración debe ser de 1 a 5 estrellas.'
@@ -84,7 +93,11 @@ async function recomputeAverage(direction: ReviewDirection, operatorId: string, 
   if (!isDatabaseConfigured()) return // memory: nothing denormalized to persist
   const { prisma } = await import('@/lib/prisma')
   if (direction === 'toOperator') {
-    const agg = await prisma.review.aggregate({ where: { operatorId, direction: 'toOperator', ...visibleWhere() }, _avg: { rating: true }, _count: true })
+    const agg = await prisma.review.aggregate({
+      where: { operatorId, direction: 'toOperator', ...visibleWhere() },
+      _avg: { rating: true },
+      _count: true,
+    })
     await prisma.operator.update({
       where: { id: operatorId },
       data: { avgRating: Math.round((agg._avg.rating ?? 0) * 10) / 10, reviewCount: agg._count },
@@ -92,7 +105,11 @@ async function recomputeAverage(direction: ReviewDirection, operatorId: string, 
     return
   }
   if (!subjectUserId) return
-  const agg = await prisma.review.aggregate({ where: { subjectUserId, direction: 'toAngler', ...visibleWhere() }, _avg: { rating: true }, _count: true })
+  const agg = await prisma.review.aggregate({
+    where: { subjectUserId, direction: 'toAngler', ...visibleWhere() },
+    _avg: { rating: true },
+    _count: true,
+  })
   await prisma.user.update({
     where: { id: subjectUserId },
     data: { avgRating: Math.round((agg._avg.rating ?? 0) * 10) / 10, reviewCount: agg._count },
@@ -131,9 +148,23 @@ export async function createReview(input: {
     const { prisma } = await import('@/lib/prisma')
     try {
       const row = await prisma.review.upsert({
-        where: { charterId_authorUserId_subjectUserId: { charterId: input.charterId, authorUserId: input.authorUserId, subjectUserId } },
+        where: {
+          charterId_authorUserId_subjectUserId: {
+            charterId: input.charterId,
+            authorUserId: input.authorUserId,
+            subjectUserId,
+          },
+        },
         update: { rating, text, operatorId: input.operatorId, direction },
-        create: { operatorId: input.operatorId, charterId: input.charterId, authorUserId: input.authorUserId, direction, subjectUserId, rating, text },
+        create: {
+          operatorId: input.operatorId,
+          charterId: input.charterId,
+          authorUserId: input.authorUserId,
+          direction,
+          subjectUserId,
+          rating,
+          text,
+        },
       })
 
       // ¿Ya valoró la otra parte esta salida? Entonces se publican las dos.
@@ -142,7 +173,10 @@ export async function createReview(input: {
       let publishedAt = row.publishedAt
       if (counterpart) {
         const now = new Date()
-        await prisma.review.updateMany({ where: { id: { in: [row.id, counterpart.id] }, publishedAt: null }, data: { publishedAt: now } })
+        await prisma.review.updateMany({
+          where: { id: { in: [row.id, counterpart.id] }, publishedAt: null },
+          data: { publishedAt: now },
+        })
         publishedAt = row.publishedAt ?? now
       }
 
@@ -150,26 +184,51 @@ export async function createReview(input: {
       await recomputeAverage(direction, input.operatorId, subjectUserId)
       if (counterpart) await recomputeAverage(cp.direction, input.operatorId, anglerId)
 
-      return withAuthor({ id: row.id, operatorId: input.operatorId, charterId: input.charterId, authorUserId: input.authorUserId, direction, subjectUserId, rating, text, publishedAt: publishedAt ? publishedAt.getTime() : null, createdAt: row.createdAt.getTime() })
+      return withAuthor({
+        id: row.id,
+        operatorId: input.operatorId,
+        charterId: input.charterId,
+        authorUserId: input.authorUserId,
+        direction,
+        subjectUserId,
+        rating,
+        text,
+        publishedAt: publishedAt ? publishedAt.getTime() : null,
+        createdAt: row.createdAt.getTime(),
+      })
     } catch (error) {
       console.error('Review write failed:', error)
       throw new Error(WRITE_FAIL)
     }
   }
 
-  const existing = mem().find((r) => r.charterId === input.charterId && r.authorUserId === input.authorUserId && r.subjectUserId === subjectUserId)
+  const existing = mem().find(
+    (r) =>
+      r.charterId === input.charterId && r.authorUserId === input.authorUserId && r.subjectUserId === subjectUserId,
+  )
   const stored: StoredReview = existing ?? {
     id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    operatorId: input.operatorId, charterId: input.charterId, authorUserId: input.authorUserId,
-    direction, subjectUserId, rating, text, publishedAt: null, createdAt: Date.now(),
+    operatorId: input.operatorId,
+    charterId: input.charterId,
+    authorUserId: input.authorUserId,
+    direction,
+    subjectUserId,
+    rating,
+    text,
+    publishedAt: null,
+    createdAt: Date.now(),
   }
   stored.rating = rating
   stored.text = text
   if (!existing) mem().push(stored)
 
   const cp = counterpartKey({ direction, authorUserId: input.authorUserId, subjectUserId })
-  const counterpart = mem().find((r) => r.charterId === input.charterId && r.direction === cp.direction
-    && ('subjectUserId' in cp ? r.subjectUserId === cp.subjectUserId : r.authorUserId === cp.authorUserId))
+  const counterpart = mem().find(
+    (r) =>
+      r.charterId === input.charterId &&
+      r.direction === cp.direction &&
+      ('subjectUserId' in cp ? r.subjectUserId === cp.subjectUserId : r.authorUserId === cp.authorUserId),
+  )
   if (counterpart) {
     const now = Date.now()
     stored.publishedAt ??= now
@@ -183,18 +242,35 @@ export async function listReviewsForOperator(operatorId: string, limit = 20): Pr
   if (isDatabaseConfigured()) {
     try {
       const { prisma } = await import('@/lib/prisma')
-      const rows = await prisma.review.findMany({ where: { operatorId, direction: 'toOperator', ...visibleWhere() }, orderBy: { createdAt: 'desc' }, take: limit, include: { author: true } })
+      const rows = await prisma.review.findMany({
+        where: { operatorId, direction: 'toOperator', ...visibleWhere() },
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        include: { author: true },
+      })
       return rows.map((r) => ({
-        id: r.id, operatorId: r.operatorId, charterId: r.charterId, authorUserId: r.authorUserId,
-        direction: 'toOperator' as const, subjectUserId: '',
-        authorName: r.author?.name || 'Pescador', authorAvatar: r.author?.avatar || '🎣',
-        rating: r.rating, text: r.text,
-        publishedAt: r.publishedAt ? r.publishedAt.getTime() : null, pending: false,
+        id: r.id,
+        operatorId: r.operatorId,
+        charterId: r.charterId,
+        authorUserId: r.authorUserId,
+        direction: 'toOperator' as const,
+        subjectUserId: '',
+        authorName: r.author?.name || 'Pescador',
+        authorAvatar: r.author?.avatar || '🎣',
+        rating: r.rating,
+        text: r.text,
+        publishedAt: r.publishedAt ? r.publishedAt.getTime() : null,
+        pending: false,
         createdAt: r.createdAt.getTime(),
       }))
-    } catch (error) { console.warn('Reviews read failed:', error) }
+    } catch (error) {
+      console.warn('Reviews read failed:', error)
+    }
   }
-  const rows = mem().filter((r) => r.operatorId === operatorId && r.direction === 'toOperator' && isVisible(r)).sort((a, b) => b.createdAt - a.createdAt).slice(0, limit)
+  const rows = mem()
+    .filter((r) => r.operatorId === operatorId && r.direction === 'toOperator' && isVisible(r))
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, limit)
   return Promise.all(rows.map(withAuthor))
 }
 
@@ -203,18 +279,35 @@ export async function listReviewsForUser(subjectUserId: string, limit = 20): Pro
   if (isDatabaseConfigured()) {
     try {
       const { prisma } = await import('@/lib/prisma')
-      const rows = await prisma.review.findMany({ where: { subjectUserId, direction: 'toAngler', ...visibleWhere() }, orderBy: { createdAt: 'desc' }, take: limit, include: { author: true } })
+      const rows = await prisma.review.findMany({
+        where: { subjectUserId, direction: 'toAngler', ...visibleWhere() },
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        include: { author: true },
+      })
       return rows.map((r) => ({
-        id: r.id, operatorId: r.operatorId, charterId: r.charterId, authorUserId: r.authorUserId,
-        direction: 'toAngler' as const, subjectUserId,
-        authorName: r.author?.name || 'Patrón', authorAvatar: r.author?.avatar || '⚓',
-        rating: r.rating, text: r.text,
-        publishedAt: r.publishedAt ? r.publishedAt.getTime() : null, pending: false,
+        id: r.id,
+        operatorId: r.operatorId,
+        charterId: r.charterId,
+        authorUserId: r.authorUserId,
+        direction: 'toAngler' as const,
+        subjectUserId,
+        authorName: r.author?.name || 'Patrón',
+        authorAvatar: r.author?.avatar || '⚓',
+        rating: r.rating,
+        text: r.text,
+        publishedAt: r.publishedAt ? r.publishedAt.getTime() : null,
+        pending: false,
         createdAt: r.createdAt.getTime(),
       }))
-    } catch (error) { console.warn('User reviews read failed:', error) }
+    } catch (error) {
+      console.warn('User reviews read failed:', error)
+    }
   }
-  const rows = mem().filter((r) => r.subjectUserId === subjectUserId && r.direction === 'toAngler' && isVisible(r)).sort((a, b) => b.createdAt - a.createdAt).slice(0, limit)
+  const rows = mem()
+    .filter((r) => r.subjectUserId === subjectUserId && r.direction === 'toAngler' && isVisible(r))
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, limit)
   return Promise.all(rows.map(withAuthor))
 }
 
@@ -226,12 +319,29 @@ export async function getReview(charterId: string, authorUserId: string, subject
   if (isDatabaseConfigured()) {
     try {
       const { prisma } = await import('@/lib/prisma')
-      const r = await prisma.review.findUnique({ where: { charterId_authorUserId_subjectUserId: { charterId, authorUserId, subjectUserId } } })
+      const r = await prisma.review.findUnique({
+        where: { charterId_authorUserId_subjectUserId: { charterId, authorUserId, subjectUserId } },
+      })
       if (!r) return null
-      return withAuthor({ id: r.id, operatorId: r.operatorId, charterId: r.charterId, authorUserId, direction: r.direction as ReviewDirection, subjectUserId, rating: r.rating, text: r.text, publishedAt: r.publishedAt ? r.publishedAt.getTime() : null, createdAt: r.createdAt.getTime() })
-    } catch { return null }
+      return withAuthor({
+        id: r.id,
+        operatorId: r.operatorId,
+        charterId: r.charterId,
+        authorUserId,
+        direction: r.direction as ReviewDirection,
+        subjectUserId,
+        rating: r.rating,
+        text: r.text,
+        publishedAt: r.publishedAt ? r.publishedAt.getTime() : null,
+        createdAt: r.createdAt.getTime(),
+      })
+    } catch {
+      return null
+    }
   }
-  const r = mem().find((x) => x.charterId === charterId && x.authorUserId === authorUserId && x.subjectUserId === subjectUserId)
+  const r = mem().find(
+    (x) => x.charterId === charterId && x.authorUserId === authorUserId && x.subjectUserId === subjectUserId,
+  )
   return r ? withAuthor(r) : null
 }
 
@@ -240,23 +350,38 @@ export async function getUserReviewForCharter(charterId: string, authorUserId: s
   return getReview(charterId, authorUserId, '')
 }
 
-export interface GivenRating { rating: number; pending: boolean }
+export interface GivenRating {
+  rating: number
+  pending: boolean
+}
 
 /** Ratings the patrón already gave on a charter, keyed by pescador id (own view). */
-export async function anglerRatingsForCharter(charterId: string, authorUserId: string): Promise<Record<string, GivenRating>> {
+export async function anglerRatingsForCharter(
+  charterId: string,
+  authorUserId: string,
+): Promise<Record<string, GivenRating>> {
   const out: Record<string, GivenRating> = {}
   if (isDatabaseConfigured()) {
     try {
       const { prisma } = await import('@/lib/prisma')
       const rows = await prisma.review.findMany({ where: { charterId, authorUserId, direction: 'toAngler' } })
       for (const r of rows) {
-        out[r.subjectUserId] = { rating: r.rating, pending: !isVisible({ publishedAt: r.publishedAt ? r.publishedAt.getTime() : null, createdAt: r.createdAt.getTime() }) }
+        out[r.subjectUserId] = {
+          rating: r.rating,
+          pending: !isVisible({
+            publishedAt: r.publishedAt ? r.publishedAt.getTime() : null,
+            createdAt: r.createdAt.getTime(),
+          }),
+        }
       }
       return out
-    } catch (error) { console.warn('Angler ratings read failed:', error) }
+    } catch (error) {
+      console.warn('Angler ratings read failed:', error)
+    }
   }
   for (const r of mem()) {
-    if (r.charterId === charterId && r.authorUserId === authorUserId && r.direction === 'toAngler') out[r.subjectUserId] = { rating: r.rating, pending: !isVisible(r) }
+    if (r.charterId === charterId && r.authorUserId === authorUserId && r.direction === 'toAngler')
+      out[r.subjectUserId] = { rating: r.rating, pending: !isVisible(r) }
   }
   return out
 }
@@ -270,16 +395,26 @@ export async function adminListReviews(limit = 300): Promise<Review[]> {
   if (isDatabaseConfigured()) {
     try {
       const { prisma } = await import('@/lib/prisma')
-      const rows = await prisma.review.findMany({ orderBy: { createdAt: 'desc' }, take: limit, include: { author: true } })
+      const rows = await prisma.review.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        include: { author: true },
+      })
       return rows.map((r) => {
         const direction = r.direction as ReviewDirection
         const publishedAt = r.publishedAt ? r.publishedAt.getTime() : null
         return {
-          id: r.id, operatorId: r.operatorId, charterId: r.charterId, authorUserId: r.authorUserId,
-          direction, subjectUserId: r.subjectUserId,
+          id: r.id,
+          operatorId: r.operatorId,
+          charterId: r.charterId,
+          authorUserId: r.authorUserId,
+          direction,
+          subjectUserId: r.subjectUserId,
           authorName: r.author?.name || (direction === 'toAngler' ? 'Patrón' : 'Pescador'),
           authorAvatar: r.author?.avatar || (direction === 'toAngler' ? '⚓' : '🎣'),
-          rating: r.rating, text: r.text, publishedAt,
+          rating: r.rating,
+          text: r.text,
+          publishedAt,
           pending: !isVisible({ publishedAt, createdAt: r.createdAt.getTime() }),
           createdAt: r.createdAt.getTime(),
         }
@@ -289,7 +424,13 @@ export async function adminListReviews(limit = 300): Promise<Review[]> {
       return []
     }
   }
-  return Promise.all(mem().slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, limit).map(withAuthor))
+  return Promise.all(
+    mem()
+      .slice()
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .slice(0, limit)
+      .map(withAuthor),
+  )
 }
 
 /** Panel admin: borra una reseña (spam, abuso, error) y recalcula la media afectada. */
@@ -319,7 +460,11 @@ export async function adminDeleteReview(id: string): Promise<boolean> {
 export async function publishDueReviews(): Promise<number> {
   if (!isDatabaseConfigured()) {
     let n = 0
-    for (const r of mem()) if (r.publishedAt === null && r.createdAt <= Date.now() - BLIND_MS) { r.publishedAt = Date.now(); n += 1 }
+    for (const r of mem())
+      if (r.publishedAt === null && r.createdAt <= Date.now() - BLIND_MS) {
+        r.publishedAt = Date.now()
+        n += 1
+      }
     return n
   }
   const { prisma } = await import('@/lib/prisma')

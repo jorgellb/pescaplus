@@ -20,15 +20,19 @@ const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 export function toGPX(waypoints: Waypoint[], creator = 'PescaPlus'): string {
-  const pts = waypoints.map((w) => {
-    const parts = [
-      `    <name>${esc(w.name)}</name>`,
-      w.depthM != null ? `    <ele>${-Math.abs(w.depthM)}</ele>` : '',
-      w.notes ? `    <desc>${esc(w.notes)}</desc>` : '',
-      `    <type>${esc(w.type)}</type>`,
-    ].filter(Boolean).join('\n')
-    return `  <wpt lat="${w.lat}" lon="${w.lon}">\n${parts}\n  </wpt>`
-  }).join('\n')
+  const pts = waypoints
+    .map((w) => {
+      const parts = [
+        `    <name>${esc(w.name)}</name>`,
+        w.depthM != null ? `    <ele>${-Math.abs(w.depthM)}</ele>` : '',
+        w.notes ? `    <desc>${esc(w.notes)}</desc>` : '',
+        `    <type>${esc(w.type)}</type>`,
+      ]
+        .filter(Boolean)
+        .join('\n')
+      return `  <wpt lat="${w.lat}" lon="${w.lon}">\n${parts}\n  </wpt>`
+    })
+    .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="${esc(creator)}" xmlns="http://www.topografix.com/GPX/1/1">
@@ -47,8 +51,10 @@ function tag(fragment: string, name: string): string {
   if (!m) return ''
   return m[1]
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
     .replace(/&amp;/g, '&')
     .trim()
 }
@@ -80,7 +86,8 @@ export function fromGPX(xml: string, max = 2000): WaypointInput[] {
     out.push({
       name: tag(body, 'name') || 'Marca importada',
       type: KNOWN_TYPES.has(rawType) ? rawType : 'otro',
-      lat, lon,
+      lat,
+      lon,
       depthM: depth,
       notes: tag(body, 'desc') || tag(body, 'cmt'),
       visibility: 'private',
@@ -97,12 +104,14 @@ export function fromGPX(xml: string, max = 2000): WaypointInput[] {
  * navegó, y queda como una línea muerta sobre la carta.
  */
 export function trackToGPX(track: Track, creator = 'PescaPlus'): string {
-  const pts = track.points.map((p) => {
-    const cuerpo = [`      <time>${new Date(p.t).toISOString()}</time>`]
-      .concat(p.spd != null ? [`      <extensions><speed>${p.spd}</speed></extensions>`] : [])
-      .join('\n')
-    return `    <trkpt lat="${p.lat}" lon="${p.lon}">\n${cuerpo}\n    </trkpt>`
-  }).join('\n')
+  const pts = track.points
+    .map((p) => {
+      const cuerpo = [`      <time>${new Date(p.t).toISOString()}</time>`]
+        .concat(p.spd != null ? [`      <extensions><speed>${p.spd}</speed></extensions>`] : [])
+        .join('\n')
+      return `    <trkpt lat="${p.lat}" lon="${p.lon}">\n${cuerpo}\n    </trkpt>`
+    })
+    .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="${esc(creator)}" xmlns="http://www.topografix.com/GPX/1/1">
@@ -138,8 +147,9 @@ export function trackFromGPX(xml: string, max = 20000): TrackPoint[] {
     const iso = /<(?:\w+:)?time>([^<]+)<\/(?:\w+:)?time>/i.exec(m[2] ?? '')?.[1]
     const t = iso ? Date.parse(iso) : NaN
     out.push({
-      lat, lon,
-      t: Number.isFinite(t) ? t : (out.length > 0 ? out[out.length - 1].t + 1000 : Date.now()),
+      lat,
+      lon,
+      t: Number.isFinite(t) ? t : out.length > 0 ? out[out.length - 1].t + 1000 : Date.now(),
     })
   }
   return out

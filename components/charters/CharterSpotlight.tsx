@@ -24,9 +24,21 @@ import { todayMadridISO } from '@/lib/solunar-format'
  */
 
 const GARANTIAS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'lock', title: 'Titulación y seguro comprobados', text: 'Antes de publicar, revisamos a mano la licencia del patrón y su póliza en vigor.' },
-  { icon: 'card', title: 'Pago seguro con devolución', text: 'Se cobra por la pasarela, no en mano. Si la salida se cancela, se devuelve.' },
-  { icon: 'wave', title: 'Con la previsión al lado', text: 'Cada salida enseña mareas, viento y estado del mar de ESE día, y avisa si no es navegable.' },
+  {
+    icon: 'lock',
+    title: 'Titulación y seguro comprobados',
+    text: 'Antes de publicar, revisamos a mano la licencia del patrón y su póliza en vigor.',
+  },
+  {
+    icon: 'card',
+    title: 'Pago seguro con devolución',
+    text: 'Se cobra por la pasarela, no en mano. Si la salida se cancela, se devuelve.',
+  },
+  {
+    icon: 'wave',
+    title: 'Con la previsión al lado',
+    text: 'Cada salida enseña mareas, viento y estado del mar de ESE día, y avisa si no es navegable.',
+  },
 ]
 
 export default function CharterSpotlight() {
@@ -60,14 +72,14 @@ export default function CharterSpotlight() {
               <Icon name="anchor" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={2} /> Salir con patrón
             </p>
             <h2 className="font-display uppercase text-4xl sm:text-5xl leading-[0.98] text-paper drop-shadow-sm">
-              El único sitio que te dice<br />
+              El único sitio que te dice
+              <br />
               <span className="text-accent-light">si ese día pica</span>
             </h2>
             <p className="text-paper/80 text-[15px] leading-relaxed mt-5 max-w-xl">
-              En cualquier web de chárters ves una foto del barco, una hora y un precio. Aquí ves
-              además <strong className="text-paper">la ventana de pesca de esa fecha y esa zona</strong>:
-              actividad solunar, mareas, viento y si el mar estará navegable. Porque un buen barco un
-              mal día sigue siendo un mal día.
+              En cualquier web de chárters ves una foto del barco, una hora y un precio. Aquí ves además{' '}
+              <strong className="text-paper">la ventana de pesca de esa fecha y esa zona</strong>: actividad solunar,
+              mareas, viento y si el mar estará navegable. Porque un buen barco un mal día sigue siendo un mal día.
             </p>
 
             <dl className="mt-8 space-y-4">

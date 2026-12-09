@@ -94,7 +94,11 @@ export default function AdminSettingsPage() {
   }
 
   const resetCatalog = async () => {
-    const ok = await confirm({ title: 'Restablecer catálogo', message: '¿Restablecer el catálogo a los productos originales? Se perderán los cambios.', tone: 'danger' })
+    const ok = await confirm({
+      title: 'Restablecer catálogo',
+      message: '¿Restablecer el catálogo a los productos originales? Se perderán los cambios.',
+      tone: 'danger',
+    })
     if (!ok) return
     const res = await fetch('/api/admin/catalog', {
       method: 'POST',
@@ -163,7 +167,9 @@ export default function AdminSettingsPage() {
                     integrations.ai.groq && 'Groq',
                     integrations.ai.nvidia && 'NVIDIA',
                     integrations.ai.openrouter && 'OpenRouter',
-                  ].filter(Boolean).join(' + ')}`
+                  ]
+                    .filter(Boolean)
+                    .join(' + ')}`
                 : 'Fallback experto offline'
             }
           />
@@ -172,21 +178,33 @@ export default function AdminSettingsPage() {
             catálogo agota cualquiera por separado, así que conviene ver de un
             vistazo si falta alguno en producción.
           */}
-          {integrations.ai.configured && !(integrations.ai.groq && integrations.ai.nvidia && integrations.ai.openrouter) && (
-            <p className="text-[12.5px] text-ink/70 px-1 -mt-1">
-              Falta{' '}
-              {[
-                !integrations.ai.groq && 'GROQ_API_KEY',
-                !integrations.ai.nvidia && 'NVIDIA_API_KEY',
-                !integrations.ai.openrouter && 'OPENROUTER_API_KEY',
-              ].filter(Boolean).join(', ')}
-              . Con los tres, el pulido SEO puede recorrer el catálogo completo sin agotar el cupo de ninguno.
-            </p>
-          )}
+          {integrations.ai.configured &&
+            !(integrations.ai.groq && integrations.ai.nvidia && integrations.ai.openrouter) && (
+              <p className="text-[12.5px] text-ink/70 px-1 -mt-1">
+                Falta{' '}
+                {[
+                  !integrations.ai.groq && 'GROQ_API_KEY',
+                  !integrations.ai.nvidia && 'NVIDIA_API_KEY',
+                  !integrations.ai.openrouter && 'OPENROUTER_API_KEY',
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+                . Con los tres, el pulido SEO puede recorrer el catálogo completo sin agotar el cupo de ninguno.
+              </p>
+            )}
           <IntegrationRow
             title="Contraseña de admin"
             ok={!integrations.adminPassword.usingDefault}
-            detail={integrations.adminPassword.usingDefault ? <>Usando la contraseña por defecto <Icon name="warning" className="w-3 h-3 inline -mt-0.5" strokeWidth={2.2} /></> : 'ADMIN_PASSWORD configurada'}
+            detail={
+              integrations.adminPassword.usingDefault ? (
+                <>
+                  Usando la contraseña por defecto{' '}
+                  <Icon name="warning" className="w-3 h-3 inline -mt-0.5" strokeWidth={2.2} />
+                </>
+              ) : (
+                'ADMIN_PASSWORD configurada'
+              )
+            }
           />
         </div>
       </section>
@@ -201,7 +219,11 @@ export default function AdminSettingsPage() {
           </div>
           <div className="space-y-1">
             <label className={labelCls}>Moneda por defecto</label>
-            <input value={settings.defaultCurrency} onChange={(e) => set('defaultCurrency', e.target.value)} className={field} />
+            <input
+              value={settings.defaultCurrency}
+              onChange={(e) => set('defaultCurrency', e.target.value)}
+              className={field}
+            />
           </div>
           <div className="space-y-1">
             <label className={labelCls}>Modalidad por defecto</label>
@@ -255,19 +277,22 @@ export default function AdminSettingsPage() {
             onClick={refreshPrices}
             className="text-sm font-semibold text-emerald-300 bg-ink/5 hover:bg-ink/10 border border-emerald-500/20 px-4 py-2.5 rounded-xl transition-all"
           >
-            <Icon name="refresh" className="w-4 h-4 inline -mt-0.5 mr-1" strokeWidth={2} />Refrescar precios y enlaces (AliExpress)
+            <Icon name="refresh" className="w-4 h-4 inline -mt-0.5 mr-1" strokeWidth={2} />
+            Refrescar precios y enlaces (AliExpress)
           </button>
           <button
             onClick={exportCatalog}
             className="text-sm font-semibold text-ink bg-ink/5 hover:bg-ink/10 border border-ink/10 px-4 py-2.5 rounded-xl transition-all"
           >
-            <Icon name="download" className="w-4 h-4 inline -mt-0.5 mr-1" strokeWidth={2} />Exportar catálogo (JSON)
+            <Icon name="download" className="w-4 h-4 inline -mt-0.5 mr-1" strokeWidth={2} />
+            Exportar catálogo (JSON)
           </button>
           <button
             onClick={resetCatalog}
             className="text-sm font-semibold text-amber-300 bg-amber-500/5 hover:bg-amber-500/10 border border-amber-500/20 px-4 py-2.5 rounded-xl transition-all"
           >
-            <Icon name="refresh" className="w-4 h-4 inline -mt-0.5 mr-1" strokeWidth={2} />Restablecer al catálogo original
+            <Icon name="refresh" className="w-4 h-4 inline -mt-0.5 mr-1" strokeWidth={2} />
+            Restablecer al catálogo original
           </button>
         </div>
       </section>
@@ -280,7 +305,13 @@ export default function AdminSettingsPage() {
           (pega la URL en la plataforma y se actualizará sola).
         </p>
         <FeedRow label="Google Merchant Center (XML)" path="/api/feeds/google" origin={origin} onCopy={copyUrl} />
-        <FeedRow label="Meta · Instagram y Facebook (CSV)" path="/api/feeds/meta" origin={origin} onCopy={copyUrl} download />
+        <FeedRow
+          label="Meta · Instagram y Facebook (CSV)"
+          path="/api/feeds/meta"
+          origin={origin}
+          onCopy={copyUrl}
+          download
+        />
       </section>
     </div>
   )
@@ -314,7 +345,14 @@ function FeedRow({
           {...(download ? { download: '' } : {})}
           className="text-xs font-bold text-paper bg-ink hover:bg-accent px-3 py-2 rounded-lg transition-colors"
         >
-          {download ? <><Icon name="download" className="w-3.5 h-3.5 inline -mt-0.5 mr-1" strokeWidth={2} />Descargar</> : '↗ Abrir'}
+          {download ? (
+            <>
+              <Icon name="download" className="w-3.5 h-3.5 inline -mt-0.5 mr-1" strokeWidth={2} />
+              Descargar
+            </>
+          ) : (
+            '↗ Abrir'
+          )}
         </a>
         <button
           onClick={() => onCopy(url)}

@@ -55,8 +55,7 @@ export default function GuideEditor({ initial, onClose, onSaved }: GuideEditorPr
   const [rewritePrompt, setRewritePrompt] = useState('')
   const [rewriteLoading, setRewriteLoading] = useState(false)
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
-    setForm((f) => ({ ...f, [key]: value }))
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }))
 
   const surround = (before: string, after: string, ph: string) => {
     const ta = contentRef.current
@@ -92,7 +91,11 @@ export default function GuideEditor({ initial, onClose, onSaved }: GuideEditorPr
           content: d.content ?? f.content,
           seoDescription: d.seoDescription ?? f.seoDescription,
         }))
-        setAiNote(d.generatedBy === 'ai' ? '✨ Guía generada con IA. Revisa antes de publicar.' : '✨ Generada offline (configura Groq u OpenRouter para IA real).')
+        setAiNote(
+          d.generatedBy === 'ai'
+            ? '✨ Guía generada con IA. Revisa antes de publicar.'
+            : '✨ Generada offline (configura Groq u OpenRouter para IA real).',
+        )
       } else setError(data.error || 'No se pudo generar la guía')
     } catch {
       setError('Error de red al generar con IA')
@@ -161,8 +164,16 @@ export default function GuideEditor({ initial, onClose, onSaved }: GuideEditorPr
     }
     try {
       const res = initial
-        ? await fetch(`/api/admin/guides/${initial.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-        : await fetch('/api/admin/guides', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        ? await fetch(`/api/admin/guides/${initial.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          })
+        : await fetch('/api/admin/guides', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          })
       const data = await res.json()
       if (data.success) onSaved()
       else setError(data.error || 'No se pudo guardar')
@@ -174,11 +185,19 @@ export default function GuideEditor({ initial, onClose, onSaved }: GuideEditorPr
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/30 backdrop-blur-sm p-4 sm:p-8" onClick={onClose}>
-      <div className="w-full max-w-3xl my-4 bg-white border border-ink/10 rounded-xl shadow-hard-lg" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/30 backdrop-blur-sm p-4 sm:p-8"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-3xl my-4 bg-white border border-ink/10 rounded-xl shadow-hard-lg"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between px-6 py-4 border-b border-ink/[0.07] sticky top-0 bg-white z-10">
           <h2 className="font-display uppercase text-xl text-ink">{initial ? 'Editar guía' : 'Nueva guía'}</h2>
-          <button onClick={onClose} className="text-ink/60 hover:text-ink"><Icon name="close" className="w-5 h-5" strokeWidth={2} /></button>
+          <button onClick={onClose} className="text-ink/60 hover:text-ink">
+            <Icon name="close" className="w-5 h-5" strokeWidth={2} />
+          </button>
         </div>
 
         <div className="p-6 space-y-6">
@@ -188,14 +207,32 @@ export default function GuideEditor({ initial, onClose, onSaved }: GuideEditorPr
               <span className="text-xs font-bold uppercase tracking-widest">Generar con IA</span>
             </div>
             <div className="flex flex-col sm:flex-row gap-2">
-              <input value={aiTopic} onChange={(e) => setAiTopic(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && generateWithAI()} placeholder="Ej: cómo elegir tu primer carrete de spinning" className={field} />
-              <button onClick={generateWithAI} disabled={aiLoading || !aiTopic.trim()} className="whitespace-nowrap bg-ink text-paper hover:bg-accent font-bold text-sm px-4 py-2.5 transition-colors disabled:opacity-40">
-                {aiLoading ? 'Generando…' : <>Generar <Icon name="sparkles" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={1.8} /></>}
+              <input
+                value={aiTopic}
+                onChange={(e) => setAiTopic(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && generateWithAI()}
+                placeholder="Ej: cómo elegir tu primer carrete de spinning"
+                className={field}
+              />
+              <button
+                onClick={generateWithAI}
+                disabled={aiLoading || !aiTopic.trim()}
+                className="whitespace-nowrap bg-ink text-paper hover:bg-accent font-bold text-sm px-4 py-2.5 transition-colors disabled:opacity-40"
+              >
+                {aiLoading ? (
+                  'Generando…'
+                ) : (
+                  <>
+                    Generar <Icon name="sparkles" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={1.8} />
+                  </>
+                )}
               </button>
             </div>
 
             <div className="border-t border-accent/20 pt-3 space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-accent/80">Reescribir lo actual con IA</span>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-accent/80">
+                Reescribir lo actual con IA
+              </span>
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   value={rewritePrompt}
@@ -212,7 +249,9 @@ export default function GuideEditor({ initial, onClose, onSaved }: GuideEditorPr
                   {rewriteLoading ? 'Reescribiendo…' : 'Reescribir ↻'}
                 </button>
               </div>
-              <p className="text-[10px] text-ink/60">Toma el título, extracto y cuerpo actuales y los reescribe según tu indicación.</p>
+              <p className="text-[10px] text-ink/60">
+                Toma el título, extracto y cuerpo actuales y los reescribe según tu indicación.
+              </p>
             </div>
 
             {aiNote && <p className="text-[11px] text-accent">{aiNote}</p>}
@@ -228,7 +267,9 @@ export default function GuideEditor({ initial, onClose, onSaved }: GuideEditorPr
               <select value={form.typeFishing} onChange={(e) => set('typeFishing', e.target.value)} className={field}>
                 <option value="">General</option>
                 {FISHING_TYPES.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -237,35 +278,88 @@ export default function GuideEditor({ initial, onClose, onSaved }: GuideEditorPr
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className={labelCls}>Imagen de portada (URL)</label>
-              <input value={form.coverImage} onChange={(e) => set('coverImage', e.target.value)} placeholder="https://…" className={field} />
+              <input
+                value={form.coverImage}
+                onChange={(e) => set('coverImage', e.target.value)}
+                placeholder="https://…"
+                className={field}
+              />
             </div>
             <div className="space-y-1">
               <label className={labelCls}>ALT de la portada (SEO/accesibilidad)</label>
-              <input value={form.coverImageAlt} onChange={(e) => set('coverImageAlt', e.target.value)} placeholder="Describe la imagen" className={field} />
+              <input
+                value={form.coverImageAlt}
+                onChange={(e) => set('coverImageAlt', e.target.value)}
+                placeholder="Describe la imagen"
+                className={field}
+              />
             </div>
           </div>
 
           <div className="space-y-1">
             <label className={labelCls}>Extracto (resumen)</label>
-            <textarea value={form.excerpt} onChange={(e) => set('excerpt', e.target.value)} rows={2} className={`${field} resize-y`} />
+            <textarea
+              value={form.excerpt}
+              onChange={(e) => set('excerpt', e.target.value)}
+              rows={2}
+              className={`${field} resize-y`}
+            />
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className={labelCls}>Contenido (markdown: **negrita**, listas con “- ”, enlaces)</label>
-              <button onClick={() => setShowPreview((v) => !v)} className="text-xs font-bold text-accent hover:underline">{showPreview ? 'Editar' : 'Vista previa'}</button>
+              <button
+                onClick={() => setShowPreview((v) => !v)}
+                className="text-xs font-bold text-accent hover:underline"
+              >
+                {showPreview ? 'Editar' : 'Vista previa'}
+              </button>
             </div>
             {showPreview ? (
-              <div className="min-h-[12rem] p-4 border border-ink/10 bg-paper text-sm text-ink/80 [&_strong]:text-ink [&_a]:text-accent [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: renderDescription(form.content) || '<span class="text-ink/60">Nada que previsualizar…</span>' }} />
+              <div
+                className="min-h-[12rem] p-4 border border-ink/10 bg-paper text-sm text-ink/80 [&_strong]:text-ink [&_a]:text-accent [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5"
+                dangerouslySetInnerHTML={{
+                  __html: renderDescription(form.content) || '<span class="text-ink/60">Nada que previsualizar…</span>',
+                }}
+              />
             ) : (
               <>
                 <div className="flex flex-wrap gap-1.5">
-                  <button onClick={() => surround('**', '**', 'Título de sección')} className="px-2.5 py-1 text-xs font-bold border border-ink/25 bg-paper hover:bg-ink/5">B</button>
-                  <button onClick={() => surround('_', '_', 'cursiva')} className="px-2.5 py-1 text-xs italic border border-ink/25 bg-paper hover:bg-ink/5">i</button>
-                  <button onClick={() => surround('[', '](https://)', 'texto')} className="px-2.5 py-1 text-xs border border-ink/25 bg-paper hover:bg-ink/5 inline-flex items-center gap-1"><Icon name="link" className="w-3 h-3" strokeWidth={2} />Enlace</button>
-                  <button onClick={() => surround('\n![', '](https://)\n', 'texto alt de la imagen')} className="px-2.5 py-1 text-xs border border-ink/25 bg-paper hover:bg-ink/5 inline-flex items-center gap-1"><Icon name="image" className="w-3 h-3" strokeWidth={2} />Imagen</button>
+                  <button
+                    onClick={() => surround('**', '**', 'Título de sección')}
+                    className="px-2.5 py-1 text-xs font-bold border border-ink/25 bg-paper hover:bg-ink/5"
+                  >
+                    B
+                  </button>
+                  <button
+                    onClick={() => surround('_', '_', 'cursiva')}
+                    className="px-2.5 py-1 text-xs italic border border-ink/25 bg-paper hover:bg-ink/5"
+                  >
+                    i
+                  </button>
+                  <button
+                    onClick={() => surround('[', '](https://)', 'texto')}
+                    className="px-2.5 py-1 text-xs border border-ink/25 bg-paper hover:bg-ink/5 inline-flex items-center gap-1"
+                  >
+                    <Icon name="link" className="w-3 h-3" strokeWidth={2} />
+                    Enlace
+                  </button>
+                  <button
+                    onClick={() => surround('\n![', '](https://)\n', 'texto alt de la imagen')}
+                    className="px-2.5 py-1 text-xs border border-ink/25 bg-paper hover:bg-ink/5 inline-flex items-center gap-1"
+                  >
+                    <Icon name="image" className="w-3 h-3" strokeWidth={2} />
+                    Imagen
+                  </button>
                 </div>
-                <textarea ref={contentRef} value={form.content} onChange={(e) => set('content', e.target.value)} rows={12} className={`${field} resize-y font-mono text-xs leading-relaxed`} />
+                <textarea
+                  ref={contentRef}
+                  value={form.content}
+                  onChange={(e) => set('content', e.target.value)}
+                  rows={12}
+                  className={`${field} resize-y font-mono text-xs leading-relaxed`}
+                />
               </>
             )}
           </div>
@@ -274,16 +368,33 @@ export default function GuideEditor({ initial, onClose, onSaved }: GuideEditorPr
             <p className="text-xs font-bold uppercase tracking-widest text-ink/60">SEO</p>
             <div className="space-y-1">
               <label className={labelCls}>Título SEO</label>
-              <input value={form.seoTitle} onChange={(e) => set('seoTitle', e.target.value)} maxLength={120} placeholder="Vacío = título de la guía" className={field} />
+              <input
+                value={form.seoTitle}
+                onChange={(e) => set('seoTitle', e.target.value)}
+                maxLength={120}
+                placeholder="Vacío = título de la guía"
+                className={field}
+              />
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Meta descripción</label>
-              <textarea value={form.seoDescription} onChange={(e) => set('seoDescription', e.target.value)} rows={2} maxLength={165} className={`${field} resize-y`} />
+              <textarea
+                value={form.seoDescription}
+                onChange={(e) => set('seoDescription', e.target.value)}
+                rows={2}
+                maxLength={165}
+                className={`${field} resize-y`}
+              />
             </div>
           </div>
 
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={form.published} onChange={(e) => set('published', e.target.checked)} className="accent-accent" />
+            <input
+              type="checkbox"
+              checked={form.published}
+              onChange={(e) => set('published', e.target.checked)}
+              className="accent-accent"
+            />
             <span className="text-sm text-ink/80">Publicada (visible en /guias)</span>
           </label>
 
@@ -291,8 +402,14 @@ export default function GuideEditor({ initial, onClose, onSaved }: GuideEditorPr
         </div>
 
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-ink/[0.07] sticky bottom-0 bg-white">
-          <button onClick={onClose} className="text-sm font-semibold text-ink/60 hover:text-ink px-4 py-2.5">Cancelar</button>
-          <button onClick={save} disabled={saving} className="bg-ink text-paper hover:bg-accent font-bold text-sm px-6 py-2.5 border border-ink/10 rounded-xl transition-colors disabled:opacity-40">
+          <button onClick={onClose} className="text-sm font-semibold text-ink/60 hover:text-ink px-4 py-2.5">
+            Cancelar
+          </button>
+          <button
+            onClick={save}
+            disabled={saving}
+            className="bg-ink text-paper hover:bg-accent font-bold text-sm px-6 py-2.5 border border-ink/10 rounded-xl transition-colors disabled:opacity-40"
+          >
             {saving ? 'Guardando…' : initial ? 'Guardar' : 'Crear guía'}
           </button>
         </div>

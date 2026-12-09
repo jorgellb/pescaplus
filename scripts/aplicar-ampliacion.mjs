@@ -25,7 +25,13 @@ if (!existsSync(ARCHIVO)) {
 }
 const { porCategoria, propuestas } = JSON.parse(readFileSync(ARCHIVO, 'utf8'))
 
-const normal = (t) => String(t ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+const normal = (t) =>
+  String(t ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
 
 /** Igual que slugify() de lib/catalog.ts, sin dejar un guion al final. */
 function slug(titulo) {
@@ -37,11 +43,13 @@ function copiaReciente() {
   const dir = 'copias'
   if (!existsSync(dir)) return null
   const limite = Date.now() - 2 * 60 * 60 * 1000
-  return readdirSync(dir)
-    .map((d) => join(dir, d))
-    .filter((d) => existsSync(join(d, 'manifiesto.json')) && statSync(join(d, 'manifiesto.json')).mtimeMs > limite)
-    .sort()
-    .pop() ?? null
+  return (
+    readdirSync(dir)
+      .map((d) => join(dir, d))
+      .filter((d) => existsSync(join(d, 'manifiesto.json')) && statSync(join(d, 'manifiesto.json')).mtimeMs > limite)
+      .sort()
+      .pop() ?? null
+  )
 }
 
 // Por categoría: titulares listos y, si faltan, reservas listas.
@@ -102,7 +110,9 @@ try {
     skus.add(p.sku)
     titulos.add(normal(p.seo.title))
 
-    console.log(`  + ${p.seo.title} · ${Number(p.precio).toFixed(2)} € · ${p.subcategoria}${p.reserva ? ' (reserva)' : ''}`)
+    console.log(
+      `  + ${p.seo.title} · ${Number(p.precio).toFixed(2)} € · ${p.subcategoria}${p.reserva ? ' (reserva)' : ''}`,
+    )
     if (APLICAR) {
       await db.query(
         `INSERT INTO "Product" (id, "aliexpressId", title, description, "imageUrl", images, "imageAlts", "videoUrl", price, currency,

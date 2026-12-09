@@ -60,10 +60,7 @@ export type ProductInput = {
 export function isDatabaseConfigured(): boolean {
   const url = process.env.DATABASE_URL
   return Boolean(
-    url &&
-      /^postgres(ql)?:\/\//.test(url) &&
-      !url.includes('user:password@host') &&
-      !url.includes('dbname'),
+    url && /^postgres(ql)?:\/\//.test(url) && !url.includes('user:password@host') && !url.includes('dbname'),
   )
 }
 
@@ -132,7 +129,13 @@ function applyInput(input: ProductInput, id: string): Product {
     // Ensure the primary category is always part of the categories set (deduped).
     categories: [...new Set([input.typeFishing, ...(input.categories ?? [])].filter(Boolean))],
     subcategory: (input.subcategories?.filter(Boolean)[0] ?? input.subcategory ?? '').trim(),
-    subcategories: [...new Set((input.subcategories?.length ? input.subcategories : (input.subcategory ? [input.subcategory] : [])).filter(Boolean))],
+    subcategories: [
+      ...new Set(
+        (input.subcategories?.length ? input.subcategories : input.subcategory ? [input.subcategory] : []).filter(
+          Boolean,
+        ),
+      ),
+    ],
     rating: input.rating ?? 0,
     reviews: input.reviews ?? 0,
     inStock: input.inStock ?? true,
@@ -159,7 +162,9 @@ async function withDbWrite<T>(op: (prisma: any) => Promise<T>, memory: () => T |
     result = await op(prisma)
   } catch (error) {
     console.error('Database write failed — NOT falling back to memory to avoid silent data loss:', error)
-    throw new Error('La base de datos no está disponible ahora mismo; el cambio no se ha guardado. Inténtalo de nuevo en unos minutos.')
+    throw new Error(
+      'La base de datos no está disponible ahora mismo; el cambio no se ha guardado. Inténtalo de nuevo en unos minutos.',
+    )
   }
   // Expire the cached catalog immediately (not stale-while-revalidate) so the
   // admin sees their change on the very next read — read-your-own-writes.
@@ -204,8 +209,8 @@ function toProduct(row: any): Product {
     category: row.category,
     typeFishing: row.typeFishing,
     categories: row.categories?.length ? row.categories : [row.typeFishing],
-    subcategory: row.subcategory ?? (row.subcategories?.[0] ?? ''),
-    subcategories: row.subcategories?.length ? row.subcategories : (row.subcategory ? [row.subcategory] : []),
+    subcategory: row.subcategory ?? row.subcategories?.[0] ?? '',
+    subcategories: row.subcategories?.length ? row.subcategories : row.subcategory ? [row.subcategory] : [],
     rating: row.rating,
     reviews: row.reviews,
     inStock: row.inStock,
@@ -288,8 +293,8 @@ async function todosLosProductos(): Promise<Product[]> {
       avisadoSinBd = true
       console.error(
         '[CATÁLOGO] DATABASE_URL no está configurada en producción: se está sirviendo el catálogo semilla ' +
-        `(${memoryStore().size} productos fijos), NO la base de datos. Los productos añadidos desde el admin ` +
-        'no se verán y no persistirán. Define DATABASE_URL en las variables de entorno del proyecto.',
+          `(${memoryStore().size} productos fijos), NO la base de datos. Los productos añadidos desde el admin ` +
+          'no se verán y no persistirán. Define DATABASE_URL en las variables de entorno del proyecto.',
       )
     }
     return Array.from(memoryStore().values())
@@ -348,10 +353,7 @@ export async function createProduct(input: ProductInput): Promise<Product> {
   )
 }
 
-export async function updateProduct(
-  id: string,
-  patch: Partial<ProductInput>,
-): Promise<Product | undefined> {
+export async function updateProduct(id: string, patch: Partial<ProductInput>): Promise<Product | undefined> {
   return withDbWrite(
     async (prisma) => {
       const existing = await prisma.product.findUnique({ where: { id } })

@@ -106,5 +106,12 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ success: true, dryRun, subscriptions: subs.length, matched, sent, errors: errors.slice(0, 10) })
+  return NextResponse.json({
+    success: true,
+    dryRun,
+    subscriptions: subs.length,
+    matched,
+    sent,
+    errors: errors.slice(0, 10),
+  })
 }

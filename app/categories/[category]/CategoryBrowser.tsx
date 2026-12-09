@@ -37,9 +37,7 @@ export default function CategoryBrowser({
   const subFilters = useMemo(() => {
     const counts = new Map<string, number>()
     for (const p of initialProducts) for (const sub of p.subcategories) counts.set(sub, (counts.get(sub) ?? 0) + 1)
-    return subcategories
-      .filter((s) => counts.has(s.id))
-      .map((s) => ({ ...s, count: counts.get(s.id) ?? 0 }))
+    return subcategories.filter((s) => counts.has(s.id)).map((s) => ({ ...s, count: counts.get(s.id) ?? 0 }))
   }, [initialProducts, subcategories])
 
   const search = async (e: React.FormEvent) => {
@@ -93,7 +91,10 @@ export default function CategoryBrowser({
             placeholder="Buscar en esta categoría…"
             className={inputCls}
           />
-          <button type="submit" className="bg-ink text-paper px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover:bg-accent hover:border-accent transition-colors whitespace-nowrap">
+          <button
+            type="submit"
+            className="bg-ink text-paper px-5 py-3 text-sm font-semibold border border-ink/10 rounded-full shadow-hard hover:bg-accent hover:border-accent transition-colors whitespace-nowrap"
+          >
             Buscar
           </button>
         </form>
@@ -105,7 +106,9 @@ export default function CategoryBrowser({
             className="bg-paper border border-ink/10 rounded-xl px-3 py-3 text-ink text-sm focus:outline-none cursor-pointer"
           >
             {SORT_OPTIONS.map((o) => (
-              <option key={o.key} value={o.key}>{o.label}</option>
+              <option key={o.key} value={o.key}>
+                {o.label}
+              </option>
             ))}
           </select>
         </label>
@@ -113,7 +116,9 @@ export default function CategoryBrowser({
 
       {subFilters.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-6">
-          <span className="inline-flex items-center font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 mr-1">Subcategorías:</span>
+          <span className="inline-flex items-center font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60 mr-1">
+            Subcategorías:
+          </span>
           {subFilters.map((s) => (
             <Link
               key={s.id}
@@ -128,7 +133,8 @@ export default function CategoryBrowser({
 
       {!loading && sortedProducts.length > 0 && (
         <p className="font-mono text-xs uppercase tracking-widest text-ink/60 mb-6">
-          <span className="font-bold text-ink">{sortedProducts.length}</span> {sortedProducts.length === 1 ? 'producto' : 'productos'}
+          <span className="font-bold text-ink">{sortedProducts.length}</span>{' '}
+          {sortedProducts.length === 1 ? 'producto' : 'productos'}
         </p>
       )}
 
@@ -141,8 +147,13 @@ export default function CategoryBrowser({
         <div className="text-center py-16 border border-ink/10 rounded-xl shadow-hard bg-paper max-w-lg mx-auto px-8 space-y-4">
           <Icon name="anchor" className="w-12 h-12 mx-auto text-ink/40" strokeWidth={1.5} />
           <h3 className="font-display uppercase text-2xl text-ink">Sin productos</h3>
-          <p className="text-sm text-ink/60 max-w-sm mx-auto">Prueba con otras palabras clave o restablece el filtro.</p>
-          <button onClick={reset} className="bg-ink text-paper px-5 py-2.5 text-sm font-semibold border border-ink/10 rounded-full hover:bg-accent transition-colors">
+          <p className="text-sm text-ink/60 max-w-sm mx-auto">
+            Prueba con otras palabras clave o restablece el filtro.
+          </p>
+          <button
+            onClick={reset}
+            className="bg-ink text-paper px-5 py-2.5 text-sm font-semibold border border-ink/10 rounded-full hover:bg-accent transition-colors"
+          >
             Ver todos
           </button>
         </div>

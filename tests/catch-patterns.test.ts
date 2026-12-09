@@ -3,11 +3,20 @@ import { patronDe, patrones, cuantasFaltan, MIN_MUESTRAS, type CatchWithContext 
 
 const T = (h: number) => Date.UTC(2026, 6, 20, h, 0, 0)
 
-function captura(over: {
-  especie?: string; hora?: number; coef?: number; sonda?: number | null
-  agua?: number | null; viento?: number | null; sustrato?: string | null
-  exacto?: boolean; sinHora?: boolean; qty?: number
-} = {}): CatchWithContext {
+function captura(
+  over: {
+    especie?: string
+    hora?: number
+    coef?: number
+    sonda?: number | null
+    agua?: number | null
+    viento?: number | null
+    sustrato?: string | null
+    exacto?: boolean
+    sinHora?: boolean
+    qty?: number
+  } = {},
+): CatchWithContext {
   const faltan: string[] = []
   if (over.sinHora) faltan.push('hora de la captura')
   return {
@@ -19,15 +28,16 @@ function captura(over: {
       luna: { fase: 'Llena', coeficiente: over.coef ?? 90, coeficienteTexto: 'Marea viva' },
       marea: { subiendo: null, disponible: false },
       fondo: {
-        sondaM: over.sonda === null ? null : over.sonda ?? 12,
+        sondaM: over.sonda === null ? null : (over.sonda ?? 12),
         relieve: null,
-        sustrato: over.sustrato === null ? null : over.sustrato ?? 'Roca o fondo duro',
+        sustrato: over.sustrato === null ? null : (over.sustrato ?? 'Roca o fondo duro'),
       },
       mar: {
         disponible: true,
-        vientoKmh: over.viento === null ? null : over.viento ?? 10,
-        vientoDir: 'N', olaM: 0.5,
-        aguaC: over.agua === null ? null : over.agua ?? 19,
+        vientoKmh: over.viento === null ? null : (over.viento ?? 10),
+        vientoDir: 'N',
+        olaM: 0.5,
+        aguaC: over.agua === null ? null : (over.agua ?? 19),
         actividad: 60,
       },
       faltan,
@@ -55,7 +65,12 @@ describe('no se inventan patrones', () => {
   it('dice cuántas faltan, para que no parezca roto', () => {
     expect(cuantasFaltan([captura(), captura()], 'lubina')).toBe(MIN_MUESTRAS - 2)
     expect(cuantasFaltan([], 'dorada')).toBe(MIN_MUESTRAS)
-    expect(cuantasFaltan(Array.from({ length: 9 }, () => captura()), 'lubina')).toBe(0)
+    expect(
+      cuantasFaltan(
+        Array.from({ length: 9 }, () => captura()),
+        'lubina',
+      ),
+    ).toBe(0)
   })
 
   it('cada especie cuenta por separado', () => {
@@ -88,7 +103,7 @@ describe('lo que dicen tus capturas', () => {
   it('una captura suelta muy distinta no desplaza la mediana', () => {
     const conRara = [...seis, captura({ sonda: 400 })]
     const p = patronDe('lubina', conRara)!
-    expect(p.sondaM!.max).toBe(400)          // se ve que existe
+    expect(p.sondaM!.max).toBe(400) // se ve que existe
     expect(p.sondaM!.mediana).toBeLessThan(15) // pero no manda
   })
 
@@ -139,9 +154,7 @@ describe('lo que no se sabe se avisa', () => {
    * temperaturas de agua no se describe nada.
    */
   it('sin bastantes valores de un dato, ese dato no da rango', () => {
-    const mezcla = [
-      ...Array.from({ length: 6 }, () => captura({ agua: null })),
-    ]
+    const mezcla = [...Array.from({ length: 6 }, () => captura({ agua: null }))]
     const p = patronDe('lubina', mezcla)!
     expect(p.aguaC).toBeNull()
     expect(p.sondaM).not.toBeNull()

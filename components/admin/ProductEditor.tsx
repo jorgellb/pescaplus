@@ -47,7 +47,7 @@ function toForm(p: Product | null): FormState {
     title: p?.title ?? '',
     typeFishing: primary,
     categories: p?.categories?.length ? [...new Set([primary, ...p.categories])] : [primary],
-    subcategories: p?.subcategories?.length ? p.subcategories : (p?.subcategory ? [p.subcategory] : []),
+    subcategories: p?.subcategories?.length ? p.subcategories : p?.subcategory ? [p.subcategory] : [],
     price: p ? String(p.price) : '',
     currency: p?.currency ?? 'EUR',
     rating: p ? String(p.rating) : '4.6',
@@ -81,15 +81,16 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
   const [rewriteLoading, setRewriteLoading] = useState(false)
   const [polishLoading, setPolishLoading] = useState(false)
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
-    setForm((f) => ({ ...f, [key]: value }))
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }))
 
   // --- taxonomy (categories + subcategories, with admin overrides) ---
   const [tax, setTax] = useState<TaxCategory[]>(DEFAULT_TAX)
   useEffect(() => {
     fetch('/api/admin/taxonomy')
       .then((r) => r.json())
-      .then((d) => { if (d.success && Array.isArray(d.taxonomy) && d.taxonomy.length) setTax(d.taxonomy) })
+      .then((d) => {
+        if (d.success && Array.isArray(d.taxonomy) && d.taxonomy.length) setTax(d.taxonomy)
+      })
       .catch(() => {})
   }, [])
 
@@ -159,7 +160,10 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
     if (!ta) return
     const { selectionStart: s, selectionEnd: e, value } = ta
     const block = value.slice(s, e) || 'Elemento'
-    const bulleted = block.split('\n').map((l) => (l.trim() ? `- ${l.replace(/^- /, '')}` : l)).join('\n')
+    const bulleted = block
+      .split('\n')
+      .map((l) => (l.trim() ? `- ${l.replace(/^- /, '')}` : l))
+      .join('\n')
     set('description', value.slice(0, s) + bulleted + value.slice(e))
     requestAnimationFrame(() => ta.focus())
   }
@@ -362,7 +366,9 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-ink/10 sticky top-0 bg-white rounded-t-2xl z-10">
           <h2 className="text-lg font-extrabold text-ink">{initial ? 'Editar producto' : 'Nuevo producto'}</h2>
-          <button onClick={onClose} className="text-ink/60 hover:text-ink/80"><Icon name="close" className="w-5 h-5" strokeWidth={2} /></button>
+          <button onClick={onClose} className="text-ink/60 hover:text-ink/80">
+            <Icon name="close" className="w-5 h-5" strokeWidth={2} />
+          </button>
         </div>
 
         <div className="p-6 space-y-7">
@@ -385,12 +391,20 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
                 disabled={aiLoading || !aiPrompt.trim()}
                 className="whitespace-nowrap bg-ink hover:bg-accent text-ink font-bold text-sm px-4 py-2.5 rounded-lg active:scale-[0.98] transition-all disabled:opacity-40"
               >
-                {aiLoading ? 'Generando…' : <>Generar <Icon name="sparkles" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={1.8} /></>}
+                {aiLoading ? (
+                  'Generando…'
+                ) : (
+                  <>
+                    Generar <Icon name="sparkles" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={1.8} />
+                  </>
+                )}
               </button>
             </div>
 
             <div className="border-t border-accent/20 pt-3 space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-accent/80">Reescribir lo actual con IA</span>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-accent/80">
+                Reescribir lo actual con IA
+              </span>
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   value={rewritePrompt}
@@ -407,7 +421,9 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
                   {rewriteLoading ? 'Reescribiendo…' : 'Reescribir ↻'}
                 </button>
               </div>
-              <p className="text-[10px] text-ink/60">Toma el título, la descripción y la meta actuales y los reescribe según tu indicación.</p>
+              <p className="text-[10px] text-ink/60">
+                Toma el título, la descripción y la meta actuales y los reescribe según tu indicación.
+              </p>
             </div>
 
             <div className="border-t border-accent/20 pt-3">
@@ -416,9 +432,19 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
                 disabled={polishLoading || !form.title.trim()}
                 className="w-full bg-accent text-paper hover:opacity-90 font-bold text-sm px-4 py-2.5 rounded-lg active:scale-[0.99] transition-all disabled:opacity-40"
               >
-                {polishLoading ? 'Puliendo SEO…' : <><Icon name="sparkles" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={1.8} /> Pulir SEO (limpia el título, describe y optimiza)</>}
+                {polishLoading ? (
+                  'Puliendo SEO…'
+                ) : (
+                  <>
+                    <Icon name="sparkles" className="w-3.5 h-3.5 inline -mt-0.5" strokeWidth={1.8} /> Pulir SEO (limpia
+                    el título, describe y optimiza)
+                  </>
+                )}
               </button>
-              <p className="text-[10px] text-ink/60 mt-1.5">Un clic: quita nombres de vendedor del título y genera título, descripción y metadatos optimizados para SEO.</p>
+              <p className="text-[10px] text-ink/60 mt-1.5">
+                Un clic: quita nombres de vendedor del título y genera título, descripción y metadatos optimizados para
+                SEO.
+              </p>
             </div>
 
             {aiNote && <p className="text-[11px] text-accent">{aiNote}</p>}
@@ -427,7 +453,11 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
           {/* Core fields */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="relative aspect-square rounded-xl overflow-hidden bg-paper border border-ink/10">
-              <ProductImage src={form.images[0]?.url ?? ''} alt={form.title || 'Vista previa'} className="absolute inset-0 w-full h-full object-cover" />
+              <ProductImage
+                src={form.images[0]?.url ?? ''}
+                alt={form.title || 'Vista previa'}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
             </div>
             <div className="sm:col-span-2 space-y-3">
               <div className="space-y-1">
@@ -438,7 +468,9 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
                 <label className={labelCls}>Categoría principal (define la URL y las migas)</label>
                 <select value={form.typeFishing} onChange={(e) => setPrimary(e.target.value)} className={field}>
                   {tax.map((t) => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -448,7 +480,9 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
           {/* Categories (multi) + stock */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2 space-y-1.5">
-              <label className={`${labelCls} inline-flex items-center gap-1`}>Categorías (marca una o varias · <Icon name="star" className="w-2.5 h-2.5" /> = principal)</label>
+              <label className={`${labelCls} inline-flex items-center gap-1`}>
+                Categorías (marca una o varias · <Icon name="star" className="w-2.5 h-2.5" /> = principal)
+              </label>
               <div className="flex flex-wrap gap-1.5">
                 {tax.map((t) => {
                   const on = form.categories.includes(t.id)
@@ -463,24 +497,37 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
                       }`}
                       title={on ? 'Quitar de esta categoría' : 'Añadir a esta categoría'}
                     >
-                      {isPrimary && <Icon name="star" className="w-2.5 h-2.5 inline -mt-0.5 mr-0.5" />}{t.name}
+                      {isPrimary && <Icon name="star" className="w-2.5 h-2.5 inline -mt-0.5 mr-0.5" />}
+                      {t.name}
                     </button>
                   )
                 })}
               </div>
-              <p className="text-[10px] text-ink/60">El producto aparecerá en todas las categorías marcadas. La principal define su URL y migas de pan.</p>
+              <p className="text-[10px] text-ink/60">
+                El producto aparecerá en todas las categorías marcadas. La principal define su URL y migas de pan.
+              </p>
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Stock</label>
               <label className="flex items-center gap-2 h-[42px] px-3 bg-white border border-ink/25 rounded-lg cursor-pointer">
-                <input type="checkbox" checked={form.inStock} onChange={(e) => set('inStock', e.target.checked)} className="accent-accent" />
+                <input
+                  type="checkbox"
+                  checked={form.inStock}
+                  onChange={(e) => set('inStock', e.target.checked)}
+                  className="accent-accent"
+                />
                 <span className="text-sm text-ink/60">Disponible</span>
               </label>
             </div>
             <div className="space-y-1">
               <label className={labelCls}>SEO</label>
               <label className="flex items-center gap-2 h-[42px] px-3 bg-white border border-ink/25 rounded-lg cursor-pointer">
-                <input type="checkbox" checked={form.aiOptimized} onChange={(e) => set('aiOptimized', e.target.checked)} className="accent-accent" />
+                <input
+                  type="checkbox"
+                  checked={form.aiOptimized}
+                  onChange={(e) => set('aiOptimized', e.target.checked)}
+                  className="accent-accent"
+                />
                 <span className="text-sm text-ink/60">Optimizado</span>
               </label>
             </div>
@@ -496,7 +543,9 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
                 if (subs.length === 0) return null
                 return (
                   <div key={catId} className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-ink/60 w-full sm:w-28 sm:flex-shrink-0">{cat?.name}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-ink/60 w-full sm:w-28 sm:flex-shrink-0">
+                      {cat?.name}
+                    </span>
                     {subs.map((s) => {
                       const on = form.subcategories.includes(s.id)
                       return (
@@ -505,7 +554,9 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
                           type="button"
                           onClick={() => toggleSub(s.id)}
                           className={`px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-colors ${
-                            on ? 'bg-accent text-paper border-accent' : 'bg-white text-ink/60 border-ink/12 hover:border-ink/40'
+                            on
+                              ? 'bg-accent text-paper border-accent'
+                              : 'bg-white text-ink/60 border-ink/12 hover:border-ink/40'
                           }`}
                         >
                           {s.name}
@@ -519,49 +570,118 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
                 <p className="text-[11px] text-ink/60">Las categorías seleccionadas no tienen subcategorías.</p>
               )}
             </div>
-            <p className="text-[10px] text-ink/60">Puedes marcar varias. El producto aparecerá en la página de cada subcategoría marcada.</p>
+            <p className="text-[10px] text-ink/60">
+              Puedes marcar varias. El producto aparecerá en la página de cada subcategoría marcada.
+            </p>
           </div>
 
           {/* Numeric */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="space-y-1"><label className={labelCls}>Precio</label>
-              <input type="number" step="0.01" min="0" value={form.price} onChange={(e) => set('price', e.target.value)} className={field} /></div>
-            <div className="space-y-1"><label className={labelCls}>Moneda</label>
-              <input value={form.currency} onChange={(e) => set('currency', e.target.value)} className={field} /></div>
-            <div className="space-y-1"><label className={labelCls}>Valoración</label>
-              <input type="number" step="0.1" min="0" max="5" value={form.rating} onChange={(e) => set('rating', e.target.value)} className={field} /></div>
-            <div className="space-y-1"><label className={labelCls}>Vendidos</label>
-              <input type="number" min="0" value={form.reviews} onChange={(e) => set('reviews', e.target.value)} className={field} /></div>
+            <div className="space-y-1">
+              <label className={labelCls}>Precio</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={form.price}
+                onChange={(e) => set('price', e.target.value)}
+                className={field}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className={labelCls}>Moneda</label>
+              <input value={form.currency} onChange={(e) => set('currency', e.target.value)} className={field} />
+            </div>
+            <div className="space-y-1">
+              <label className={labelCls}>Valoración</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="5"
+                value={form.rating}
+                onChange={(e) => set('rating', e.target.value)}
+                className={field}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className={labelCls}>Vendidos</label>
+              <input
+                type="number"
+                min="0"
+                value={form.reviews}
+                onChange={(e) => set('reviews', e.target.value)}
+                className={field}
+              />
+            </div>
           </div>
 
           {/* Image manager */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <label className={labelCls}>Imágenes (la primera es la principal)</label>
-              <button onClick={addImage} className="text-xs font-bold text-accent hover:text-accent">+ Añadir imagen</button>
+              <button onClick={addImage} className="text-xs font-bold text-accent hover:text-accent">
+                + Añadir imagen
+              </button>
             </div>
             <div className="space-y-2">
               {form.images.map((row, i) => (
                 <div key={i} className="flex items-start gap-2 p-2 rounded-xl border border-ink/10 bg-paper">
                   <div className="relative w-14 h-14 flex-shrink-0 rounded-lg overflow-hidden bg-white border border-ink/10">
                     <ProductImage src={row.url} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                    {i === 0 && <span className="absolute bottom-0 inset-x-0 bg-ink text-ink text-[8px] font-bold text-center py-0.5">PRINCIPAL</span>}
+                    {i === 0 && (
+                      <span className="absolute bottom-0 inset-x-0 bg-ink text-ink text-[8px] font-bold text-center py-0.5">
+                        PRINCIPAL
+                      </span>
+                    )}
                   </div>
                   <div className="flex-1 space-y-1.5 min-w-0">
-                    <input value={row.url} onChange={(e) => setImage(i, { url: e.target.value })} placeholder="URL de la imagen (https://…)" className={`${field} py-1.5 text-xs`} />
-                    <input value={row.alt} onChange={(e) => setImage(i, { alt: e.target.value })} placeholder="Texto ALT (describe la imagen para SEO/accesibilidad)" className={`${field} py-1.5 text-xs`} />
+                    <input
+                      value={row.url}
+                      onChange={(e) => setImage(i, { url: e.target.value })}
+                      placeholder="URL de la imagen (https://…)"
+                      className={`${field} py-1.5 text-xs`}
+                    />
+                    <input
+                      value={row.alt}
+                      onChange={(e) => setImage(i, { alt: e.target.value })}
+                      placeholder="Texto ALT (describe la imagen para SEO/accesibilidad)"
+                      className={`${field} py-1.5 text-xs`}
+                    />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <button onClick={() => moveImage(i, -1)} disabled={i === 0} className="w-6 h-6 rounded bg-white border border-ink/10 text-ink/60 hover:text-ink disabled:opacity-30 text-xs">↑</button>
-                    <button onClick={() => moveImage(i, 1)} disabled={i === form.images.length - 1} className="w-6 h-6 rounded bg-white border border-ink/10 text-ink/60 hover:text-ink disabled:opacity-30 text-xs">↓</button>
-                    <button onClick={() => removeImage(i)} className="w-6 h-6 rounded bg-white border border-red-200 text-red-500 hover:bg-red-50 flex items-center justify-center"><Icon name="close" className="w-3 h-3" strokeWidth={2.2} /></button>
+                    <button
+                      onClick={() => moveImage(i, -1)}
+                      disabled={i === 0}
+                      className="w-6 h-6 rounded bg-white border border-ink/10 text-ink/60 hover:text-ink disabled:opacity-30 text-xs"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      onClick={() => moveImage(i, 1)}
+                      disabled={i === form.images.length - 1}
+                      className="w-6 h-6 rounded bg-white border border-ink/10 text-ink/60 hover:text-ink disabled:opacity-30 text-xs"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      onClick={() => removeImage(i)}
+                      className="w-6 h-6 rounded bg-white border border-red-200 text-red-500 hover:bg-red-50 flex items-center justify-center"
+                    >
+                      <Icon name="close" className="w-3 h-3" strokeWidth={2.2} />
+                    </button>
                   </div>
                 </div>
               ))}
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Vídeo del producto (URL mp4, opcional)</label>
-              <input value={form.videoUrl} onChange={(e) => set('videoUrl', e.target.value)} placeholder="https://…mp4" className={field} />
+              <input
+                value={form.videoUrl}
+                onChange={(e) => set('videoUrl', e.target.value)}
+                placeholder="https://…mp4"
+                className={field}
+              />
             </div>
           </div>
 
@@ -569,35 +689,65 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className={labelCls}>Descripción (admite enlaces y formato)</label>
-              <button onClick={() => setShowPreview((v) => !v)} className="text-xs font-bold text-accent hover:text-accent">
+              <button
+                onClick={() => setShowPreview((v) => !v)}
+                className="text-xs font-bold text-accent hover:text-accent"
+              >
                 {showPreview ? 'Editar' : 'Vista previa'}
               </button>
             </div>
             {showPreview ? (
               <div
                 className="min-h-[8rem] p-3 rounded-lg border border-ink/10 bg-paper text-sm text-ink/60 [&_a]:text-accent [&_a]:underline [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-5"
-                dangerouslySetInnerHTML={{ __html: renderDescription(form.description) || '<span class="text-ink/60">Nada que previsualizar…</span>' }}
+                dangerouslySetInnerHTML={{
+                  __html:
+                    renderDescription(form.description) || '<span class="text-ink/60">Nada que previsualizar…</span>',
+                }}
               />
             ) : (
               <>
                 <div className="flex flex-wrap gap-1.5">
-                  <button onClick={() => surround('**', '**', 'negrita')} className="px-2.5 py-1 text-xs font-bold rounded border border-ink/10 bg-white hover:bg-paper text-ink/80">B</button>
-                  <button onClick={() => surround('_', '_', 'cursiva')} className="px-2.5 py-1 text-xs italic rounded border border-ink/10 bg-white hover:bg-paper text-ink/80">i</button>
-                  <button onClick={() => surround('[', '](https://)', 'texto del enlace')} className="px-2.5 py-1 text-xs rounded border border-ink/10 bg-white hover:bg-paper text-ink/80 inline-flex items-center gap-1"><Icon name="link" className="w-3 h-3" strokeWidth={2} />Enlace</button>
-                  <button onClick={bulletLines} className="px-2.5 py-1 text-xs rounded border border-ink/10 bg-white hover:bg-paper text-ink/80">• Lista</button>
+                  <button
+                    onClick={() => surround('**', '**', 'negrita')}
+                    className="px-2.5 py-1 text-xs font-bold rounded border border-ink/10 bg-white hover:bg-paper text-ink/80"
+                  >
+                    B
+                  </button>
+                  <button
+                    onClick={() => surround('_', '_', 'cursiva')}
+                    className="px-2.5 py-1 text-xs italic rounded border border-ink/10 bg-white hover:bg-paper text-ink/80"
+                  >
+                    i
+                  </button>
+                  <button
+                    onClick={() => surround('[', '](https://)', 'texto del enlace')}
+                    className="px-2.5 py-1 text-xs rounded border border-ink/10 bg-white hover:bg-paper text-ink/80 inline-flex items-center gap-1"
+                  >
+                    <Icon name="link" className="w-3 h-3" strokeWidth={2} />
+                    Enlace
+                  </button>
+                  <button
+                    onClick={bulletLines}
+                    className="px-2.5 py-1 text-xs rounded border border-ink/10 bg-white hover:bg-paper text-ink/80"
+                  >
+                    • Lista
+                  </button>
                 </div>
                 <textarea
                   ref={descRef}
                   value={form.description}
                   onChange={(e) => set('description', e.target.value)}
                   rows={6}
-                  placeholder={'Describe el producto…\n\nUsa **negrita**, _cursiva_, listas con "- " y enlaces [texto](https://…).'}
+                  placeholder={
+                    'Describe el producto…\n\nUsa **negrita**, _cursiva_, listas con "- " y enlaces [texto](https://…).'
+                  }
                   className={`${field} resize-y font-mono text-xs leading-relaxed`}
                 />
               </>
             )}
             <p className="text-[10px] text-ink/60">
-              Formato: <code>**negrita**</code>, <code>_cursiva_</code>, <code>[texto](https://enlace)</code>, listas con <code>- </code>
+              Formato: <code>**negrita**</code>, <code>_cursiva_</code>, <code>[texto](https://enlace)</code>, listas
+              con <code>- </code>
             </p>
           </div>
 
@@ -606,12 +756,24 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
             <p className="text-xs font-bold uppercase tracking-widest text-ink/60">SEO</p>
             <div className="space-y-1">
               <label className={labelCls}>Título SEO (meta title, ~60 car.)</label>
-              <input value={form.seoTitle} onChange={(e) => set('seoTitle', e.target.value)} maxLength={70} placeholder="Si lo dejas vacío se usa el título del producto" className={field} />
+              <input
+                value={form.seoTitle}
+                onChange={(e) => set('seoTitle', e.target.value)}
+                maxLength={70}
+                placeholder="Si lo dejas vacío se usa el título del producto"
+                className={field}
+              />
               <p className="text-[10px] text-ink/60 text-right">{form.seoTitle.length}/60</p>
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Meta descripción (~155 car.)</label>
-              <textarea value={form.seoDescription} onChange={(e) => set('seoDescription', e.target.value)} rows={2} maxLength={165} className={`${field} resize-y`} />
+              <textarea
+                value={form.seoDescription}
+                onChange={(e) => set('seoDescription', e.target.value)}
+                rows={2}
+                maxLength={165}
+                className={`${field} resize-y`}
+              />
               <p className="text-[10px] text-ink/60 text-right">{form.seoDescription.length}/160</p>
             </div>
           </div>
@@ -619,14 +781,26 @@ export default function ProductEditor({ initial, onClose, onSaved }: ProductEdit
           {/* Affiliate */}
           <div className="space-y-1">
             <label className={labelCls}>Enlace de afiliado (AliExpress)</label>
-            <input value={form.affiliateUrl} onChange={(e) => set('affiliateUrl', e.target.value)} placeholder="https://www.aliexpress.com/…" className={field} />
+            <input
+              value={form.affiliateUrl}
+              onChange={(e) => set('affiliateUrl', e.target.value)}
+              placeholder="https://www.aliexpress.com/…"
+              className={field}
+            />
           </div>
 
-          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+          {error && (
+            <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>
+          )}
         </div>
 
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-ink/10 sticky bottom-0 bg-white rounded-b-2xl">
-          <button onClick={onClose} className="text-sm font-semibold text-ink/60 hover:text-ink px-4 py-2.5 rounded-lg transition-colors">Cancelar</button>
+          <button
+            onClick={onClose}
+            className="text-sm font-semibold text-ink/60 hover:text-ink px-4 py-2.5 rounded-lg transition-colors"
+          >
+            Cancelar
+          </button>
           <button
             onClick={save}
             disabled={saving}

@@ -60,7 +60,16 @@ export function windWord(k: number | null): string {
 }
 
 /** WMO weather code → icon name (matches a key in components/icons/Icon.tsx). */
-export type WeatherIconName = 'sunny' | 'moon' | 'partlyCloudyDay' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'drizzle' | 'storm'
+export type WeatherIconName =
+  | 'sunny'
+  | 'moon'
+  | 'partlyCloudyDay'
+  | 'cloudy'
+  | 'fog'
+  | 'rain'
+  | 'snow'
+  | 'drizzle'
+  | 'storm'
 
 export function weatherIcon(code: number | null, isDay = true): WeatherIconName | null {
   if (code == null) return null

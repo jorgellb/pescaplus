@@ -4,9 +4,18 @@ import { solunarDay } from '@/lib/solunar'
 const hm = (ms: number | null) =>
   ms == null
     ? '—'
-    : new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms))
+    : new Intl.DateTimeFormat('es-ES', {
+        timeZone: 'Europe/Madrid',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(new Date(ms))
 const hourMadrid = (ms: number) =>
-  Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false }).format(new Date(ms)))
+  Number(
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false }).format(
+      new Date(ms),
+    ),
+  )
 
 describe('solunar', () => {
   it('computes plausible sun/moon times for Madrid on 2026-07-14', () => {

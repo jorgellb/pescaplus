@@ -71,12 +71,15 @@ export async function GET(request: NextRequest) {
   ])
 
   const spot = nearestSpot(lat, lon)
-  const mes = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', month: 'numeric' }).format(new Date()))
+  const mes = Number(
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', month: 'numeric' }).format(new Date()),
+  )
 
   // Distancia real hasta esa zona: si estás a 60 km, el nombre de la zona es
   // una referencia y no "donde estás", y conviene que se note.
   const r = Math.PI / 180
-  const a = Math.sin(((spot.lat - lat) * r) / 2) ** 2 +
+  const a =
+    Math.sin(((spot.lat - lat) * r) / 2) ** 2 +
     Math.cos(lat * r) * Math.cos(spot.lat * r) * Math.sin(((spot.lon - lon) * r) / 2) ** 2
   const km = Math.round(2 * 6371 * Math.asin(Math.sqrt(a)))
 

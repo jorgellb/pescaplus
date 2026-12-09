@@ -36,31 +36,51 @@ const etiqueta = 'font-mono text-[11px] font-bold uppercase tracking-widest text
 const chip =
   'inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-ink border border-ink/10 rounded-full hover:bg-ink hover:text-paper transition-colors'
 
-export default function ExploraCategoria({ categoria, nombre, nombres, subcategorias, actual, hayRanking, guias, tecnica }: ExploraCategoriaProps) {
+export default function ExploraCategoria({
+  categoria,
+  nombre,
+  nombres,
+  subcategorias,
+  actual,
+  hayRanking,
+  guias,
+  tecnica,
+}: ExploraCategoriaProps) {
   // Primero las especies que ponen esta categoría en cabeza de su ficha.
-  const quePiden = TODAS_LAS_ESPECIES
-    .filter((sp) => sp.gearCats.includes(categoria))
-    .sort((a, b) => a.gearCats.indexOf(categoria) - b.gearCats.indexOf(categoria))
+  const quePiden = TODAS_LAS_ESPECIES.filter((sp) => sp.gearCats.includes(categoria)).sort(
+    (a, b) => a.gearCats.indexOf(categoria) - b.gearCats.indexOf(categoria),
+  )
   // En un tipo con técnica («Cañas de spinning»), solo las que se pescan con ella.
   const t = TECNICAS.find((x) => x.id === tecnica)
   const porTecnica = t ? quePiden.filter((sp) => t.enEspecie.test(normalizar(sp.technique))) : []
   const especies = porTecnica.length ? porTecnica : quePiden
-  const tituloEspecies = porTecnica.length && t ? `Especies que se pescan a ${t.nombre}` : 'Especies que lo piden en su ficha'
+  const tituloEspecies =
+    porTecnica.length && t ? `Especies que se pescan a ${t.nombre}` : 'Especies que lo piden en su ficha'
   const nudos = FICHAS.filter((f) => f.gearCats.includes(categoria))
   const conQueSeMonta = COMPLEMENTOS[categoria] ?? []
   const tipos = subcategorias.filter((s) => s.id !== actual && s.count > 0)
 
   return (
     <section aria-labelledby="explora-categoria" className="space-y-5">
-      <h2 id="explora-categoria" className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3">
+      <h2
+        id="explora-categoria"
+        className="font-display uppercase text-2xl md:text-3xl leading-none border-b border-ink/[0.07] pb-3"
+      >
         Explora {nombre.toLowerCase()}
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {hayRanking && (
-          <Link href={`/mejores/${categoria}`} className={`${tarjeta} group block hover:border-accent/40 transition-colors`}>
+          <Link
+            href={`/mejores/${categoria}`}
+            className={`${tarjeta} group block hover:border-accent/40 transition-colors`}
+          >
             <span className={etiqueta}>Ranking</span>
-            <span className="block text-base font-bold text-ink group-hover:text-accent leading-snug">{tituloDeRanking(categoria)}</span>
-            <span className="block text-[13px] text-ink/60">Los más elegidos, con guía de compra y preguntas frecuentes →</span>
+            <span className="block text-base font-bold text-ink group-hover:text-accent leading-snug">
+              {tituloDeRanking(categoria)}
+            </span>
+            <span className="block text-[13px] text-ink/60">
+              Los más elegidos, con guía de compra y preguntas frecuentes →
+            </span>
           </Link>
         )}
 
@@ -105,7 +125,10 @@ export default function ExploraCategoria({ categoria, nombre, nombres, subcatego
                 </Link>
               ))}
               {especies.length > MAX_ESPECIES && (
-                <Link href="/especies" className="inline-flex items-center px-2 py-1 text-xs font-semibold text-accent hover:underline">
+                <Link
+                  href="/especies"
+                  className="inline-flex items-center px-2 py-1 text-xs font-semibold text-accent hover:underline"
+                >
                   y {especies.length - MAX_ESPECIES} más →
                 </Link>
               )}

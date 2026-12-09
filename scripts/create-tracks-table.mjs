@@ -4,7 +4,10 @@ import 'dotenv/config'
 import pg from 'pg'
 import { pgConfig } from './pg-config.mjs'
 
-if (!process.env.DATABASE_URL) { console.error('DATABASE_URL no definida.'); process.exit(0) }
+if (!process.env.DATABASE_URL) {
+  console.error('DATABASE_URL no definida.')
+  process.exit(0)
+}
 
 const ddl = `
 CREATE TABLE IF NOT EXISTS "Track" (

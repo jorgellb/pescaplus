@@ -2,11 +2,7 @@ import type { Metadata } from 'next'
 import { getFishingType } from '@/lib/fishing'
 import { seoMeta } from '@/lib/taxonomy-store'
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ category: string }>
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
   const { category } = await params
   const type = getFishingType(category)
 

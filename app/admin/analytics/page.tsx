@@ -30,7 +30,17 @@ const UMBRALES: Record<string, [number, number, string]> = {
   CLS: [0.1, 0.25, ''],
 }
 
-function Cifra({ etiqueta, valor, sufijo, nota }: { etiqueta: string; valor: string | number; sufijo?: string; nota?: string }) {
+function Cifra({
+  etiqueta,
+  valor,
+  sufijo,
+  nota,
+}: {
+  etiqueta: string
+  valor: string | number
+  sufijo?: string
+  nota?: string
+}) {
   return (
     <div className="border border-ink/[0.07] rounded-xl bg-paper p-4">
       <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink/60">{etiqueta}</p>
@@ -57,7 +67,9 @@ function Seccion({ titulo, children, nota }: { titulo: string; children: React.R
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="font-display uppercase text-xl text-ink leading-none border-b border-ink/[0.07] pb-2">{titulo}</h2>
+        <h2 className="font-display uppercase text-xl text-ink leading-none border-b border-ink/[0.07] pb-2">
+          {titulo}
+        </h2>
         {nota && <p className="text-[11px] text-ink/60 mt-2">{nota}</p>}
       </div>
       {children}
@@ -138,7 +150,11 @@ export default function AnalyticsPage() {
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Cifra etiqueta="Páginas vistas" valor={r.visitas.toLocaleString('es-ES')} />
-            <Cifra etiqueta="Visitantes" valor={r.visitantes.toLocaleString('es-ES')} nota="Únicos por día, sin cookies" />
+            <Cifra
+              etiqueta="Visitantes"
+              valor={r.visitantes.toLocaleString('es-ES')}
+              nota="Únicos por día, sin cookies"
+            />
             <Cifra etiqueta="Sesiones" valor={r.sesiones.toLocaleString('es-ES')} />
             <Cifra
               etiqueta="Páginas / sesión"
@@ -151,7 +167,10 @@ export default function AnalyticsPage() {
             <Cifra etiqueta="CTR" valor={r.ctrPct} sufijo="%" nota="Clics por cada 100 páginas vistas" />
           </div>
 
-          <Seccion titulo="Core Web Vitals reales" nota="Percentil 75 de visitas de verdad, que es el umbral que usa Google. No es un laboratorio: son los móviles de la gente.">
+          <Seccion
+            titulo="Core Web Vitals reales"
+            nota="Percentil 75 de visitas de verdad, que es el umbral que usa Google. No es un laboratorio: son los móviles de la gente."
+          >
             {datos.vitals.length === 0 ? (
               <p className="text-sm text-ink/60">Todavía sin muestras.</p>
             ) : (
@@ -159,7 +178,8 @@ export default function AnalyticsPage() {
                 {datos.vitals.map((v) => {
                   const u = UMBRALES[v.name]
                   const estado = !u ? '' : v.p75 <= u[0] ? 'bien' : v.p75 <= u[1] ? 'mejorable' : 'mal'
-                  const color = estado === 'bien' ? 'text-accent' : estado === 'mejorable' ? 'text-amber-700' : 'text-red-700'
+                  const color =
+                    estado === 'bien' ? 'text-accent' : estado === 'mejorable' ? 'text-amber-700' : 'text-red-700'
                   return (
                     <div key={v.name} className="border border-ink/[0.07] rounded-xl bg-paper p-4">
                       <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink/60">{v.name}</p>
@@ -185,13 +205,22 @@ export default function AnalyticsPage() {
               <div className="border border-ink/[0.07] rounded-xl bg-paper p-4 overflow-x-auto">
                 <div className="flex items-end gap-1 min-w-max h-32">
                   {datos.serie.map((s) => (
-                    <div key={s.dia} className="flex flex-col justify-end items-center gap-1 w-8" title={`${s.dia}: ${s.visitas} vistas, ${s.visitantes} visitantes, ${s.afiliados} clics`}>
-                      <div className="w-full bg-accent rounded-sm" style={{ height: `${(s.visitas / maxSerie) * 100}%`, minHeight: s.visitas ? 2 : 0 }} />
+                    <div
+                      key={s.dia}
+                      className="flex flex-col justify-end items-center gap-1 w-8"
+                      title={`${s.dia}: ${s.visitas} vistas, ${s.visitantes} visitantes, ${s.afiliados} clics`}
+                    >
+                      <div
+                        className="w-full bg-accent rounded-sm"
+                        style={{ height: `${(s.visitas / maxSerie) * 100}%`, minHeight: s.visitas ? 2 : 0 }}
+                      />
                       <span className="font-mono text-[9px] text-ink/60">{s.dia.slice(8)}</span>
                     </div>
                   ))}
                 </div>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-ink/60 mt-3">Páginas vistas por día · pasa el ratón para el detalle</p>
+                <p className="font-mono text-[10px] uppercase tracking-widest text-ink/60 mt-3">
+                  Páginas vistas por día · pasa el ratón para el detalle
+                </p>
               </div>
             )}
           </Seccion>
@@ -218,13 +247,19 @@ export default function AnalyticsPage() {
                     </tr>
                   ))}
                   {datos.canales.length === 0 && (
-                    <tr><td className={`${TD} text-ink/60`} colSpan={3}>Sin datos todavía.</td></tr>
+                    <tr>
+                      <td className={`${TD} text-ink/60`} colSpan={3}>
+                        Sin datos todavía.
+                      </td>
+                    </tr>
                   )}
                 </tbody>
               </table>
               {datos.referrers.length > 0 && (
                 <div className="pt-2">
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink/60 mb-2">Sitios concretos</p>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink/60 mb-2">
+                    Sitios concretos
+                  </p>
                   <div className="flex flex-wrap gap-1.5">
                     {datos.referrers.map((f) => (
                       <span key={f.ref} className="text-[12px] border border-ink/[0.12] rounded-lg px-2 py-1">
@@ -259,27 +294,41 @@ export default function AnalyticsPage() {
                     </tr>
                   ))}
                   {datos.dispositivos.length === 0 && (
-                    <tr><td className={`${TD} text-ink/60`} colSpan={3}>Sin datos todavía.</td></tr>
+                    <tr>
+                      <td className={`${TD} text-ink/60`} colSpan={3}>
+                        Sin datos todavía.
+                      </td>
+                    </tr>
                   )}
                 </tbody>
               </table>
               <div className="pt-2">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink/60 mb-2">A qué hora entran (Madrid)</p>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-ink/60 mb-2">
+                  A qué hora entran (Madrid)
+                </p>
                 <div className="flex items-end gap-px h-16">
                   {Array.from({ length: 24 }, (_, h) => {
                     const v = datos.horas.find((x) => x.hora === h)?.visitas ?? 0
                     return (
-                      <div key={h} className="flex-1 bg-accent rounded-t-sm" style={{ height: `${(v / maxHora) * 100}%`, minHeight: v ? 2 : 1 }} title={`${h}:00 — ${v} visitas`} />
+                      <div
+                        key={h}
+                        className="flex-1 bg-accent rounded-t-sm"
+                        style={{ height: `${(v / maxHora) * 100}%`, minHeight: v ? 2 : 1 }}
+                        title={`${h}:00 — ${v} visitas`}
+                      />
                     )
                   })}
                 </div>
                 <div className="flex justify-between font-mono text-[9px] text-ink/60 mt-1">
-                  <span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span>
+                  <span>0h</span>
+                  <span>6h</span>
+                  <span>12h</span>
+                  <span>18h</span>
+                  <span>23h</span>
                 </div>
               </div>
             </Seccion>
           </div>
-
 
           {recorrido && (
             <Seccion
@@ -318,13 +367,19 @@ export default function AnalyticsPage() {
                             <td className={`${TD} font-mono text-[12px]`}>{e.path}</td>
                             <td className={`${TD} text-right tabular-nums`}>{e.visitas}</td>
                             <td className={`${TD} text-right tabular-nums text-ink/60`}>{e.paginasMedia}</td>
-                            <td className={`${TD} text-right tabular-nums ${e.convierten ? 'text-accent font-semibold' : 'text-ink/60'}`}>
+                            <td
+                              className={`${TD} text-right tabular-nums ${e.convierten ? 'text-accent font-semibold' : 'text-ink/60'}`}
+                            >
                               {e.convierten ? `${e.pctConversion}%` : '—'}
                             </td>
                           </tr>
                         ))}
                         {recorrido.entradas.length === 0 && (
-                          <tr><td className={`${TD} text-ink/60`} colSpan={4}>Sin datos todavía.</td></tr>
+                          <tr>
+                            <td className={`${TD} text-ink/60`} colSpan={4}>
+                              Sin datos todavía.
+                            </td>
+                          </tr>
                         )}
                       </tbody>
                     </table>
@@ -345,7 +400,11 @@ export default function AnalyticsPage() {
                           </tr>
                         ))}
                         {recorrido.salidas.length === 0 && (
-                          <tr><td className={`${TD} text-ink/60`} colSpan={2}>Sin datos todavía.</td></tr>
+                          <tr>
+                            <td className={`${TD} text-ink/60`} colSpan={2}>
+                              Sin datos todavía.
+                            </td>
+                          </tr>
                         )}
                       </tbody>
                     </table>
@@ -364,7 +423,9 @@ export default function AnalyticsPage() {
                           <span className="text-ink">{t.hacia}</span>
                         </li>
                       ))}
-                      {recorrido.transiciones.length === 0 && <li className="text-sm text-ink/60">Sin datos todavía.</li>}
+                      {recorrido.transiciones.length === 0 && (
+                        <li className="text-sm text-ink/60">Sin datos todavía.</li>
+                      )}
                     </ul>
                   </div>
                 </div>
@@ -372,7 +433,10 @@ export default function AnalyticsPage() {
             </Seccion>
           )}
 
-          <Seccion titulo="Qué páginas funcionan" nota="El scroll y el tiempo distinguen lo que se lee de lo que se abre y se cierra. La última columna dice qué contenido acaba en venta.">
+          <Seccion
+            titulo="Qué páginas funcionan"
+            nota="El scroll y el tiempo distinguen lo que se lee de lo que se abre y se cierra. La última columna dice qué contenido acaba en venta."
+          >
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px]">
                 <thead>
@@ -392,16 +456,24 @@ export default function AnalyticsPage() {
                       <td className={`${TD} font-mono text-[12px]`}>{p.path}</td>
                       <td className={`${TD} text-right tabular-nums`}>{p.visitas}</td>
                       <td className={`${TD} text-right tabular-nums text-ink/60`}>{p.visitantes}</td>
-                      <td className={`${TD} text-right tabular-nums text-ink/60`}>{p.segundos ? `${p.segundos}s` : '—'}</td>
+                      <td className={`${TD} text-right tabular-nums text-ink/60`}>
+                        {p.segundos ? `${p.segundos}s` : '—'}
+                      </td>
                       <td className={`${TD} text-right tabular-nums text-ink/60`}>{p.scroll ? `${p.scroll}%` : '—'}</td>
                       <td className={`${TD} text-right tabular-nums font-semibold`}>{p.afiliados || '—'}</td>
-                      <td className={`${TD} text-right tabular-nums ${p.afiliados ? 'text-accent font-semibold' : 'text-ink/60'}`}>
+                      <td
+                        className={`${TD} text-right tabular-nums ${p.afiliados ? 'text-accent font-semibold' : 'text-ink/60'}`}
+                      >
                         {p.visitas ? `${Math.round((p.afiliados / p.visitas) * 1000) / 10}%` : '—'}
                       </td>
                     </tr>
                   ))}
                   {datos.paginas.length === 0 && (
-                    <tr><td className={`${TD} text-ink/60`} colSpan={7}>Sin datos todavía.</td></tr>
+                    <tr>
+                      <td className={`${TD} text-ink/60`} colSpan={7}>
+                        Sin datos todavía.
+                      </td>
+                    </tr>
                   )}
                 </tbody>
               </table>
@@ -427,13 +499,20 @@ export default function AnalyticsPage() {
                     </tr>
                   ))}
                   {datos.herramientas.length === 0 && (
-                    <tr><td className={`${TD} text-ink/60`} colSpan={3}>Aún sin registrar.</td></tr>
+                    <tr>
+                      <td className={`${TD} text-ink/60`} colSpan={3}>
+                        Aún sin registrar.
+                      </td>
+                    </tr>
                   )}
                 </tbody>
               </table>
             </Seccion>
 
-            <Seccion titulo="Qué buscan" nota="Lo que se busca y no aparece es la lista de lo que falta por escribir o por vender.">
+            <Seccion
+              titulo="Qué buscan"
+              nota="Lo que se busca y no aparece es la lista de lo que falta por escribir o por vender."
+            >
               <table className="w-full">
                 <thead>
                   <tr>
@@ -447,13 +526,19 @@ export default function AnalyticsPage() {
                     <tr key={b.termino}>
                       <td className={TD}>{b.termino}</td>
                       <td className={`${TD} text-right tabular-nums`}>{b.veces}</td>
-                      <td className={`${TD} text-right tabular-nums ${b.sinResultado ? 'text-red-700 font-semibold' : 'text-ink/60'}`}>
+                      <td
+                        className={`${TD} text-right tabular-nums ${b.sinResultado ? 'text-red-700 font-semibold' : 'text-ink/60'}`}
+                      >
                         {b.sinResultado || '—'}
                       </td>
                     </tr>
                   ))}
                   {datos.busquedas.length === 0 && (
-                    <tr><td className={`${TD} text-ink/60`} colSpan={3}>Aún sin registrar.</td></tr>
+                    <tr>
+                      <td className={`${TD} text-ink/60`} colSpan={3}>
+                        Aún sin registrar.
+                      </td>
+                    </tr>
                   )}
                 </tbody>
               </table>

@@ -44,9 +44,15 @@ const REGLAS: Record<string, { porDefecto: string; reglas: Regla[] }> = {
   senuelos: {
     porDefecto: 'duros',
     reglas: [
-      [/vinilo|soft\s*bait|silicon|gusano|\bshad\b|grub|ned\s*rig|blando|suave|\bworm\b|anguila|sandeel|tpe|tpr/, 'vinilos'],
+      [
+        /vinilo|soft\s*bait|silicon|gusano|\bshad\b|grub|ned\s*rig|blando|suave|\bworm\b|anguila|sandeel|tpe|tpr/,
+        'vinilos',
+      ],
       [/popper|superficie|topwater|paseante|walker|\bfrog\b|\brana\b|stickbait flotante/, 'superficie'],
-      [/cuchar|spinner\b|\bspoon\b|\bjigs?\b|jighead|cabeza plomada|rotativ|plantilla de metal|metal jig/, 'cucharillas'],
+      [
+        /cuchar|spinner\b|\bspoon\b|\bjigs?\b|jighead|cabeza plomada|rotativ|plantilla de metal|metal jig/,
+        'cucharillas',
+      ],
       [/minnow|crank|jerk|wobbler|lapiz|stickbait|pez rigido|pez nadador|hard\s*bait|swimbait/, 'duros'],
     ],
   },
@@ -63,7 +69,10 @@ const REGLAS: Record<string, { porDefecto: string; reglas: Regla[] }> = {
     porDefecto: 'spinning',
     reglas: [
       [/baitcast|casting|\bbfs\b|perfil bajo|low\s*profile/, 'baitcasting'],
-      [/surfcast|surf\b|\bmar\b|1[0-9]000|\b[89]000\b|\b(1[0-9]|2[0-9])\s*kg|agua profunda|big|currican|trolling/, 'mar'],
+      [
+        /surfcast|surf\b|\bmar\b|1[0-9]000|\b[89]000\b|\b(1[0-9]|2[0-9])\s*kg|agua profunda|big|currican|trolling/,
+        'mar',
+      ],
       [/spinning|giratori|frontal/, 'spinning'],
     ],
   },
@@ -82,7 +91,10 @@ const REGLAS: Record<string, { porDefecto: string; reglas: Regla[] }> = {
       // Lo que se le pone al kayak: gana si va delante («Soporte de caña para
       // kayak» es un accesorio; «Kayak inflable con soporte», un kayak). Hasta
       // el 2026-12-09 «kayak» en cualquier sitio lo hacía kayak: 43 de 50.
-      [/soporte|correa|adaptador|\basas?\b|\bancla|carrito|\bbase\b|\briel\b|cuerda|\bremos?\b|toldo|calcetin|freno de deriva|drogue|\bkit\b|accesorio|amarre|\btapa\b|montaje|bomba|hinchador|asiento|silla|funda|\bboya|\bbola\b|pasacables|enrutamiento/, 'accesorios'],
+      [
+        /soporte|correa|adaptador|\basas?\b|\bancla|carrito|\bbase\b|\briel\b|cuerda|\bremos?\b|toldo|calcetin|freno de deriva|drogue|\bkit\b|accesorio|amarre|\btapa\b|montaje|bomba|hinchador|asiento|silla|funda|\bboya|\bbola\b|pasacables|enrutamiento/,
+        'accesorios',
+      ],
     ],
   },
   minuteria: {
@@ -117,7 +129,10 @@ const REGLAS: Record<string, { porDefecto: string; reglas: Regla[] }> = {
     reglas: [
       [/guante|glove|chaleco|\bropa\b|gorra|\bmanga\b|vestuario|camiseta|sombrero|braga/, 'vestuario'],
       [/caja|bolsa|mochila|estuche|funda|\bbox\b|\bbag\b|organizador|maleta/, 'almacenaje'],
-      [/soporte|mango|\bclip\b|telefono|linterna|\bluz\b|cabezal|correa|porta|adaptador|silla|redero|sacadera/, 'accesorios'],
+      [
+        /soporte|mango|\bclip\b|telefono|linterna|\bluz\b|cabezal|correa|porta|adaptador|silla|redero|sacadera/,
+        'accesorios',
+      ],
     ],
   },
 }
@@ -141,7 +156,12 @@ function primera(texto: string, reglas: Regla[]): string | null {
  * giratorio 12 kg para agua profunda» es de mar, no de spinning; «Caña de
  * spinning telescópica» va con las telescópicas.
  */
-const MANDAN: Record<string, string[]> = { canas: ['telescopicas'], carretes: ['mar', 'baitcasting'], anzuelos: ['triples'], lineas: ['fluorocarbono'] }
+const MANDAN: Record<string, string[]> = {
+  canas: ['telescopicas'],
+  carretes: ['mar', 'baitcasting'],
+  anzuelos: ['triples'],
+  lineas: ['fluorocarbono'],
+}
 
 /** El tipo que corresponde a un producto según su título (y, si no basta, su descripción). */
 export function deducirSubcategoria(p: { title: string; description?: string; typeFishing: string }): string {
@@ -157,7 +177,9 @@ export function deducirSubcategoria(p: { title: string; description?: string; ty
  * Completa el tipo de un producto que no lo tiene. Si ya tiene, no lo toca:
  * lo guardado (o elegido en el panel) manda.
  */
-export function conSubcategoria<T extends { title: string; description?: string; typeFishing: string; subcategory: string; subcategories: string[] }>(p: T): T {
+export function conSubcategoria<
+  T extends { title: string; description?: string; typeFishing: string; subcategory: string; subcategories: string[] },
+>(p: T): T {
   if (p.subcategories.length) return p
   const sub = deducirSubcategoria(p)
   return sub ? { ...p, subcategory: sub, subcategories: [sub] } : p

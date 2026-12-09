@@ -11,7 +11,10 @@ const schema = z.object({
 
 /** YYYYMMDDTHHMMSSZ, el formato de fecha que exige iCalendar (RFC 5545). */
 function icsDate(ms: number): string {
-  return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+  return new Date(ms)
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}Z$/, 'Z')
 }
 
 /** Escapa comas, punto y coma y saltos de línea según RFC 5545. */
@@ -34,7 +37,9 @@ export async function GET(request: NextRequest) {
 
   const url = `${request.nextUrl.origin}/mejores-horas/${spot.slug}`
   const summary = icsText(`Pesca en ${spot.name}${puntuacion != null ? ` (puntuación ${puntuacion}/100)` : ''}`)
-  const description = icsText(`Mejor ventana de pesca prevista por PescaPlus para ${spot.name}. Previsión orientativa, puede cambiar — revisa la ficha antes de salir: ${url}`)
+  const description = icsText(
+    `Mejor ventana de pesca prevista por PescaPlus para ${spot.name}. Previsión orientativa, puede cambiar — revisa la ficha antes de salir: ${url}`,
+  )
   const uid = `pescaplus-${spot.slug}-${inicio}@pescaplus.es`
 
   const ics = [

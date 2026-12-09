@@ -48,68 +48,237 @@ const WEB = process.env.AMPLIAR_WEB ?? 'https://pescaplus.es'
 /** Qué buscar para cada tipo. En inglés: la tienda busca mejor así y devuelve el título en castellano. */
 const BUSQUEDAS: Record<string, Record<string, string[]>> = {
   anzuelos: {
-    simples: ['high carbon steel fishing hooks', 'saltwater fishing hooks', 'stainless steel fishing hooks', 'chinu fishing hooks', 'live bait hooks', 'octopus fishing hooks'],
+    simples: [
+      'high carbon steel fishing hooks',
+      'saltwater fishing hooks',
+      'stainless steel fishing hooks',
+      'chinu fishing hooks',
+      'live bait hooks',
+      'octopus fishing hooks',
+    ],
     triples: ['treble hooks fishing', 'treble hooks saltwater', 'treble hooks round bend'],
-    montaje: ['carp fishing hooks', 'offset worm hooks', 'hair rig carp hooks', 'long shank fishing hooks', 'worm hooks bass'],
+    montaje: [
+      'carp fishing hooks',
+      'offset worm hooks',
+      'hair rig carp hooks',
+      'long shank fishing hooks',
+      'worm hooks bass',
+    ],
     especiales: ['circle hooks fishing', 'double fishing hooks', 'assist hooks jigging', 'weighted swimbait hooks'],
   },
   lineas: {
-    trenzado: ['braided fishing line 8 strands', 'braided fishing line x4', 'PE braided line 300m', 'braided fishing line 500m', 'braid line 9 strands', 'multifilament fishing line'],
-    monofilamento: ['nylon monofilament fishing line', 'monofilament fishing line 500m', 'carp fishing line nylon', 'surf casting fishing line', 'shock leader nylon line'],
-    fluorocarbono: ['fluorocarbon fishing line leader', 'fluorocarbon fishing line 100m', 'fluorocarbon leader line saltwater', 'fluorocarbon coated fishing line'],
+    trenzado: [
+      'braided fishing line 8 strands',
+      'braided fishing line x4',
+      'PE braided line 300m',
+      'braided fishing line 500m',
+      'braid line 9 strands',
+      'multifilament fishing line',
+    ],
+    monofilamento: [
+      'nylon monofilament fishing line',
+      'monofilament fishing line 500m',
+      'carp fishing line nylon',
+      'surf casting fishing line',
+      'shock leader nylon line',
+    ],
+    fluorocarbono: [
+      'fluorocarbon fishing line leader',
+      'fluorocarbon fishing line 100m',
+      'fluorocarbon leader line saltwater',
+      'fluorocarbon coated fishing line',
+    ],
   },
   senuelos: {
-    vinilos: ['soft plastic shad lure', 'soft bait worm lure', 'soft lure paddle tail', 'soft lure jig head', 'soft squid lure', 'creature bait soft lure'],
-    duros: ['minnow fishing lure', 'crankbait lure', 'jerkbait lure', 'sinking minnow lure seabass', 'vib lure', 'lipless crankbait', 'squid jig egi'],
-    cucharillas: ['spinner spoon lure', 'metal jig casting lure', 'spoon lure trout', 'micro jig lure', 'slow jig lure', 'spinnerbait lure'],
+    vinilos: [
+      'soft plastic shad lure',
+      'soft bait worm lure',
+      'soft lure paddle tail',
+      'soft lure jig head',
+      'soft squid lure',
+      'creature bait soft lure',
+    ],
+    duros: [
+      'minnow fishing lure',
+      'crankbait lure',
+      'jerkbait lure',
+      'sinking minnow lure seabass',
+      'vib lure',
+      'lipless crankbait',
+      'squid jig egi',
+    ],
+    cucharillas: [
+      'spinner spoon lure',
+      'metal jig casting lure',
+      'spoon lure trout',
+      'micro jig lure',
+      'slow jig lure',
+      'spinnerbait lure',
+    ],
     superficie: ['popper topwater lure', 'pencil topwater lure', 'frog lure', 'walking dog topwater lure'],
   },
   canas: {
-    spinning: ['spinning fishing rod carbon', 'ultralight spinning rod', 'spinning rod 2.1m', 'travel spinning rod 4 sections'],
-    mar: ['surf casting rod', 'boat jigging rod', 'surf rod 4.2m', 'slow jigging rod', 'rock fishing rod', 'boat fishing rod saltwater'],
-    telescopicas: ['telescopic fishing rod', 'telescopic spinning rod carbon', 'telescopic surf rod', 'telescopic rod and reel'],
+    spinning: [
+      'spinning fishing rod carbon',
+      'ultralight spinning rod',
+      'spinning rod 2.1m',
+      'travel spinning rod 4 sections',
+    ],
+    mar: [
+      'surf casting rod',
+      'boat jigging rod',
+      'surf rod 4.2m',
+      'slow jigging rod',
+      'rock fishing rod',
+      'boat fishing rod saltwater',
+    ],
+    telescopicas: [
+      'telescopic fishing rod',
+      'telescopic spinning rod carbon',
+      'telescopic surf rod',
+      'telescopic rod and reel',
+    ],
     baitcasting: ['baitcasting fishing rod', 'casting rod bass', 'ultralight baitcasting rod', 'BFS rod'],
   },
   carretes: {
-    spinning: ['spinning fishing reel', 'spinning reel 5000', 'ultralight spinning reel 1000', 'spinning reel carbon drag', 'shallow spool spinning reel'],
-    baitcasting: ['baitcasting fishing reel', 'BFS baitcasting reel', 'low profile baitcasting reel', 'round baitcasting reel'],
-    mar: ['surfcasting fishing reel', 'trolling fishing reel', 'surf fishing reel big spool', 'jigging reel saltwater', 'conventional reel trolling', 'spinning reel 8000'],
+    spinning: [
+      'spinning fishing reel',
+      'spinning reel 5000',
+      'ultralight spinning reel 1000',
+      'spinning reel carbon drag',
+      'shallow spool spinning reel',
+    ],
+    baitcasting: [
+      'baitcasting fishing reel',
+      'BFS baitcasting reel',
+      'low profile baitcasting reel',
+      'round baitcasting reel',
+    ],
+    mar: [
+      'surfcasting fishing reel',
+      'trolling fishing reel',
+      'surf fishing reel big spool',
+      'jigging reel saltwater',
+      'conventional reel trolling',
+      'spinning reel 8000',
+    ],
   },
   electronica: {
     sondas: ['fish finder sonar', 'portable fish finder', 'wireless sonar fish finder', 'castable fish finder'],
-    camaras: ['underwater fishing camera', 'fishing camera monitor', 'fishing camera 4.3 inch', 'underwater camera fishing infrared'],
-    accesorios: ['fishing headlamp', 'fishing bite alarm', 'underwater fishing light led', 'fishing rod tip light', 'night fishing float led', 'fishing lamp uv', 'glow stick fishing'],
+    camaras: [
+      'underwater fishing camera',
+      'fishing camera monitor',
+      'fishing camera 4.3 inch',
+      'underwater camera fishing infrared',
+    ],
+    accesorios: [
+      'fishing headlamp',
+      'fishing bite alarm',
+      'underwater fishing light led',
+      'fishing rod tip light',
+      'night fishing float led',
+      'fishing lamp uv',
+      'glow stick fishing',
+    ],
   },
   embarcaciones: {
     floattube: ['fishing float tube', 'belly boat fishing', 'float tube fins', 'inflatable float tube fishing'],
     kayaks: ['inflatable fishing boat', 'fishing kayak', 'kayak paddle', 'inflatable kayak', 'kayak anchor kit'],
-    accesorios: ['kayak fishing rod holder', 'boat anchor folding', 'kayak seat', 'boat rod holder', 'boat fender bumper', 'marine rod holder adjustable', 'kayak paddle leash', 'boat cleat', 'kayak cart'],
+    accesorios: [
+      'kayak fishing rod holder',
+      'boat anchor folding',
+      'kayak seat',
+      'boat rod holder',
+      'boat fender bumper',
+      'marine rod holder adjustable',
+      'kayak paddle leash',
+      'boat cleat',
+      'kayak cart',
+    ],
   },
   minuteria: {
-    emerillones: ['ball bearing swivel fishing', 'crane swivel fishing', 'barrel swivel fishing', 'three way swivel fishing', 'swivel with snap fishing'],
-    conectores: ['fishing snap coastlock', 'fishing snap clip', 'fast snap fishing', 'split rings fishing', 'solid rings fishing'],
-    montaje: ['fishing beads stopper', 'fishing rig sleeve', 'fishing float stopper', 'glow beads fishing', 'anti tangle boom fishing', 'fishing rig tube'],
+    emerillones: [
+      'ball bearing swivel fishing',
+      'crane swivel fishing',
+      'barrel swivel fishing',
+      'three way swivel fishing',
+      'swivel with snap fishing',
+    ],
+    conectores: [
+      'fishing snap coastlock',
+      'fishing snap clip',
+      'fast snap fishing',
+      'split rings fishing',
+      'solid rings fishing',
+    ],
+    montaje: [
+      'fishing beads stopper',
+      'fishing rig sleeve',
+      'fishing float stopper',
+      'glow beads fishing',
+      'anti tangle boom fishing',
+      'fishing rig tube',
+    ],
     kits: ['fishing accessories kit box', 'fishing tackle kit', 'carp rig kit', 'surf fishing rig kit'],
   },
   plomos: {
-    fondo: ['pyramid sinker surf fishing', 'fishing sinker weights', 'surf casting sinker grip', 'bank sinker fishing', 'lead sinker 100g'],
+    fondo: [
+      'pyramid sinker surf fishing',
+      'fishing sinker weights',
+      'surf casting sinker grip',
+      'bank sinker fishing',
+      'lead sinker 100g',
+    ],
     jig: ['lead jig head hook', 'jig head fishing', 'tungsten jig head', 'ned rig jig head', 'offset jig head'],
-    especiales: ['tungsten fishing weights', 'olive sinker fishing', 'drop shot weights', 'split shot sinkers', 'bullet weights bass'],
+    especiales: [
+      'tungsten fishing weights',
+      'olive sinker fishing',
+      'drop shot weights',
+      'split shot sinkers',
+      'bullet weights bass',
+    ],
   },
   herramientas: {
-    alicates: ['fishing pliers', 'fish lip grip', 'stainless fishing pliers', 'split ring pliers', 'aluminum fishing pliers'],
+    alicates: [
+      'fishing pliers',
+      'fish lip grip',
+      'stainless fishing pliers',
+      'split ring pliers',
+      'aluminum fishing pliers',
+    ],
     corte: ['braid scissors fishing line cutter', 'line cutter zinger', 'kevlar braid scissors'],
-    otras: ['fish scale digital fishing', 'fish hook remover', 'fishing measuring tape', 'hook sharpener', 'knot tying tool fishing'],
+    otras: [
+      'fish scale digital fishing',
+      'fish hook remover',
+      'fishing measuring tape',
+      'hook sharpener',
+      'knot tying tool fishing',
+    ],
   },
   equipo: {
-    almacenaje: ['fishing tackle box', 'fishing tackle bag', 'lure box waterproof', 'fishing rod bag', 'fishing backpack', 'bait bucket'],
+    almacenaje: [
+      'fishing tackle box',
+      'fishing tackle bag',
+      'lure box waterproof',
+      'fishing rod bag',
+      'fishing backpack',
+      'bait bucket',
+    ],
     vestuario: ['fishing gloves', 'fishing face mask hat', 'fishing sleeves uv', 'fishing hat'],
-    accesorios: ['fishing rod holder', 'fishing landing net', 'fishing rod rack', 'telescopic landing net', 'fishing chair', 'rod holder beach'],
+    accesorios: [
+      'fishing rod holder',
+      'fishing landing net',
+      'fishing rod rack',
+      'telescopic landing net',
+      'fishing chair',
+      'rod holder beach',
+    ],
   },
 }
 
 /** Piezas sueltas y objetos que no son material de pesca. */
-const NO_ES_PESCA = /\b(mangos?|manivelas?|pomos?|perillas?|repuestos?|mosquetones|mosqueton|llaveros?|hebillas?|calcetines|toallas?|silbatos?|rotulas?|aceites?|lubricantes?|grasas?|cubiertas?|reparacion)\b/
+const NO_ES_PESCA =
+  /\b(mangos?|manivelas?|pomos?|perillas?|repuestos?|mosquetones|mosqueton|llaveros?|hebillas?|calcetines|toallas?|silbatos?|rotulas?|aceites?|lubricantes?|grasas?|cubiertas?|reparacion)\b/
 
 /**
  * Qué es un producto lo dice el PRIMER sustantivo de pesca de su título. En
@@ -124,17 +293,35 @@ const SUSTANTIVOS: [RegExp, string[]][] = [
   [NO_ES_PESCA, []],
   [/\b(anzuelos?|ganchos?)\b/, ['anzuelos']],
   [/\b(lineas?|hilos?|sedal(es)?|trenzad[oa]s?|fluorocarbono|monofilamento)\b/, ['lineas']],
-  [/\b(senuelos?|cebos?|vinilos?|minnows?|poppers?|cucharas?|cucharillas?|crankbaits?|lapiz|swimbaits?|spinnerbaits?|jerkbaits?|stickbaits?|wobblers?|jigs?|plantillas?)\b/, ['senuelos']],
+  [
+    /\b(senuelos?|cebos?|vinilos?|minnows?|poppers?|cucharas?|cucharillas?|crankbaits?|lapiz|swimbaits?|spinnerbaits?|jerkbaits?|stickbaits?|wobblers?|jigs?|plantillas?)\b/,
+    ['senuelos'],
+  ],
   [/\b(canas?|varas?)\b/, ['canas']],
   [/\bcarretes?\b/, ['carretes']],
-  [/\b(sondas?|sonar|buscador(es)?|localizador(es)?|ecosonda|camaras?|linternas?|faros?|alarmas?|campanas?|luz|luces|lamparas?)\b/, ['electronica']],
+  [
+    /\b(sondas?|sonar|buscador(es)?|localizador(es)?|ecosonda|camaras?|linternas?|faros?|alarmas?|campanas?|luz|luces|lamparas?)\b/,
+    ['electronica'],
+  ],
   // «float» y «belly» solos no: «Shad Belly Hook» es un anzuelo.
-  [/\b(barcos?|botes?|kayaks?|float ?tube|belly ?boat|anclas?|remos?|palas?|balsas?|escotillas?|carritos?)\b/, ['embarcaciones']],
-  [/\b(giratorios?|emerillon(es)?|rodamientos?|grapas?|conectores?|clips?|perlas?|topes?|anillas?|broches?|barril(es)?|mangas?|tubos?)\b/, ['minuteria']],
+  [
+    /\b(barcos?|botes?|kayaks?|float ?tube|belly ?boat|anclas?|remos?|palas?|balsas?|escotillas?|carritos?)\b/,
+    ['embarcaciones'],
+  ],
+  [
+    /\b(giratorios?|emerillon(es)?|rodamientos?|grapas?|conectores?|clips?|perlas?|topes?|anillas?|broches?|barril(es)?|mangas?|tubos?)\b/,
+    ['minuteria'],
+  ],
   [/\b(plomos?|pesos?|plomadas?|lastres?|tungsteno|cabezas?)\b/, ['plomos']],
-  [/\b(alicates?|pinzas?|tijeras?|cortador(es)?|cortahilos|basculas?|balanzas?|desanzuelador(es)?|extractor(es)?|removedor(es)?|desenganche)\b/, ['herramientas']],
+  [
+    /\b(alicates?|pinzas?|tijeras?|cortador(es)?|cortahilos|basculas?|balanzas?|desanzuelador(es)?|extractor(es)?|removedor(es)?|desenganche)\b/,
+    ['herramientas'],
+  ],
   [/\b(soportes?)\b/, ['equipo', 'embarcaciones']],
-  [/\b(cajas?|bolsas?|mochilas?|guantes?|gorras?|sombreros?|mascaras?|bragas?|red(es)?|sacaderas?|salabardos?|fundas?|sillas?|camisetas?|estuches?)\b/, ['equipo']],
+  [
+    /\b(cajas?|bolsas?|mochilas?|guantes?|gorras?|sombreros?|mascaras?|bragas?|red(es)?|sacaderas?|salabardos?|fundas?|sillas?|camisetas?|estuches?)\b/,
+    ['equipo'],
+  ],
 ]
 
 /** Palabras que no cuentan al medir lo lejos que está el sustantivo. */
@@ -147,17 +334,24 @@ const RELLENO = /^(\d[\w.,/#-]*|#|uds?|unids?|unidades|piezas|pzs|pcs|juego|set|
  * embarcaciones.
  */
 /** El embalaje no dice qué es: «60 unids/caja anzuelo» es un anzuelo, no una caja. */
-const EMBALAJE = /\b\d*\s*(?:unids?|uds?|unidades|piezas|pcs)?\.?\s*\/\s*caja\b|\bpaquete de caja\b|\bpor caja\b|\ben caja\b/g
+const EMBALAJE =
+  /\b\d*\s*(?:unids?|uds?|unidades|piezas|pcs)?\.?\s*\/\s*caja\b|\bpaquete de caja\b|\bpor caja\b|\ben caja\b/g
 
 function categoriasDelTitulo(titulo: string): string[] {
-  const t = normalizar(titulo).replace(EMBALAJE, ' ').replace(/[,;:()|/]+/g, ' ')
+  const t = normalizar(titulo)
+    .replace(EMBALAJE, ' ')
+    .replace(/[,;:()|/]+/g, ' ')
   let mejor: { donde: number; cats: string[] } | null = null
   for (const [re, cats] of SUSTANTIVOS) {
     const donde = t.search(re)
     if (donde >= 0 && (!mejor || donde < mejor.donde)) mejor = { donde, cats }
   }
   if (!mejor) return []
-  const palabrasAntes = (i: number) => t.slice(0, i).split(/\s+/).filter((w) => w && !RELLENO.test(w)).length
+  const palabrasAntes = (i: number) =>
+    t
+      .slice(0, i)
+      .split(/\s+/)
+      .filter((w) => w && !RELLENO.test(w)).length
   // Una pieza o un objeto que no es de pesca al principio del título manda,
   // aunque no sea lo primero: «Gancho para llavero», «Baitcasting carrete perilla».
   const veto = t.search(NO_ES_PESCA)
@@ -170,17 +364,32 @@ function categoriasDelTitulo(titulo: string): string[] {
  * (son lo que más se vende) y no lo que la categoría promete.
  */
 const TOPES_BASE: Record<string, [RegExp, number][]> = {
-  electronica: [[/linterna|faro/, 3], [/alarma|campana/, 2], [/\b(luz|luces|lampara)/, 4]],
+  electronica: [
+    [/linterna|faro/, 3],
+    [/alarma|campana/, 2],
+    [/\b(luz|luces|lampara)/, 4],
+  ],
   embarcaciones: [[/soporte/, 6]],
-  equipo: [[/soporte/, 4], [/guante/, 3], [/sombrero|gorra|mascara|braga/, 3], [/caja/, 4]],
+  equipo: [
+    [/soporte/, 4],
+    [/guante/, 3],
+    [/sombrero|gorra|mascara|braga/, 3],
+    [/caja/, 4],
+  ],
   canas: [[/\b(kit|kits|juego|combo)\b/, 2]],
   carretes: [[/\b(kit|kits|juego|combo)\b/, 1]],
-  herramientas: [[/bascula|balanza/, 3], [/alicate|pinza/, 9]],
+  herramientas: [
+    [/bascula|balanza/, 3],
+    [/alicate|pinza/, 9],
+  ],
 }
 
 /** Los topes se pensaron para 20 por categoría: crecen en proporción a la tanda. */
 const TOPES: Record<string, [RegExp, number][]> = Object.fromEntries(
-  Object.entries(TOPES_BASE).map(([c, t]) => [c, t.map(([re, n]) => [re, Math.max(n, Math.round((n * POR_CATEGORIA) / 20))] as [RegExp, number])]),
+  Object.entries(TOPES_BASE).map(([c, t]) => [
+    c,
+    t.map(([re, n]) => [re, Math.max(n, Math.round((n * POR_CATEGORIA) / 20))] as [RegExp, number]),
+  ]),
 )
 
 /**
@@ -246,7 +455,13 @@ const EXCLUIR_AL_PRINCIPIO: Record<string, RegExp> = {
 /** ¿Sale `re` en las primeras palabras con contenido del título? */
 function alPrincipio(t: string, re: RegExp): boolean {
   const donde = t.search(re)
-  return donde >= 0 && t.slice(0, donde).split(/\s+/).filter((w) => w && !RELLENO.test(w)).length <= 4
+  return (
+    donde >= 0 &&
+    t
+      .slice(0, donde)
+      .split(/\s+/)
+      .filter((w) => w && !RELLENO.test(w)).length <= 4
+  )
 }
 
 function fueraDePesca(titulo: string, categoria?: string): boolean {
@@ -303,7 +518,11 @@ function normalizar(t: string): string {
 }
 
 function palabras(t: string): Set<string> {
-  return new Set(normalizar(t).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^\d+$/.test(w)))
+  return new Set(
+    normalizar(t)
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length > 2 && !/^\d+$/.test(w)),
+  )
 }
 
 function parecidoTitulos(a: string, b: string): number {
@@ -367,7 +586,10 @@ async function llamarTienda(params: Record<string, string>, intento = 0): Promis
     tracking_id: process.env.ALIEXPRESS_TRACKING_ID ?? 'pescaplus',
     ...params,
   }
-  const base = Object.keys(todo).sort().map((k) => `${k}${todo[k]}`).join('')
+  const base = Object.keys(todo)
+    .sort()
+    .map((k) => `${k}${todo[k]}`)
+    .join('')
   todo.sign = crypto.createHmac('sha256', SECRET).update(base, 'utf8').digest('hex').toUpperCase()
   const gateway = process.env.ALIEXPRESS_GATEWAY ?? 'https://api-sg.aliexpress.com/sync'
   const res = await fetch(`${gateway}?${new URLSearchParams(todo)}`, { method: 'POST' })
@@ -404,7 +626,10 @@ function aCandidato(c: Crudo, categoria: string, subcategoria: string): Candidat
   const num = (v: unknown) => parseFloat(String(v ?? '').replace('%', ''))
   const principal = String(c.product_main_image_url ?? '')
   const imagenes = [...new Set([principal, ...(c.product_small_image_urls?.string ?? [])].filter(Boolean))]
-  const video = String(c.product_video_url ?? '').trim().replace(/^\/\//, 'https://').replace(/^http:/, 'https:')
+  const video = String(c.product_video_url ?? '')
+    .trim()
+    .replace(/^\/\//, 'https://')
+    .replace(/^http:/, 'https:')
   const valoracion = num(c.evaluate_rate)
   const vendidos = Number(c.lastest_volume ?? 0)
   const comision = num(c.commission_rate) || 0
@@ -425,7 +650,12 @@ function aCandidato(c: Crudo, categoria: string, subcategoria: string): Candidat
     valoracion,
     vendidos,
     comision,
-    puntos: (valoracion - 90) * 1.5 + Math.log10(vendidos + 1) * 6 + comision * 1.2 + (video ? 2 : 0) + Math.min(imagenes.length, 6) * 0.3,
+    puntos:
+      (valoracion - 90) * 1.5 +
+      Math.log10(vendidos + 1) * 6 +
+      comision * 1.2 +
+      (video ? 2 : 0) +
+      Math.min(imagenes.length, 6) * 0.3,
   }
 }
 
@@ -436,7 +666,11 @@ async function buscar() {
   const { SUBCATEGORIES } = await import('../lib/fishing')
 
   console.log(`Catálogo actual desde ${WEB}/api/products…`)
-  const actual = ((await (await fetch(`${WEB}/api/products`)).json()) as { products: { sku: string; title: string; imageUrl: string }[] }).products
+  const actual = (
+    (await (await fetch(`${WEB}/api/products`)).json()) as {
+      products: { sku: string; title: string; imageUrl: string }[]
+    }
+  ).products
   if (!actual?.length) throw new Error('No se pudo leer el catálogo actual: sin él no se pueden descartar duplicados.')
   const skus = new Set(actual.map((p) => p.sku))
   const fotosExactas = new Set(actual.map((p) => urlOriginal(p.imageUrl)))
@@ -467,7 +701,8 @@ async function buscar() {
               if (!cand || vistos.has(cand.sku) || skus.has(cand.sku)) continue
               vistos.add(cand.sku)
               const t = normalizar(cand.titulo)
-              if (fueraDePesca(cand.titulo, categoria) || !categoriasDelTitulo(cand.titulo).includes(categoria)) continue
+              if (fueraDePesca(cand.titulo, categoria) || !categoriasDelTitulo(cand.titulo).includes(categoria))
+                continue
               if (CONTEXTO[categoria] && !CONTEXTO[categoria].test(t)) continue
               // Al tipo que dice su título, aunque lo trajera la búsqueda de
               // otro: antes se descartaba y se perdían candidatos buenos.
@@ -492,8 +727,12 @@ async function buscar() {
 
     // Reparto: la parte de cada tipo, y lo que sobre para los mejores del resto.
     const objetivo = POR_CATEGORIA + RESERVAS
-    const subs = SUBCATEGORIES[categoria as keyof typeof SUBCATEGORIES].map((s) => s.id).filter((s) => porTipo[s]?.length)
-    const cupo = Object.fromEntries(subs.map((s, i) => [s, Math.floor(objetivo / subs.length) + (i < objetivo % subs.length ? 1 : 0)]))
+    const subs = SUBCATEGORIES[categoria as keyof typeof SUBCATEGORIES]
+      .map((s) => s.id)
+      .filter((s) => porTipo[s]?.length)
+    const cupo = Object.fromEntries(
+      subs.map((s, i) => [s, Math.floor(objetivo / subs.length) + (i < objetivo % subs.length ? 1 : 0)]),
+    )
 
     // Huellas solo de los que tienen opciones de entrar.
     const cortos = subs.flatMap((s) => porTipo[s].slice(0, cupo[s] * 3))
@@ -502,7 +741,8 @@ async function buscar() {
     // Cuántas veces sale cada palabra en los candidatos de esta categoría: las
     // que salen poco son marcas y modelos.
     const frecuencia = new Map<string, number>()
-    for (const c of subs.flatMap((s) => porTipo[s])) for (const w of palabras(c.titulo)) frecuencia.set(w, (frecuencia.get(w) ?? 0) + 1)
+    for (const c of subs.flatMap((s) => porTipo[s]))
+      for (const w of palabras(c.titulo)) frecuencia.set(w, (frecuencia.get(w) ?? 0) + 1)
 
     const elegidos: Candidato[] = []
     const elegidas: string[] = []
@@ -521,20 +761,35 @@ async function buscar() {
       // ventas exactas y título parecido).
       const m = modelos(c.titulo)
       if (m.size && elegidos.some((e) => [...modelos(e.titulo)].some((x) => m.has(x)))) return false
-      if (elegidos.some((e) => e.vendidos === c.vendidos && c.vendidos >= 100 && parecidoTitulos(e.titulo, c.titulo) >= 0.2)) return false
+      if (
+        elegidos.some(
+          (e) => e.vendidos === c.vendidos && c.vendidos >= 100 && parecidoTitulos(e.titulo, c.titulo) >= 0.2,
+        )
+      )
+        return false
       // De la misma tienda, dos títulos parecidos suelen ser el mismo producto
       // en dos anuncios (otro tamaño, otro pack).
-      if (c.tienda && elegidos.some((e) => e.tienda === c.tienda && parecidoTitulos(e.titulo, c.titulo) >= 0.3)) return false
+      if (c.tienda && elegidos.some((e) => e.tienda === c.tienda && parecidoTitulos(e.titulo, c.titulo) >= 0.3))
+        return false
       // Mismo arranque de título: el mismo anuncio con otro remate.
-      const inicio = (t: string) => normalizar(t).replace(/[^a-z0-9]+/g, ' ').slice(0, 50)
+      const inicio = (t: string) =>
+        normalizar(t)
+          .replace(/[^a-z0-9]+/g, ' ')
+          .slice(0, 50)
       if (elegidos.some((e) => inicio(e.titulo) === inicio(c.titulo))) return false
       // Dos que comparten una palabra rara (casi siempre la marca: «Johncoo»,
       // «MrLurion») y se parecen son el mismo producto o casi.
       const raras = [...palabras(c.titulo)].filter((w) => (frecuencia.get(w) ?? 0) <= 3 && /[a-z]{4,}/.test(w))
-      if (elegidos.some((e) => parecidoTitulos(e.titulo, c.titulo) >= 0.35 && raras.some((w) => palabras(e.titulo).has(w)))) return false
+      if (
+        elegidos.some(
+          (e) => parecidoTitulos(e.titulo, c.titulo) >= 0.35 && raras.some((w) => palabras(e.titulo).has(w)),
+        )
+      )
+        return false
       // Variedad: topes por tipo de producto dentro de la categoría.
       for (const [re, tope] of TOPES[c.categoria] ?? []) {
-        if (re.test(normalizar(c.titulo)) && elegidos.filter((e) => re.test(normalizar(e.titulo))).length >= tope) return false
+        if (re.test(normalizar(c.titulo)) && elegidos.filter((e) => re.test(normalizar(e.titulo))).length >= tope)
+          return false
       }
       return true
     }
@@ -561,7 +816,9 @@ async function buscar() {
     elegidos.forEach((c, i) => propuestas.push({ ...c, reserva: i >= POR_CATEGORIA, intentos: 0 }))
     elegidasAntes.push(...elegidas)
     const reparto = subs.map((s) => `${s} ${elegidos.filter((e) => e.subcategoria === s).length}`).join(', ')
-    console.log(`${categoria}: ${Math.min(elegidos.length, POR_CATEGORIA)} + ${Math.max(0, elegidos.length - POR_CATEGORIA)} de reserva (${reparto})`)
+    console.log(
+      `${categoria}: ${Math.min(elegidos.length, POR_CATEGORIA)} + ${Math.max(0, elegidos.length - POR_CATEGORIA)} de reserva (${reparto})`,
+    )
   }
 
   guardar({ creado: new Date().toISOString(), porCategoria: POR_CATEGORIA, propuestas })
@@ -603,7 +860,16 @@ async function redactar() {
     }
     p.intentos++
     if (r.generatedBy === 'ai') {
-      p.seo = limpiarSeo({ title: r.title, seoTitle: r.seoTitle, description: r.description, seoDescription: r.seoDescription, imageAlts: r.imageAlts }, descripcionSeo)
+      p.seo = limpiarSeo(
+        {
+          title: r.title,
+          seoTitle: r.seoTitle,
+          description: r.description,
+          seoDescription: r.seoDescription,
+          imageAlts: r.imageAlts,
+        },
+        descripcionSeo,
+      )
       hechas++
       console.log(`  ✓ ${p.categoria}: ${r.title}`)
     } else {
@@ -622,7 +888,9 @@ async function redactar() {
   }
   guardar(archivo)
 
-  const resumen = Object.keys(BUSQUEDAS).map((c) => `${c} ${archivo.propuestas.filter((p) => p.categoria === c && p.seo && p.enlace).length}`)
+  const resumen = Object.keys(BUSQUEDAS).map(
+    (c) => `${c} ${archivo.propuestas.filter((p) => p.categoria === c && p.seo && p.enlace).length}`,
+  )
   console.log(`\n${hechas} redactadas en esta vuelta. Listas por categoría: ${resumen.join(', ')}`)
 }
 
@@ -631,7 +899,8 @@ async function redactar() {
  * lista que el prompt del pulido (lib/openrouter-ai.ts) manda quitar. La IA a
  * veces las deja (13 de 210 fichas el 2026-11-11), así que se quitan aquí.
  */
-const MARCAS_DE_VENDEDOR = /\s*\b(deukio|sougayilang|zukibo|lixada|noeby|dndyuju|rooblinos|seasir|josby|pro ?beros|hirisi|anatono)\b\s*(?:-\s*)?/gi
+const MARCAS_DE_VENDEDOR =
+  /\s*\b(deukio|sougayilang|zukibo|lixada|noeby|dndyuju|rooblinos|seasir|josby|pro ?beros|hirisi|anatono)\b\s*(?:-\s*)?/gi
 
 function sinMarcasDeVendedor(t: string): string {
   // corregirTexto quita además la marca 9KM, que la IA traduce como «de 9 km».
@@ -652,7 +921,9 @@ function sinMarcasDeVendedor(t: string): string {
 function limpiarSeo(seo: Seo, descripcionSeo: (p: { seoDescription: string; description: string }) => string): Seo {
   const sinMarca = (t: string) => sinMarcasDeVendedor(t.replace(/\s*[|·–-]\s*PescaPlus\s*\.?\s*$/i, ''))
   // Un enlace suelto al final, sin frase, se queda solo en su texto.
-  const description = limpiarDescripcion(seo.description.trim().replace(/([.!?])\s*\[([^\]]+)\]\((\/categories\/[a-z-/]+)\)\s*\.?$/, '$1'))
+  const description = limpiarDescripcion(
+    seo.description.trim().replace(/([.!?])\s*\[([^\]]+)\]\((\/categories\/[a-z-/]+)\)\s*\.?$/, '$1'),
+  )
   const sinSeparadorFinal = (t: string) => sinMarca(t).replace(/[\s|·–-]+$/, '')
   return {
     title: sinSeparadorFinal(seo.title),
@@ -666,7 +937,10 @@ function limpiarSeo(seo: Seo, descripcionSeo: (p: { seoDescription: string; desc
 
 /** Mismo arranque de título o títulos casi iguales: el mismo producto. */
 function duplicadoEntreCategorias(a: string, b: string): boolean {
-  const inicio = (t: string) => normalizar(t).replace(/[^a-z0-9]+/g, ' ').slice(0, 50)
+  const inicio = (t: string) =>
+    normalizar(t)
+      .replace(/[^a-z0-9]+/g, ' ')
+      .slice(0, 50)
   return inicio(a) === inicio(b) || parecidoTitulos(a, b) >= MISMO_TITULO
 }
 
@@ -698,14 +972,17 @@ async function depurar() {
       continue
     }
     const sub = deducirSubcategoria({ title: p.titulo, typeFishing: p.categoria })
-    if (sub && sub !== p.subcategoria) motivos.push(`  ↻ ${p.categoria}: ${p.subcategoria} → ${sub} · ${p.titulo.slice(0, 70)}`)
+    if (sub && sub !== p.subcategoria)
+      motivos.push(`  ↻ ${p.categoria}: ${p.subcategoria} → ${sub} · ${p.titulo.slice(0, 70)}`)
     quedan.push({ ...p, subcategoria: sub || p.subcategoria })
   }
   console.log(motivos.join('\n'))
   archivo.propuestas = quedan
   guardar(archivo)
   const por = Object.keys(BUSQUEDAS).map((c) => `${c} ${quedan.filter((p) => p.categoria === c).length}`)
-  console.log(`\n${quedan.length} propuestas (quitadas ${motivos.filter((m) => m.includes('✗')).length}). Por categoría, con reservas: ${por.join(', ')}`)
+  console.log(
+    `\n${quedan.length} propuestas (quitadas ${motivos.filter((m) => m.includes('✗')).length}). Por categoría, con reservas: ${por.join(', ')}`,
+  )
 }
 
 /* ---------------------------------------------------------------------- */

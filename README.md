@@ -150,7 +150,7 @@ Backend intuitivo protegido por contraseña (`ADMIN_PASSWORD`) para gestionar la
   tabla para **crear, editar y eliminar** productos.
 - **Creación manual**: formulario completo (título, modalidad, precio, moneda, valoración,
   reseñas, imagen, enlace de afiliado, descripción, stock) con vista previa de imagen.
-- **Creación con IA** ✨: describe el producto en una frase y la IA (OpenRouter, con *fallback*
+- **Creación con IA** ✨: describe el producto en una frase y la IA (OpenRouter, con _fallback_
   offline) rellena toda la ficha; luego la revisas y ajustas antes de guardar.
 - **Configuración**: estado de las integraciones (DB, AliExpress, OpenRouter, contraseña), valores
   por defecto (moneda, modalidad, nº por página) y mantenimiento del catálogo (exportar a JSON,

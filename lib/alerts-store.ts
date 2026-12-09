@@ -20,7 +20,12 @@ function memory() {
   return globalForAlerts.__pescaplusAlerts
 }
 
-export async function subscribeAlert(input: { email: string; spotSlug: string; especie?: string; threshold?: number }): Promise<void> {
+export async function subscribeAlert(input: {
+  email: string
+  spotSlug: string
+  especie?: string
+  threshold?: number
+}): Promise<void> {
   const data = {
     email: input.email.trim().toLowerCase().slice(0, 160),
     spotSlug: input.spotSlug.slice(0, 80),

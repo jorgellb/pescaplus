@@ -10,7 +10,11 @@ import Icon from '@/components/icons/Icon'
  * exactamente igual en cualquier sitio.
  */
 export default function Stars({
-  rating, max = 5, className = 'w-4 h-4', filledClassName = 'text-amber-500', emptyClassName = 'text-ink/20',
+  rating,
+  max = 5,
+  className = 'w-4 h-4',
+  filledClassName = 'text-amber-500',
+  emptyClassName = 'text-ink/20',
 }: {
   rating: number
   max?: number

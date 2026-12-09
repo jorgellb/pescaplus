@@ -19,7 +19,12 @@ describe('taxonomy store', () => {
   it('applies renames and subcategory edits (in-memory)', async () => {
     await saveTaxonomy({
       names: { carretes: 'Carretes y bobinas' },
-      subs: { carretes: [{ id: 'spinning', name: 'Spinning' }, { id: 'nueva', name: 'Nueva sub' }] },
+      subs: {
+        carretes: [
+          { id: 'spinning', name: 'Spinning' },
+          { id: 'nueva', name: 'Nueva sub' },
+        ],
+      },
     })
     const tax = await getTaxonomy()
     const carretes = tax.find((c) => c.id === 'carretes')
@@ -32,7 +37,12 @@ describe('taxonomy store', () => {
   it('sanitizes overrides: slugifies ids, drops empty names, ignores default-equal', () => {
     const clean = sanitizeOverride({
       names: { carretes: 'Carretes de pesca', lineas: '  Sedales  ' },
-      subs: { anzuelos: [{ id: '', name: 'Anzuelos Circle!' }, { id: 'x', name: '' }] },
+      subs: {
+        anzuelos: [
+          { id: '', name: 'Anzuelos Circle!' },
+          { id: 'x', name: '' },
+        ],
+      },
     })
     expect(clean.names.carretes).toBeUndefined() // equal to default -> dropped
     expect(clean.names.lineas).toBe('Sedales')
@@ -42,9 +52,20 @@ describe('taxonomy store', () => {
 
 describe('multi-category filtering', () => {
   const p = withProductDefaults({
-    id: 'x', sku: 'x', title: 'Bolsa para carretes', description: 'funda',
-    imageUrl: 'i', price: 10, currency: 'EUR', affiliateUrl: 'a', category: 'fishing',
-    typeFishing: 'equipo', categories: ['equipo', 'carretes'], rating: 4, reviews: 1, inStock: true,
+    id: 'x',
+    sku: 'x',
+    title: 'Bolsa para carretes',
+    description: 'funda',
+    imageUrl: 'i',
+    price: 10,
+    currency: 'EUR',
+    affiliateUrl: 'a',
+    category: 'fishing',
+    typeFishing: 'equipo',
+    categories: ['equipo', 'carretes'],
+    rating: 4,
+    reviews: 1,
+    inStock: true,
   })
 
   it('shows a product in every one of its categories', () => {

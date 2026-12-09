@@ -12,7 +12,13 @@ export type TipoGlifo = 'tienda' | 'cuando' | 'donde' | 'salir'
 const MAREA = 'M4 30C9.5 30 10.5 18 16 18S22.5 34 28 34S38.5 22 44 22'
 
 export default function Glifo({ tipo, className = '' }: { tipo: TipoGlifo; className?: string }) {
-  const trazo = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  const trazo = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.9,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  }
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden="true" focusable="false">
       {tipo === 'tienda' && (
@@ -20,7 +26,10 @@ export default function Glifo({ tipo, className = '' }: { tipo: TipoGlifo; class
         <g className="glifo-balanceo">
           <path d="M24 4v8" {...trazo} />
           <circle cx="24" cy="14" r="2" {...trazo} />
-          <path d="M24 16c4.6 1.8 6.2 7.6 5 13.4-.9 4.4-3 7.6-5 8.6-2-1-4.1-4.2-5-8.6-1.2-5.8.4-11.6 5-13.4Z" {...trazo} />
+          <path
+            d="M24 16c4.6 1.8 6.2 7.6 5 13.4-.9 4.4-3 7.6-5 8.6-2-1-4.1-4.2-5-8.6-1.2-5.8.4-11.6 5-13.4Z"
+            {...trazo}
+          />
           <circle cx="24" cy="22.5" r="1.3" fill="var(--color-signal)" stroke="none" />
           <path d="M24 38v4M24 42c0 2-2.8 2.6-3.6.6M24 42c0 2 2.8 2.6 3.6.6" {...trazo} />
         </g>

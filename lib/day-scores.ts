@@ -186,7 +186,9 @@ export async function getDayBoard(dateISO?: string | null, modalityId?: string |
       fetchBulk(
         `https://api.open-meteo.com/v1/forecast?latitude=${c.map((s) => s.lat.toFixed(3)).join(',')}&longitude=${c
           .map((s) => s.lon.toFixed(3))
-          .join(',')}&daily=wind_speed_10m_max,wind_gusts_10m_max,precipitation_probability_max&forecast_days=7&timezone=Europe%2FMadrid&wind_speed_unit=kmh`,
+          .join(
+            ',',
+          )}&daily=wind_speed_10m_max,wind_gusts_10m_max,precipitation_probability_max&forecast_days=7&timezone=Europe%2FMadrid&wind_speed_unit=kmh`,
       ),
     ),
   )
@@ -240,8 +242,30 @@ export async function getDayBoard(dateISO?: string | null, modalityId?: string |
     const precipProb = at(daily, 'precipitation_probability_max')
     const waveMax = s.type === 'mar' ? at(marineBySlug.get(s.slug)?.daily, 'wave_height_max') : null
     const waveUnknown = s.type === 'mar' && waveMax == null
-    const { score, navegabilidad } = slimScore(modality, s.type === 'mar', solunarRating, windMax, gustMax, waveMax, precipProb)
-    return { slug: s.slug, name: s.name, region: s.region, type: s.type, lat: s.lat, lon: s.lon, score, windMax, gustMax, waveMax, precipProb, waveUnknown, navegabilidad }
+    const { score, navegabilidad } = slimScore(
+      modality,
+      s.type === 'mar',
+      solunarRating,
+      windMax,
+      gustMax,
+      waveMax,
+      precipProb,
+    )
+    return {
+      slug: s.slug,
+      name: s.name,
+      region: s.region,
+      type: s.type,
+      lat: s.lat,
+      lon: s.lon,
+      score,
+      windMax,
+      gustMax,
+      waveMax,
+      precipProb,
+      waveUnknown,
+      navegabilidad,
+    }
   })
 
   return { available: true, dateISO: date, days, modality, solunarRating, marineAvailable, spots, fetchedAt }

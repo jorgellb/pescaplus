@@ -27,7 +27,8 @@ export async function POST(request: NextRequest) {
   if (!user) return NextResponse.json({ success: false, error: 'Inicia sesión.' }, { status: 401 })
   const parsed = schema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ success: false, error: 'Datos no válidos.' }, { status: 400 })
-  if (!getSpot(parsed.data.spotSlug)) return NextResponse.json({ success: false, error: 'Zona no válida.' }, { status: 400 })
+  if (!getSpot(parsed.data.spotSlug))
+    return NextResponse.json({ success: false, error: 'Zona no válida.' }, { status: 400 })
   try {
     const note = await saveSpotNote(user.id, parsed.data.spotSlug, parsed.data.text)
     return NextResponse.json({ success: true, text: note.text })

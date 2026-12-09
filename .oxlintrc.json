@@ -1,12 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "react",
-    "nextjs",
-    "import",
-    "jsx-a11y",
-    "typescript"
-  ],
+  "plugins": ["react", "nextjs", "import", "jsx-a11y", "typescript"],
   "categories": {
     "correctness": "warn"
   },
@@ -15,15 +9,7 @@
     "browser": true,
     "node": true
   },
-  "ignorePatterns": [
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-    "android/**",
-    "ios/**",
-    "public/maplibre/**"
-  ],
+  "ignorePatterns": [".next/**", "out/**", "build/**", "next-env.d.ts", "android/**", "ios/**", "public/maplibre/**"],
   "rules": {
     "react/display-name": "error",
     "react/jsx-key": "error",
@@ -46,12 +32,8 @@
     "jsx-a11y/alt-text": [
       "warn",
       {
-        "elements": [
-          "img"
-        ],
-        "img": [
-          "Image"
-        ]
+        "elements": ["img"],
+        "img": ["Image"]
       }
     ],
     "jsx-a11y/aria-props": "warn",

@@ -142,7 +142,7 @@ export const ACTION_SHOTS: Record<string, ActionShot[]> = {
           {
             t: 'El anzuelo por el lateral del caparazón',
             d: 'Entra por un costado y sale por arriba, dejando las patas libres para que sigan moviéndose. Pinchado por el centro se queda muerto, y un cangrejo quieto en la arena no llama la atención de nada.',
-            },
+          },
           {
             t: 'Si está blando, hilo elástico',
             d: 'Un cangrejo en muda es el mejor cebo que hay y también el que peor aguanta el lanzado: sin unas vueltas de hilo elástico llega al agua hecho pedazos y te has gastado el bueno para nada.',

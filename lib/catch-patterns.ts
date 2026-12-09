@@ -57,9 +57,7 @@ export interface PatronEspecie {
 function rango(valores: number[]): Rango | null {
   const v = valores.filter((x) => Number.isFinite(x)).sort((a, b) => a - b)
   if (v.length < MIN_MUESTRAS) return null
-  const mediana = v.length % 2
-    ? v[(v.length - 1) / 2]
-    : (v[v.length / 2 - 1] + v[v.length / 2]) / 2
+  const mediana = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2
   return {
     min: Math.round(v[0] * 10) / 10,
     max: Math.round(v[v.length - 1] * 10) / 10,
@@ -96,16 +94,16 @@ export function patronDe(speciesId: string, capturas: CatchWithContext[]): Patro
   if (sinPuntoExacto > 0) {
     // El centro de una zona y el sitio exacto pueden tener fondos distintos: el
     // sustrato cambia de roca a arena en cien metros.
-    avisos.push(`${sinPuntoExacto} de ${mias.length} se apuntaron sin marcar el punto exacto: su fondo es el del centro de la zona.`)
+    avisos.push(
+      `${sinPuntoExacto} de ${mias.length} se apuntaron sin marcar el punto exacto: su fondo es el del centro de la zona.`,
+    )
   }
   const sinHora = mias.filter((c) => c.context.faltan?.includes('hora de la captura')).length
   if (sinHora > 0) avisos.push(`${sinHora} sin hora: no cuentan para la franja del día.`)
 
   const conHora = mias.filter((c) => !c.context.faltan?.includes('hora de la captura'))
   const franja = masRepetido(conHora.map((c) => franjaDe(c.context.t)))
-  const fondo = masRepetido(
-    mias.map((c) => c.context.fondo?.sustrato).filter((x): x is string => !!x),
-  )
+  const fondo = masRepetido(mias.map((c) => c.context.fondo?.sustrato).filter((x): x is string => !!x))
 
   return {
     speciesId,

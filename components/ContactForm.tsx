@@ -58,26 +58,69 @@ export default function ContactForm() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label htmlFor="name" className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">Nombre</label>
-          <input id="name" name="name" required minLength={2} maxLength={120} placeholder="Tu nombre" className={inputCls} />
+          <label htmlFor="name" className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">
+            Nombre
+          </label>
+          <input
+            id="name"
+            name="name"
+            required
+            minLength={2}
+            maxLength={120}
+            placeholder="Tu nombre"
+            className={inputCls}
+          />
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="email" className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">Email</label>
-          <input id="email" name="email" type="email" required maxLength={160} placeholder="tucorreo@ejemplo.com" className={inputCls} />
+          <label htmlFor="email" className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            maxLength={160}
+            placeholder="tucorreo@ejemplo.com"
+            className={inputCls}
+          />
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="subject" className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">Asunto</label>
-        <input id="subject" name="subject" maxLength={160} placeholder="¿En qué podemos ayudarte?" className={inputCls} />
+        <label htmlFor="subject" className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">
+          Asunto
+        </label>
+        <input
+          id="subject"
+          name="subject"
+          maxLength={160}
+          placeholder="¿En qué podemos ayudarte?"
+          className={inputCls}
+        />
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="message" className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">Mensaje</label>
-        <textarea id="message" name="message" required minLength={5} maxLength={4000} rows={6} placeholder="Cuéntanos tu consulta…" className={`${inputCls} resize-y`} />
+        <label htmlFor="message" className="font-mono text-[11px] font-bold uppercase tracking-widest text-ink/60">
+          Mensaje
+        </label>
+        <textarea
+          id="message"
+          name="message"
+          required
+          minLength={5}
+          maxLength={4000}
+          rows={6}
+          placeholder="Cuéntanos tu consulta…"
+          className={`${inputCls} resize-y`}
+        />
       </div>
 
-      {status === 'error' && <p className="text-sm text-red-700" role="alert">{error}</p>}
+      {status === 'error' && (
+        <p className="text-sm text-red-700" role="alert">
+          {error}
+        </p>
+      )}
 
       <div className="flex items-center gap-3">
         <button

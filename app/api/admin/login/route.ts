@@ -23,10 +23,14 @@ export async function POST(request: NextRequest) {
   // Sin esto, desplegar sin definir las variables daría "contraseña incorrecta"
   // con la contraseña correcta, y a ver quién lo adivina.
   if (insecureDefaultsInProduction()) {
-    return NextResponse.json({
-      success: false,
-      error: 'El panel está bloqueado: faltan ADMIN_PASSWORD y/o ADMIN_SESSION_SECRET en producción. Defínelas y vuelve a desplegar.',
-    }, { status: 503 })
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          'El panel está bloqueado: faltan ADMIN_PASSWORD y/o ADMIN_SESSION_SECRET en producción. Defínelas y vuelve a desplegar.',
+      },
+      { status: 503 },
+    )
   }
 
   if (!verifyPassword(parsed.data.password)) {

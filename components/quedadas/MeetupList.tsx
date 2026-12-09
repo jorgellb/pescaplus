@@ -34,7 +34,11 @@ const LOC_KEY = 'pescaplus-last-loc'
 function ModLabel({ id }: { id: string }) {
   const m = MOD.find((x) => x.id === id)
   if (!m) return <>{id}</>
-  return <>{m.icon && <Icon name={m.icon} className="w-3 h-3 inline -mt-0.5" strokeWidth={2} />} {m.text}</>
+  return (
+    <>
+      {m.icon && <Icon name={m.icon} className="w-3 h-3 inline -mt-0.5" strokeWidth={2} />} {m.text}
+    </>
+  )
 }
 
 function haversineKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
@@ -84,9 +88,7 @@ export default function MeetupList({ meetups }: { meetups: MeetupCard[] }) {
   const shown = useMemo(() => {
     let list = meetups.filter((m) => modality === 'todas' || m.modality === modality)
     if (pos) {
-      list = list
-        .map((m) => ({ ...m, km: haversineKm(pos, m) }))
-        .sort((a, b) => a.km - b.km)
+      list = list.map((m) => ({ ...m, km: haversineKm(pos, m) })).sort((a, b) => a.km - b.km)
     }
     return list as (MeetupCard & { km?: number })[]
   }, [meetups, modality, pos])
@@ -99,10 +101,13 @@ export default function MeetupList({ meetups }: { meetups: MeetupCard[] }) {
             key={m.id}
             onClick={() => setModality(m.id)}
             className={`px-3.5 py-2 rounded-xl border text-sm font-semibold transition-colors ${
-              modality === m.id ? 'bg-accent text-paper border-accent' : 'bg-paper text-ink/70 border-ink/10 hover:border-accent hover:text-accent'
+              modality === m.id
+                ? 'bg-accent text-paper border-accent'
+                : 'bg-paper text-ink/70 border-ink/10 hover:border-accent hover:text-accent'
             }`}
           >
-            {m.icon && <Icon name={m.icon} className="w-3.5 h-3.5 inline -mt-0.5 mr-1" strokeWidth={2} />}{m.text}
+            {m.icon && <Icon name={m.icon} className="w-3.5 h-3.5 inline -mt-0.5 mr-1" strokeWidth={2} />}
+            {m.text}
           </button>
         ))}
         <button
@@ -111,24 +116,39 @@ export default function MeetupList({ meetups }: { meetups: MeetupCard[] }) {
           className="px-3.5 py-2 rounded-xl border text-sm font-semibold bg-paper text-ink/70 border-ink/10 hover:border-accent hover:text-accent disabled:opacity-60 transition-colors inline-flex items-center gap-1"
         >
           <Icon name="pin" className="w-3.5 h-3.5" strokeWidth={2} />
-          {locating ? 'Localizando…' : pos ? <>Cerca de mí <Icon name="checkCircle" className="w-3 h-3 inline -mt-0.5 text-accent" strokeWidth={2.2} /></> : 'Cerca de mí'}
+          {locating ? (
+            'Localizando…'
+          ) : pos ? (
+            <>
+              Cerca de mí <Icon name="checkCircle" className="w-3 h-3 inline -mt-0.5 text-accent" strokeWidth={2.2} />
+            </>
+          ) : (
+            'Cerca de mí'
+          )}
         </button>
       </div>
 
       {shown.length === 0 ? (
-        <p className="text-sm text-ink/60 border border-ink/[0.07] rounded-2xl p-5 bg-paper">No hay quedadas con este filtro.</p>
+        <p className="text-sm text-ink/60 border border-ink/[0.07] rounded-2xl p-5 bg-paper">
+          No hay quedadas con este filtro.
+        </p>
       ) : (
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {shown.map((m) => {
             const full = m.placesTaken >= m.maxPlaces
             return (
               <li key={m.id}>
-                <Link href={`/quedadas/${m.id}`} className="block border border-ink/[0.07] rounded-2xl bg-paper p-4 hover:border-accent transition-colors h-full">
+                <Link
+                  href={`/quedadas/${m.id}`}
+                  className="block border border-ink/[0.07] rounded-2xl bg-paper p-4 hover:border-accent transition-colors h-full"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent">
                       <ModLabel id={m.modality} /> · <span className="capitalize">{m.dayLabel}</span> · {m.timeStart}
                     </span>
-                    <span className={`font-mono text-[10px] font-bold uppercase tracking-widest ${m.status === 'confirmed' ? 'text-accent' : 'text-ink/60'}`}>
+                    <span
+                      className={`font-mono text-[10px] font-bold uppercase tracking-widest ${m.status === 'confirmed' ? 'text-accent' : 'text-ink/60'}`}
+                    >
                       {m.kind === 'llamada'
                         ? m.status === 'confirmed'
                           ? '¡Grupo formado!'

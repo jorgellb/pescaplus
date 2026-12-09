@@ -12,7 +12,9 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ success: false, error: 'Datos no válidos.' }, { status: 400 })
   try {
     const ok = await leaveMeetupByUser(parsed.data.rsvpId, user.id)
-    return ok ? NextResponse.json({ success: true }) : NextResponse.json({ success: false, error: 'No se encontró tu inscripción.' }, { status: 404 })
+    return ok
+      ? NextResponse.json({ success: true })
+      : NextResponse.json({ success: false, error: 'No se encontró tu inscripción.' }, { status: 404 })
   } catch (error) {
     return NextResponse.json({ success: false, error: (error as Error).message }, { status: 500 })
   }

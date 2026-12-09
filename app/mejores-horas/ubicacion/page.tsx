@@ -37,5 +37,13 @@ export default async function UbicacionPage({ searchParams }: SP) {
     return `/mejores-horas/ubicacion?${q.toString()}`
   }
 
-  return <SpotDashboard spot={spot} especie={especie ?? null} modo={modo ?? null} buildHref={buildHref} subtitle={`Cerca de ${near.name}`} />
+  return (
+    <SpotDashboard
+      spot={spot}
+      especie={especie ?? null}
+      modo={modo ?? null}
+      buildHref={buildHref}
+      subtitle={`Cerca de ${near.name}`}
+    />
+  )
 }

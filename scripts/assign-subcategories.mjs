@@ -124,7 +124,11 @@ const OVERRIDES = [
   ['Soporte Inflable para', 'equipo', 'accesorios'],
 ]
 
-const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+const norm = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
 
 function assign(p) {
   const cfg = RULES[p.typeFishing]
@@ -144,7 +148,10 @@ const arr = JSON.parse(src.slice(start, end + 1))
 for (const p of arr) {
   p.subcategory = assign(p)
   const ov = OVERRIDES.find(([needle]) => p.title.includes(needle))
-  if (ov) { p.typeFishing = ov[1]; p.subcategory = ov[2] }
+  if (ov) {
+    p.typeFishing = ov[1]
+    p.subcategory = ov[2]
+  }
 }
 
 const dist = {}
@@ -168,7 +175,8 @@ writeFileSync(OUT, prefix + JSON.stringify(reordered, null, 2) + suffix)
 console.log('=== Distribución categoría → subcategoría ===')
 for (const [cat, subs] of Object.entries(dist).sort()) {
   console.log(`\n${cat}:`)
-  for (const [sub, n] of Object.entries(subs).sort((a, b) => b[1] - a[1])) console.log(`   ${String(n).padStart(2)} ${sub}`)
+  for (const [sub, n] of Object.entries(subs).sort((a, b) => b[1] - a[1]))
+    console.log(`   ${String(n).padStart(2)} ${sub}`)
 }
 console.log('\n=== Asignación por producto ===')
 for (const p of reordered) console.log(`[${p.typeFishing}/${p.subcategory}] ${p.title.slice(0, 62)}`)
