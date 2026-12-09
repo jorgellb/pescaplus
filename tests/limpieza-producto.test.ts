@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { corregirTexto, limpiarDescripcion, medidasQueNoEstan } from '@/lib/limpieza-producto'
+import { corregirTexto, datosInventados, limpiarDescripcion, medidasQueNoEstan } from '@/lib/limpieza-producto'
 
 // Ejemplos reales de las fichas publicadas el 2026-12-09.
 describe('corregirTexto', () => {
@@ -124,5 +124,29 @@ describe('medidasQueNoEstan', () => {
 
   it('no mira números sin unidad', () => {
     expect(medidasQueNoEstan('Pack de 200 anzuelos del número 6', 'Anzuelos carpa')).toEqual([])
+  })
+})
+
+describe('datosInventados', () => {
+  it('cantidades de pack y tallas de anzuelo que la fuente no da', () => {
+    expect(
+      datosInventados(
+        'Anzuelos con soporte para cebo. Pack de 6 unidades talla 6/0.',
+        'Anzuelos con soporte para cebo',
+      ),
+    ).toEqual(['6 unidades', '6/0'])
+    expect(datosInventados('Pack de 50 uds del 6/0', 'Anzuelos circulares 6/0 50PCS')).toEqual([])
+  })
+
+  it('materiales que la fuente no dice', () => {
+    expect(datosInventados('Anzuelo de acero inoxidable con ojal', 'Anzuelos de carpa con ojal')).toEqual([
+      'inoxidable',
+    ])
+    expect(datosInventados('Anzuelo de acero inoxidable', 'Anzuelos stainless steel')).toEqual([])
+    expect(datosInventados('Caña de fibra de carbono', 'Caña de pescar carbon telescópica')).toEqual([])
+  })
+
+  it('incluye las medidas', () => {
+    expect(datosInventados('Líder de 0,35 mm', 'Líder de fluorocarbono')).toEqual(['0,35 mm'])
   })
 })

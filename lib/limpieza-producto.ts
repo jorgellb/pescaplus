@@ -163,3 +163,38 @@ function enBase(n: number, unidad: string): string {
               : [u, 1]
   return `${dimension}:${Math.round(n * Number(factor) * 1000) / 1000}`
 }
+
+const CANTIDAD = /(\d+)\s*(unidades|uds?|piezas|pzs|pcs)\b/gi
+const TALLA_ANZUELO = /\b\d{1,2}\/0\b/g
+/** Cada material, con la forma en que lo pueden dar los títulos de origen (a veces en inglés). */
+const MATERIALES: [string, RegExp][] = [
+  ['inoxidable', /inoxidable|stainless/i],
+  ['carbono', /carbono|carbon\b/i],
+  ['titanio', /titanio|titanium/i],
+  ['tungsteno', /tungsteno|tungsten/i],
+  ['aluminio', /aluminio|alumin(?:i)?um/i],
+  ['grafito', /grafito|graphite/i],
+  ['latón', /lat[oó]n|brass/i],
+  ['kevlar', /kevlar/i],
+  ['cerámica', /cer[aá]mic|ceramic/i],
+  ['corcho', /corcho|\bcork/i],
+]
+
+/**
+ * Todo dato comprobable de `texto` que `fuente` no respalda: medidas, unidades
+ * del pack, tallas de anzuelo («6/0») y materiales. Medido el 2026-12-09 en
+ * 181 fichas reescritas: 45 afirmaban algo así sin base, sobre todo «acero
+ * inoxidable» en anzuelos (que suelen ser de acero al carbono) y packs de
+ * «5 unidades» o «10 unidades» que el título no dice.
+ */
+export function datosInventados(texto: string, fuente: string): string[] {
+  const inventados = medidasQueNoEstan(texto, fuente)
+  const enteros = new Set(fuente.match(/\d+/g) ?? [])
+  const anadir = (dato: string) => {
+    if (!inventados.includes(dato)) inventados.push(dato)
+  }
+  for (const m of texto.matchAll(CANTIDAD)) if (!enteros.has(m[1])) anadir(`${m[1]} ${m[2]}`)
+  for (const [talla] of texto.matchAll(TALLA_ANZUELO)) if (!fuente.includes(talla)) anadir(talla)
+  for (const [nombre, re] of MATERIALES) if (re.test(texto) && !re.test(fuente)) anadir(nombre)
+  return inventados
+}

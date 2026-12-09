@@ -167,7 +167,7 @@ describe('polishProductSeo', () => {
   })
 
   it('un título que empieza por número no es «todo en minúsculas»', async () => {
-    responderCon({ ...buena, title: '50 anzuelos de acero al carbono con ojal para carpa' })
+    responderCon({ ...buena, title: '3000 spinning: carrete con relación 5,2:1 y freno de 10 kg' })
     const r = await pulir(await cargar())
     expect(r.generatedBy).toBe('ai')
     expect(peticiones).toHaveLength(1)
@@ -186,6 +186,14 @@ describe('polishProductSeo', () => {
     expect(r.generatedBy).toBe('ai')
     expect(peticiones).toHaveLength(2)
     expect(peticiones[1].body.messages?.at(-1)?.content).toMatch(/0,35 mm/)
+  })
+
+  it('rechaza un material que no dice la ficha', async () => {
+    const inventa = { ...buena, description: `${buena.description} Fabricado en acero inoxidable.` }
+    responderCon(inventa, buena)
+    const r = await pulir(await cargar())
+    expect(r.generatedBy).toBe('ai')
+    expect(peticiones[1].body.messages?.at(-1)?.content).toMatch(/inoxidable/)
   })
 
   it('rechaza las frases hechas de catálogo', async () => {

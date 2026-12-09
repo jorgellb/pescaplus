@@ -3,7 +3,7 @@ import type { ProductInput } from '@/lib/products-store'
 import { fishingLabel, getFishingType, FISHING_TYPES, SUBCATEGORIES } from '@/lib/fishing'
 import { recortarPorPalabras } from '@/lib/seo-producto'
 import { guiaDeEleccion, medidasDelProducto, textoPlanoDeConsejo } from '@/lib/ficha-tecnica'
-import { limpiarDescripcion, medidasQueNoEstan } from '@/lib/limpieza-producto'
+import { datosInventados, limpiarDescripcion } from '@/lib/limpieza-producto'
 import { deducirSubcategoria } from '@/lib/subcategoria-auto'
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY
@@ -1088,7 +1088,7 @@ const SEO_PLACEHOLDER = /texto ancla|texto-ancla|\[nombre\]|\bstring\b|p\. ?ej\.
  * Google, el mismo texto con otro nombre de producto es plantilla.
  */
 const SEO_FORMULAS =
-  /siguiente nivel|calidad[- ]precio (?:inigualable|imbatible|insuperable)|experiencia de pesca (?:única|inolvidable)|no te lo pierdas|todo tipo de pesca|ideal para (?:la |los |las )?\**(?:minuter[ií]a|herramientas|equipo de pesca|electr[oó]nica)\b/i
+  /siguiente nivel|calidad[- ]precio (?:inigualable|imbatible|insuperable)|experiencia de pesca (?:única|inolvidable)|no te lo pierdas|todo tipo de pesca|\bdescubre (?:su|sus|el|la|los|las|est[ea]s?|nuestr)|ideal para (?:la |los |las )?\**(?:minuter[ií]a|herramientas|equipo de pesca|electr[oó]nica)\b/i
 const SEO_ARRANQUE = /^\W*(?:descubre|presentamos|te presentamos|si buscas|¿buscas)\b/i
 
 /**
@@ -1116,9 +1116,9 @@ function seoProblems(
   const malos: string[] = []
   const todo = `${p.title} ${p.seoTitle} ${p.description} ${p.seoDescription}`
 
-  const inventadas = fuente ? medidasQueNoEstan(todo, fuente) : []
+  const inventadas = fuente ? datosInventados(todo, fuente) : []
   if (inventadas.length)
-    malos.push(`medidas que la ficha no dice (${inventadas.join(', ')}): quítalas, no inventes datos`)
+    malos.push(`datos que la ficha no dice (${inventadas.join(', ')}): quítalos, no inventes datos`)
 
   if (SEO_BANNED.test(todo)) malos.push('vocabulario impropio (caza/inglés)')
   if (SEO_PLACEHOLDER.test(todo)) malos.push('ha copiado un marcador del prompt')
@@ -1249,7 +1249,7 @@ ${SPANISH_RULE}
 
 TAREAS:
 1. "title" (40-65 caracteres): quita marcas de vendedor de marketplace (DEUKIO, Sougayilang, Zukibo, Lixada, Noeby, DNDYUJU, Rooblinos, SEASIR, JOSBY, Proberos, Hirisi, Anatono…) y códigos raros, pero CONSERVA los datos que el comprador busca: medida, material, ratio, capacidad, uso (la longitud, el material, la relación de recogida, la capacidad o el uso, tal como los diga el título), y lo que distingue a ESTE producto de otros parecidos: tipo concreto, modelo y formato (unidades, gramajes). Un título genérico como "Carrete de pesca giratorio" vale para cien productos y no posiciona ninguno; las marcas de pesca reconocidas (Shimano, Daiwa, Penn, Rapala, KastKing…) se conservan. MAYÚSCULAS A LA ESPAÑOLA: solo la primera palabra y los nombres propios. Se escribe "Caña telescópica de fibra de carbono", NO "Caña Telescópica De Fibra De Carbono" (eso es el estilo inglés y en castellano está mal).
-2. "description" (3-5 frases, mínimo 200 caracteres): qué es exactamente (con las medidas de arriba), en qué pesca y para qué especies se usa. NO des consejos de elección (qué número, talla, grosor, peso o longitud elegir): la ficha los explica aparte en «Cómo elegirlo», y aquí solo se equivocan. No remitas a tablas, guías ni secciones. No afirmes formas, materiales, montajes ni prestaciones que el título no diga. Cada frase tiene que decir algo concreto de ESTE producto o de su uso: si una frase valdría igual para cualquier otro producto, sóbrala. Empieza por lo que es el producto, NUNCA por "Descubre", "Presentamos" o "Si buscas". PROHIBIDAS las frases hechas de catálogo: "mejora tus jornadas", "lleva tu pesca al siguiente nivel", "relación calidad-precio inigualable", "ideal para todo tipo de pesca", "no te lo pierdas". La categoría no es un uso: no escribas "ideal para la minutería"; di en qué montaje o pesca se usa. Marca 2-3 conceptos clave con **negrita**. Sin enlaces: la página ya enlaza a su categoría, a las especies y a los nudos.
+2. "description" (3-5 frases, mínimo 200 caracteres): qué es exactamente (con las medidas de arriba), en qué pesca y para qué especies se usa. NO des consejos de elección (qué número, talla, grosor, peso o longitud elegir): la ficha los explica aparte en «Cómo elegirlo», y aquí solo se equivocan. No remitas a tablas, guías ni secciones. No afirmes formas, materiales, montajes ni prestaciones que el título no diga. Cada frase tiene que decir algo concreto de ESTE producto o de su uso: si una frase valdría igual para cualquier otro producto, sóbrala. Empieza por lo que es el producto, NUNCA por "Descubre", "Presentamos" o "Si buscas". PROHIBIDAS las frases hechas de catálogo: "mejora tus jornadas", "lleva tu pesca al siguiente nivel", "relación calidad-precio inigualable", "ideal para todo tipo de pesca", "no te lo pierdas". La categoría no es un uso: no escribas "ideal para la minutería"; di en qué montaje o pesca se usa. No abras frases con «Ideal para» ni «Perfecto para»: di directamente en qué pesca y con qué especies se usa. Marca 2-3 conceptos clave con **negrita**. Sin enlaces: la página ya enlaza a su categoría, a las especies y a los nudos.
 3. "seoTitle" (50-60 caracteres, APROVÉCHALOS): la palabra clave principal al principio y " | PescaPlus" al final si cabe. Un meta título de 20 caracteres desperdicia el espacio donde caben las palabras que la gente busca. Escríbelo como una frase con sentido, no encadenando palabras clave con barras.
 4. "seoDescription" (entre 140 y 160 caracteres, NUNCA más de 160): qué es y para qué pesca sirve, con una medida si la hay, y termina invitando a ver la ficha o compararlo, sin fórmulas vacías. Cuenta los caracteres y termina la frase — si te pasas de 160 se corta a media palabra en Google.${imageCount > 0 ? `\n5. "imageAlts": EXACTAMENTE ${imageCount} textos alternativos DISTINTOS entre sí, de 6 a 14 palabras, describiendo el producto y su uso; sin "imagen de", sin marcas de vendedor y sin comillas.` : ''}
 
@@ -1257,7 +1257,8 @@ ${BRAND_RULE}${
     input.soloTitulo
       ? `
 SOLO SABES LO QUE DICE EL TÍTULO: no añadas materiales, medidas, pesos, capacidades, compatibilidades ni prestaciones que no aparezcan en él. Si un dato no está, no lo digas: explica para qué sirve este tipo de producto y en qué pesca se usa. En los textos alternativos describe solo lo que el título deja claro.`
-      : ''
+      : `
+SOLO SABES LO QUE DICEN EL TÍTULO Y LA DESCRIPCIÓN ACTUAL: no añadas materiales (nada de «acero inoxidable» si no lo pone), unidades del pack, tallas ni medidas que no estén ahí. Lo que no conste, no lo digas.`
   }
 Devuelve SOLO JSON válido: {"title": string, "seoTitle": string, "description": string, "seoDescription": string${imageCount > 0 ? ', "imageAlts": string[]' : ''}}`
 
