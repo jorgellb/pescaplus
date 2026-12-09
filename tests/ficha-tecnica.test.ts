@@ -186,6 +186,83 @@ describe('guiaDeEleccion', () => {
     expect(texto).not.toContain('grapa')
   })
 
+  // Las 64 fichas que el 2026-12-09 salían sin «Cómo elegirlo»: títulos reales.
+  it('los accesorios de orilla, barco y kayak tienen guía por lo que son', () => {
+    const casos: [string, string, string, string][] = [
+      ['Red de aterrizaje ultraligera TAIYU malla silicona aleación aluminio', 'equipo', 'accesorios', 'sacadera'],
+      ['Red de pesca flotante cesta tejida gruesa para peces y camarones cubo', 'equipo', 'accesorios', 'vivos'],
+      [
+        'Soporte para caña de pescar barco WEIHE plástico tres piezas marina',
+        'embarcaciones',
+        'accesorios',
+        'empotrados',
+      ],
+      ['Soporte Inflable para Cáñas PVC Plegable Botes Kayaks', 'equipo', 'accesorios', 'empotrados'],
+      ['Soporte ajustable para cañas de pescar 360° plegable aluminio orilla', 'equipo', 'accesorios', 'orilla'],
+      [
+        'Soporte para cañas de pescar pared techo juego 2 unidades capacidad 5',
+        'embarcaciones',
+        'accesorios',
+        'guardar',
+      ],
+      ['Ancla plegable metálica resistente a la corrosión para kayak', 'embarcaciones', 'accesorios', 'cabo'],
+      ['Calcetín de deriva Goture 19/24/42 pulgadas ancla marina con cuerda', 'embarcaciones', 'accesorios', 'frena'],
+      ['Adaptador de riel deslizante para kayak base montaje GPS sonda pesca', 'embarcaciones', 'accesorios', 'riel'],
+      ['Correa elástica para remo kayak ajustable con gancho seguridad cordón', 'embarcaciones', 'accesorios', 'remo'],
+      ['Faro LED COB con clip y batería recargable USB para pesca nocturna', 'electronica', 'accesorios', 'noche'],
+      [
+        'Bombillas LED Recargables USB para Pesca y Camping: Luces Nitidas para la Noche',
+        'equipo',
+        'accesorios',
+        'noche',
+      ],
+      ['Juego 5 luces LED punta caña pescar alerta picada resistente agua', 'electronica', 'accesorios', 'puntera'],
+      ['Plomos anti-enredos con esmerillón 3,5g-20g para Carolina Rig y Drop', 'plomos', 'especiales', 'carolina'],
+      ['Plomos de pesca MUUNN 5 piezas lágrima 1.3-10.5g para lubina y agua', 'plomos', 'especiales', 'drop shot'],
+      ['Plomos de Pesca Trolling Acción Rápida Esmerillón Doble', 'plomos', 'especiales', 'curricán'],
+      ['Plomo de peso ajustado con barril giratorio para lubina y bagre', 'plomos', 'especiales', 'retuerce'],
+    ]
+    for (const [title, cat, sub, palabra] of casos) {
+      const texto = guiaDeEleccion(p(title, cat, sub))
+        .map(textoPlanoDeConsejo)
+        .join(' ')
+      expect(texto.toLowerCase(), title).toContain(palabra)
+    }
+  })
+
+  it('la sacadera no recibe el consejo del vivero, ni el ancla el de la deriva', () => {
+    const texto = (title: string, cat: string) =>
+      guiaDeEleccion(p(title, cat, 'accesorios'))
+        .map(textoPlanoDeConsejo)
+        .join(' ')
+    expect(texto('Red de pesca de aterrizaje retráctil 190cm-55cm con mango telescópico', 'equipo')).not.toMatch(
+      /vivos/,
+    )
+    expect(texto('Ancla plegable con cuerda para bote pequeño y canoa', 'embarcaciones')).not.toMatch(/deriva/)
+    expect(texto('Soporte de montaje para cámara kayak con base de succión para acción', 'embarcaciones')).not.toMatch(
+      /riel/,
+    )
+  })
+
+  it('una palabra suelta no basta: el toldo «con anclaje» no es un ancla, el pasacables no va en el riel', () => {
+    const texto = (title: string) =>
+      guiaDeEleccion(p(title, 'embarcaciones', 'accesorios'))
+        .map(textoPlanoDeConsejo)
+        .join(' ')
+    expect(texto('Toldo parasol Kayak impermeable 210T poliéster anclaje remolque barco')).not.toMatch(/ancla|cabo/)
+    const pasacables = texto('Juego pasacables kayak instalación sonda motor iluminación accesorios')
+    expect(pasacables).not.toMatch(/riel/)
+    expect(pasacables).toMatch(/agua/)
+  })
+
+  it('lo que no se sabe explicar se queda sin guía', () => {
+    expect(
+      guiaDeEleccion(
+        p('Escalera de barco plegable acero inoxidable 3 escalones tijera', 'embarcaciones', 'accesorios'),
+      ),
+    ).toEqual([])
+  })
+
   it('no nombra la tienda de origen ni la IA', () => {
     const muestras = [
       p('Carrete spinning 3000 5.2:1', 'carretes', 'spinning'),

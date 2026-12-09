@@ -502,7 +502,19 @@ function consejosDePlomo(gramos: number[], sub: string, t: string): Consejo[] {
       ],
     })
   }
-  if (/drop ?shot/.test(t)) {
+  if (/carolina/.test(t)) {
+    consejos.push({
+      titulo: 'Montaje carolina',
+      texto: [
+        'En el carolina rig el plomo corre por la línea madre hasta un emerillón, y del emerillón sale un bajo largo con el vinilo: el plomo rastrea el fondo y el vinilo nada suelto detrás, más despacio. Para ',
+        esp('black-bass', 'black bass'),
+        ' en embalse y ',
+        esp('lubina', 'lubina'),
+        ' en fondos de arena.',
+      ],
+    })
+  }
+  if (/drop ?shot|\bdrop\b|lagrima|teardrop/.test(t)) {
     consejos.push({
       titulo: 'Cómo se usa',
       texto: [
@@ -512,6 +524,26 @@ function consejosDePlomo(gramos: number[], sub: string, t: string): Consejo[] {
         esp('lucioperca', 'lucioperca'),
         '.',
       ],
+    })
+  }
+  if (/trolling|curric/.test(t)) {
+    consejos.push({
+      titulo: 'Al curricán',
+      texto: [
+        'En curricán el plomo va entre la línea madre y el bajo para que el señuelo nade más hondo sin cambiarlo. Más peso, más hondo; más velocidad del barco, menos. Para ',
+        esp('bonito', 'bonito'),
+        ', ',
+        esp('llampuga', 'llampuga'),
+        ' o ',
+        esp('lubina', 'lubina'),
+        ' al curricán costero.',
+      ],
+    })
+  }
+  if (/esmerill|emerill|giratori|swivel|barril/.test(t)) {
+    consejos.push({
+      titulo: 'Con emerillón',
+      texto: ['Con el emerillón incorporado, la línea no se retuerce aunque el cebo o el señuelo giren al recoger.'],
     })
   }
   if (/tungsten/.test(t)) {
@@ -931,7 +963,20 @@ function consejosDeOtros(cat: string, sub: string, t: string): Consejo[] {
           ],
         },
       ]
-    if (/alarma|campana|bite/.test(t))
+    if (/punta|puntera/.test(t) && /\bluz|luces|\bled\b|cyalume|starlight/.test(t))
+      return [
+        {
+          titulo: 'Para qué sirve',
+          texto: [
+            'Se pone en la puntera para verla de noche: la picada se ve en el movimiento de la luz. Para surfcasting nocturno y pesca a fondo desde puerto o espigón, a por ',
+            esp('dorada', 'dorada'),
+            ' o ',
+            esp('lubina', 'lubina'),
+            '.',
+          ],
+        },
+      ]
+    if (/alarma|campana|bite|avisador/.test(t))
       return [
         {
           titulo: 'Para qué sirve',
@@ -951,7 +996,7 @@ function consejosDeOtros(cat: string, sub: string, t: string): Consejo[] {
           ],
         },
       ]
-    return []
+    return consejosDeAccesorio(cat, t)
   }
   if (cat === 'embarcaciones') {
     if (sub === 'floattube')
@@ -978,7 +1023,7 @@ function consejosDeOtros(cat: string, sub: string, t: string): Consejo[] {
           ],
         },
       ]
-    return []
+    return consejosDeAccesorio(cat, t)
   }
   if (cat === 'equipo') {
     if (sub === 'almacenaje')
@@ -999,8 +1044,80 @@ function consejosDeOtros(cat: string, sub: string, t: string): Consejo[] {
           ],
         },
       ]
-    return []
+    return consejosDeAccesorio(cat, t)
   }
+  return []
+}
+
+const paraQueSirve = (...texto: Trozo[]): Consejo[] => [{ titulo: 'Para qué sirve', texto }]
+
+/**
+ * Los cajones de «accesorios» (barco, kayak, orilla, luces) mezclan de todo:
+ * se explica por lo que dice el título, y lo que no se reconoce se queda sin
+ * guía antes que con una que no le toca.
+ */
+function consejosDeAccesorio(cat: string, t: string): Consejo[] {
+  const enBarco = cat === 'embarcaciones' || /barco|kayak|\bbotes?\b|embarcacion|inflable|canoa|\briel\b/.test(t)
+  if (/\bred\b|sacadera|salabardo/.test(t)) {
+    if (/cesta|cubo|vivero|nasa/.test(t))
+      return paraQueSirve(
+        'Mantiene vivos en el agua los peces o el cebo vivo, como gambas o camarones, mientras se pesca. Déjala a la sombra y en agua que se renueve. Antes de quedarte un pez, mira su talla mínima en su ',
+        { texto: 'ficha de especie', href: '/especies' },
+        '.',
+      )
+    return paraQueSirve(
+      'La sacadera saca el pez del agua sin levantarlo por la línea, que es cuando se rompe el bajo o se desclava. Con malla de goma o silicona los triples no se enredan y el pez sufre menos si lo vas a soltar. Desde espigón o desde un barco alto, mejor con mango largo o telescópico.',
+    )
+  }
+  if (/\bcanas?\b/.test(t) && /soporte|porta|organizador|sujecion|holder/.test(t)) {
+    if (/pared|techo|coche|organizador|amarre|tirante|neopreno/.test(t))
+      return paraQueSirve(
+        'Para guardar o llevar el equipo ordenado. Con las cañas montadas sujetas así, no se doblan las punteras ni se enredan las líneas.',
+      )
+    if (enBarco)
+      return paraQueSirve(
+        'Deja la caña fija mientras se rema, se fondea o se pesca al curricán. Los empotrados van al ras de la borda y no se enganchan con nada; los de riel o abrazadera se quitan y se cambian de sitio sin taladrar. Al curricán, ata también la caña con un cordón: una picada fuerte la puede sacar del soporte.',
+      )
+    return paraQueSirve(
+      'En la orilla deja la caña quieta y con la puntera a la vista mientras se pesca a fondo: en surfcasting, en río o a la ',
+      esp('carpa', 'carpa'),
+      ' con varias cañas. Que asiente firme: con una picada fuerte, una caña mal sujeta acaba en el agua.',
+    )
+  }
+  if (/deriva|paracaidas|calcetin|drift/.test(t) && !/\bbola\b|boya/.test(t))
+    return paraQueSirve(
+      'El ancla de deriva no fija el kayak: lo frena cuando el viento o la corriente lo empujan, para pasar más despacio por la misma zona pescando a jigging, con vinilo o con cebo.',
+    )
+  if (/\bancla\b|fondeo/.test(t))
+    return paraQueSirve(
+      'Fija el kayak o la barca para pescar parado en un punto. Las plegables de garras agarran bien en piedra y algas, peor en arena o fango. Lleva cabo de sobra: con el cabo justo a la profundidad, el ancla no clava. La profundidad de cada zona, en la ',
+      { texto: 'carta náutica', href: '/carta' },
+      '.',
+    )
+  if (/correa|antiperdida|leash/.test(t) && /remo|\bcanas?\b/.test(t))
+    return paraQueSirve(
+      'Ata el remo o la caña al kayak: si se cae al agua, no se lo llevan la corriente ni el viento. En mar, con viento de tierra, perder el remo es un problema serio.',
+    )
+  if (/pasacables/.test(t))
+    return paraQueSirve(
+      'Para pasar los cables de la sonda, el motor o las luces a través del casco sin que entre agua. Antes de taladrar, piensa por dónde irán el cable y el transductor.',
+    )
+  if (enBarco && /\briel\b|pista|\btrack\b|base de montaje|ojal/.test(t) && !/succion|ventosa/.test(t))
+    return [
+      {
+        titulo: 'Antes de comprar',
+        texto: [
+          'Comprueba que encaja en el riel de tu kayak: hay varios sistemas de riel y no todos son compatibles entre sí.',
+          /sonda|gps|transductor/.test(t)
+            ? ' Para montar una sonda, piensa antes por dónde irán el cable y el transductor.'
+            : '',
+        ].filter(Boolean),
+      },
+    ]
+  if (/\bled\b|bombilla|lampara|linterna|\bfaro\b|\bluz\b|luces/.test(t))
+    return paraQueSirve(
+      'Para alumbrar el puesto de noche: cebar, atar y desanzuelar con luz. Si tiene luz roja, úsala al pescar: no deslumbra a los compañeros y espanta menos al pez.',
+    )
   return []
 }
 
