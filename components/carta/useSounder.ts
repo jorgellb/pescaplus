@@ -99,7 +99,7 @@ export function useSounder() {
             if (done || ctrl.signal.aborted) break
             if (value) setEstado(lector.push(value))
           }
-        } catch (e) {
+        } catch {
           // Desenchufar el cable en marcha es lo normal, no un fallo.
           if (!ctrl.signal.aborted) setError('Se ha perdido la conexión con la sonda.')
         } finally {

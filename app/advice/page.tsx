@@ -41,7 +41,7 @@ export default function AdvicePage() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // oxlint-disable-next-line react/set-state-in-effect
       if (saved) setMessages(JSON.parse(saved))
     } catch {
       /* ignore */
@@ -155,10 +155,10 @@ export default function AdvicePage() {
     const q = new URLSearchParams(window.location.search).get('ask')?.trim()
     if (q) {
       autoAskRef.current = true
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // oxlint-disable-next-line react/set-state-in-effect
       executeSendMessage(q)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [])
 
   const sendMessage = () => {

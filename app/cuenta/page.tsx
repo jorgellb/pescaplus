@@ -13,7 +13,6 @@ import { getUserReviewForCharter, listReviewsForUser } from '@/lib/reviews-store
 import { buildDashboardCharters, toProfileProps } from '@/lib/operator-view'
 import { stripeConfigured, PLATFORM_FEE_PERCENT } from '@/lib/stripe'
 import { FISHING_SPOTS, getSpot } from '@/lib/fishing-spots'
-import { SEA_SPECIES } from '@/lib/fishing-species'
 import { fmtDayLabel, todayMadridISO } from '@/lib/solunar-format'
 import Icon from '@/components/icons/Icon'
 
@@ -98,7 +97,6 @@ export default async function CuentaPage({ searchParams }: { searchParams: Promi
     const gross = grossCents / 100
     const net = Math.round(gross * (1 - PLATFORM_FEE_PERCENT / 100))
     const spots = FISHING_SPOTS.map((s) => ({ slug: s.slug, name: s.name, region: s.region }))
-    const species = SEA_SPECIES.map((s) => ({ id: s.id, name: s.name }))
     operatorSlot = (
       <div className="space-y-6">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

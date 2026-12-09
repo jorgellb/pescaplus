@@ -33,7 +33,7 @@ export default function ChatWidget() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // oxlint-disable-next-line react/set-state-in-effect
       if (saved) setMessages(JSON.parse(saved))
     } catch {
       /* ignore */

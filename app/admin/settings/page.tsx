@@ -33,7 +33,7 @@ export default function AdminSettingsPage() {
   const confirm = useConfirm()
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setOrigin(window.location.origin)
   }, [])
 
@@ -51,7 +51,7 @@ export default function AdminSettingsPage() {
   }, [])
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     load()
   }, [load])
 

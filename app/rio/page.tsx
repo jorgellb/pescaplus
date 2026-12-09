@@ -32,6 +32,7 @@ export const metadata: Metadata = {
 
 export default function RioPage() {
   const mesActual = Number(
+    // oxlint-disable-next-line react/purity -- componente de servidor: la fecha se toma una vez por petición, no en cada render del cliente
     new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', month: 'numeric' }).format(new Date()),
   )
 

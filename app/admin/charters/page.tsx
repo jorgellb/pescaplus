@@ -60,7 +60,7 @@ export default function AdminChartersPage() {
   }, [])
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     loadPage('', 0, false)
     loadOperators()
   }, [loadPage, loadOperators])

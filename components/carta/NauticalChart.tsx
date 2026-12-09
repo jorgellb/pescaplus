@@ -1,13 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { Map as MapLibreMap, NavigationControl, ScaleControl, GeolocateControl, FullscreenControl, Marker, Popup, setWorkerUrl, type StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { ChartProvider } from '@/lib/chart-providers'
 import { WAYPOINT_TYPES, type Waypoint } from '@/lib/waypoint-types'
 import type { Sounding } from '@/lib/soundings'
 import {
-  Marea, PointWeather, SeabedReading, SoundingReading, nf,
+  PointWeather, SeabedReading, SoundingReading, nf,
   type PointConditions,
 } from './PointReadings'
 import Icon from '@/components/icons/Icon'
@@ -207,7 +208,7 @@ export default function NauticalChart({ provider, attribution, initial, loggedIn
     } catch { /* si falla, la carta se queda como estaba */ }
   }
 
-  const borrarRuta = async (id: string, nombre: string) => {
+  const borrarRuta = async (id: string) => {
     setRutaABorrar(null)
     try {
       const r = await fetch(`/api/rutas/${id}`, { method: 'DELETE' })
@@ -947,7 +948,7 @@ export default function NauticalChart({ provider, attribution, initial, loggedIn
                 )}
                 {rec.state.points.length >= 2 && !loggedIn && (
                   <p className="text-[12px] text-ink/60 w-full">
-                    <a href="/entrar" className="font-semibold text-accent hover:underline">Inicia sesión</a> para
+                    <Link href="/entrar" className="font-semibold text-accent hover:underline">Inicia sesión</Link> para
                     guardarla en tu cuenta. Es privada: solo la ves tú.
                   </p>
                 )}
@@ -972,7 +973,7 @@ export default function NauticalChart({ provider, attribution, initial, loggedIn
                 cambian los colores o las clases de su mapa. Va con <img> y no
                 con next/image porque es una URL de un WMS ajeno, y optimizarla
                 obligaría a declarar su dominio y a proxearla para nada. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {/* oxlint-disable-next-line nextjs/no-img-element */}
             <img src={SEABED_LEGEND_URL} alt="Clases de sustrato del fondo marino según EUSeaMap"
               className="max-w-full h-auto rounded-lg bg-white" />
             <p className="text-[11px] text-ink/60 mt-2">{SEABED_NOTE}</p>
@@ -1202,7 +1203,7 @@ export default function NauticalChart({ provider, attribution, initial, loggedIn
 
       {!loggedIn && (
         <p className="pointer-events-auto bg-paper rounded-xl shadow-hard border border-ink/[0.07] px-3.5 py-2.5 text-[13px] text-ink/70 max-w-xs">
-          <a href="/entrar" className="font-semibold text-accent hover:underline">Inicia sesión</a> para guardar tus
+          <Link href="/entrar" className="font-semibold text-accent hover:underline">Inicia sesión</Link> para guardar tus
           caladeros en la carta. Son privados: solo los ves tú.
         </p>
       )}
@@ -1212,7 +1213,7 @@ export default function NauticalChart({ provider, attribution, initial, loggedIn
         open={rutaABorrar !== null}
         title="Borrar esta ruta"
         message={rutaABorrar ? `"${rutaABorrar.nombre}" se borrará y no se puede deshacer.` : ''}
-        onConfirm={() => rutaABorrar && borrarRuta(rutaABorrar.id, rutaABorrar.nombre)}
+        onConfirm={() => rutaABorrar && borrarRuta(rutaABorrar.id)}
         onCancel={() => setRutaABorrar(null)}
       />
 

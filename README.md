@@ -163,7 +163,8 @@ Backend intuitivo protegido por contraseña (`ADMIN_PASSWORD`) para gestionar la
 - `npm run dev` - Iniciar servidor de desarrollo
 - `npm run build` - Construir para producción
 - `npm run start` - Iniciar servidor de producción
-- `npm run lint` - Ejecutar ESLint
+- `npm run lint` - Revisar el código con oxlint
+- `npm run format` - Formatear con oxfmt (`npm run format:check` solo comprueba)
 - `npm run db:generate` - Generar Prisma Client
 - `npm run db:push` - Sincronizar esquema con base de datos
 - `npm run db:studio` - Abrir Prisma Studio

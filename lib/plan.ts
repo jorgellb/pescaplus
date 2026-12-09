@@ -1,5 +1,5 @@
 import type { SolunarDay } from '@/lib/solunar'
-import type { HourPoint, FishingWindow } from '@/lib/marine-forecast'
+import type { FishingWindow } from '@/lib/marine-forecast'
 import type { TideExtreme } from '@/lib/tides'
 import type { IconName } from '@/components/icons/Icon'
 import { fmtTime } from '@/lib/solunar-format'

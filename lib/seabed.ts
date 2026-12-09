@@ -25,7 +25,6 @@ const WMS = 'https://ows.emodnet-seabedhabitats.eu/geoserver/emodnet_open/wms'
 const LAYER = 'eusm2025_subs_full'
 const LAYER_HABITAT = 'eusm2025_eunis2019_full'
 const LAYER_CONF = 'eusm2025_subs_conf'
-const DEPTH = 'https://rest.emodnet-bathymetry.eu/depth_sample'
 
 export const SEABED_ATTRIBUTION = '© EMODnet Seabed Habitats (EUSeaMap)'
 export const SEABED_NOTE =

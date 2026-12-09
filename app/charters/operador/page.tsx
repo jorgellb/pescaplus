@@ -11,7 +11,6 @@ import { syncOperatorStripe } from '@/lib/charter-payments'
 import { stripeConfigured, PLATFORM_FEE_PERCENT } from '@/lib/stripe'
 import { listChartersByOperator } from '@/lib/charters-store'
 import { FISHING_SPOTS } from '@/lib/fishing-spots'
-import { SEA_SPECIES } from '@/lib/fishing-species'
 import Icon from '@/components/icons/Icon'
 
 /**
@@ -38,7 +37,6 @@ type Params = { searchParams: Promise<{ id?: string; t?: string; nuevo?: string;
 export default async function OperatorPage({ searchParams }: Params) {
   const { id, t, nuevo, stripe } = await searchParams
   const spots = FISHING_SPOTS.map((s) => ({ slug: s.slug, name: s.name, region: s.region }))
-  const species = SEA_SPECIES.map((s) => ({ id: s.id, name: s.name }))
   const paymentsAvailable = stripeConfigured()
 
   const operator = id && t ? await getOperatorByToken(id, t) : null

@@ -212,7 +212,10 @@ async function main() {
 export const CATALOG_SEED: CatalogSeed[] = ${JSON.stringify(merged, null, 2)}
 `)
   const dist = {}
-  for (const p of merged) (dist[p.typeFishing] ??= {}), (dist[p.typeFishing][p.subcategory] = (dist[p.typeFishing][p.subcategory] ?? 0) + 1)
+  for (const p of merged) {
+    dist[p.typeFishing] ??= {}
+    dist[p.typeFishing][p.subcategory] = (dist[p.typeFishing][p.subcategory] ?? 0) + 1
+  }
   console.log(`\n\n✅ ${added.length} productos añadidos. Total: ${merged.length}`)
   for (const c of ['lineas', 'anzuelos', 'embarcaciones']) console.log(`   ${c}:`, JSON.stringify(dist[c]))
 }

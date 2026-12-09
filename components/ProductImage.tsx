@@ -78,7 +78,7 @@ export default function ProductImage({
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- arbitrary admin host, not optimizable
+    // oxlint-disable-next-line nextjs/no-img-element -- arbitrary admin host, not optimizable
     <img
       src={resolved}
       alt={alt}

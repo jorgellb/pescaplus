@@ -24,10 +24,10 @@ export default function FavoriteButton({
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
+    /* oxlint-disable react/set-state-in-effect */
     setMounted(true)
     setFav(isFavorite(product.id))
-    /* eslint-enable react-hooks/set-state-in-effect */
+    /* oxlint-enable react/set-state-in-effect */
     return onFavoritesChanged(() => setFav(isFavorite(product.id)))
   }, [product.id])
 

@@ -5,7 +5,6 @@ import { solunarDay } from '@/lib/solunar'
 describe('buildTimeline', () => {
   it('orders the day events and highlights majors + window', () => {
     const sol = solunarDay(36.53, -6.29, '2026-07-18')
-    const dayStart = (sol.sunrise ?? 0) - ((sol.sunrise ?? 0) % 86400000) // rough anchor unused for assertions
     const start = sol.firstLight! - 2 * 3600000
     const items = buildTimeline({ sol, extremes: [], win: { start: sol.sunrise!, end: sol.sunrise! + 3 * 3600000, avg: 80 }, dayStart: start })
     expect(items.length).toBeGreaterThan(4)

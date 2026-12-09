@@ -1,5 +1,5 @@
 import { FISHING_SPOTS } from '@/lib/fishing-spots'
-import { getModality, type Modality, type ModalityProfile } from '@/lib/marine-forecast'
+import { getModality, type ModalityProfile } from '@/lib/marine-forecast'
 import { solunarDay } from '@/lib/solunar'
 import { todayMadridISO, addDaysISO } from '@/lib/solunar-format'
 import { anotarRespuestaOpenMeteo, openMeteoEnPausa } from '@/lib/open-meteo-cupo'

@@ -17,7 +17,6 @@ export const revalidate = 86400
 
 const PAPER = MARCA.papel
 const INK = MARCA.fondo
-const ACCENT = MARCA.marea
 
 export default async function Image({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params

@@ -8,7 +8,7 @@ export default function SpotFavButton({ slug, name }: { slug: string; name: stri
   const [fav, setFav] = useState(false)
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setFav(isSpotFavorite(slug))
     return onSpotFavoritesChanged(() => setFav(isSpotFavorite(slug)))
   }, [slug])

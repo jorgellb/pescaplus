@@ -132,7 +132,7 @@ export default function PhotoUploader({ operatorId, manageToken, photos: initial
           {photos.map((p, i) => (
             <li key={p} className="relative group aspect-[4/3] rounded-xl overflow-hidden border border-ink/[0.07] bg-ink/[0.04]">
               {/* Fotos externas de cualquier host: <img> plano, sin optimizador. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {/* oxlint-disable-next-line nextjs/no-img-element */}
               <img src={p} alt={`Foto ${i + 1} del barco`} className="absolute inset-0 w-full h-full object-cover" />
               {i === 0 && <span className="absolute top-1.5 left-1.5 bg-accent text-paper text-[10px] font-bold px-2 py-0.5 rounded-full">Portada</span>}
               <div className="absolute inset-x-0 bottom-0 flex justify-between p-1.5 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">

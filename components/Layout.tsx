@@ -10,6 +10,7 @@ interface LayoutProps {
 }
 
 export default function Layout({ children }: LayoutProps) {
+  // oxlint-disable-next-line react/purity -- componente de servidor: la fecha se toma una vez por petición, no en cada render del cliente
   const currentYear = new Date().getFullYear()
 
   return (

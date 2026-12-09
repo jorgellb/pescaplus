@@ -15,7 +15,7 @@ export default function RecentlyViewed({
   const [items, setItems] = useState<ProductSnapshot[]>([])
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setItems(getRecent().filter((p) => p.id !== excludeId))
   }, [excludeId])
 

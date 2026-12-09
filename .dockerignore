@@ -29,7 +29,8 @@ resources
 # Pruebas y herramientas de desarrollo.
 tests
 vitest.config.*
-eslint.config.*
+.oxlintrc.json
+.oxfmtrc.json
 .vscode
 .idea
 

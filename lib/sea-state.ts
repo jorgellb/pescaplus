@@ -1,5 +1,5 @@
 import type { HourPoint, FishingWindow, ModalityProfile } from '@/lib/marine-forecast'
-import { fmtTime, fmtWindowRange } from '@/lib/solunar-format'
+import { fmtWindowRange } from '@/lib/solunar-format'
 import { windWord } from '@/lib/forecast-format'
 
 /** Douglas sea-state scale (the one used by Spanish marine bulletins). */

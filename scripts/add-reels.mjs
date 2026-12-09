@@ -28,7 +28,6 @@ const nvidiaOn = NVIDIA_API_KEY && NVIDIA_API_KEY !== 'your_openrouter_api_key'
 
 const WANT = Number(process.argv[2] ?? 6)
 const LABEL = 'Carretes de pesca'
-const CAT_ID = 'carretes'
 const KEYWORDS = ['spinning reel fishing', 'baitcasting reel', 'fishing reel metal', 'carrete de pesca spinning']
 
 // Must look like an actual reel; must NOT be an accessory / other gear.

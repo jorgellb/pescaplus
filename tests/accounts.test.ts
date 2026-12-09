@@ -135,7 +135,7 @@ describe('accounts — gestión desde el panel (cancelar / salir / editar ficha)
   })
 
   it('el pescador sale de una quedada y libera la plaza (auto-promoción)', async () => {
-    const host = await makeUser('h@x.es')
+    await makeUser('h@x.es')
     const m = await createMeetup({ hostName: 'H', hostContact: 'h@x.es', spotSlug: 'tarifa', dateISO: '2030-02-02', timeStart: '07:00', modality: 'barco', maxPlaces: 1, minToConfirm: 1 })
     const u1 = await makeUser('u1@x.es')
     const u2 = await makeUser('u2@x.es')

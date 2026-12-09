@@ -157,7 +157,7 @@ export default async function ChartersHub({ searchParams }: Params) {
                     {/* La portada del patrón: lo que de verdad vende una salida. */}
                     {c.operator?.photos?.[0] && (
                       <div className="relative aspect-[16/9] bg-ink/[0.05]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {/* oxlint-disable-next-line nextjs/no-img-element */}
                         <img src={c.operator.photos[0]} alt={`${c.operator.boatName || 'Barco'} en ${spot?.name ?? c.spotSlug}`}
                           loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
                       </div>
