@@ -43,6 +43,11 @@ describe('deducirSubcategoria', () => {
     expect(deducirSubcategoria(p('embarcaciones', 'Float tube con aletas y portacañas'))).toBe('floattube')
   })
 
+  it('«pesas» no hace de fondo un plomo especial', () => {
+    expect(deducirSubcategoria(p('plomos', '30 piezas de pesas de tungsteno insertables para señuelos blandos'))).toBe('especiales')
+    expect(deducirSubcategoria(p('plomos', 'Pesas de plomo tipo pirámide para surfcasting'))).toBe('fondo')
+  })
+
   it('una categoría desconocida no se inventa tipo', () => {
     expect(deducirSubcategoria(p('general', 'Lo que sea'))).toBe('')
   })

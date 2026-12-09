@@ -311,7 +311,16 @@ function consejosDeSenuelo(medidas: Medida[], sub: string, t: string): Consejo[]
 
 function consejosDePlomo(gramos: number[], sub: string, t: string): Consejo[] {
   const consejos: Consejo[] = []
-  if (sub === 'fondo' || /piramid|pyramid|garra|grip/.test(t)) {
+  // El consejo de surfcasting, solo con pesos de surfcasting: unos plomos de
+  // 0,5 g «de fondo» son para lastrar un vinilo, no para la playa.
+  const deSurf = /piramid|pyramid|garra|grip|surf/.test(t) || (sub === 'fondo' && (!gramos.length || Math.max(...gramos) >= 40))
+  if (sub === 'fondo' && !deSurf) {
+    consejos.push({
+      titulo: 'Qué peso elegir',
+      texto: ['Pesos ligeros, de menos de 40 g: para pescar a fondo en río, embalse o puerto, o para lastrar un bajo o un vinilo. Con mar movido en la playa se quedan cortos. Busca el más ligero que te deje notar el fondo.'],
+    })
+  }
+  if (deSurf) {
     const texto: Trozo[] = ['En surfcasting el plomo se elige por el mar, no por la caña: ']
     texto.push(en(gramos, 0, 80) ? 'por debajo de 80 g, para mar en calma, estuarios o desde espigón; ' : '')
     texto.push(en(gramos, 80, 130) || !gramos.length ? 'de 80 a 125 g, lo más usado en playa; ' : '')

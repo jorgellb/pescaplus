@@ -115,6 +115,13 @@ describe('guiaDeEleccion', () => {
     }
   })
 
+  it('el consejo de surfcasting solo con pesos de surfcasting', () => {
+    const texto = (title: string) => guiaDeEleccion(p(title, 'plomos', 'fondo')).map(textoPlanoDeConsejo).join(' ')
+    expect(texto('Plomos de fondo 0,5g 1g 2g para lastrar vinilos')).not.toMatch(/surfcasting/)
+    expect(texto('Plomos de pirámide 100g 125g 150g')).toMatch(/surfcasting/)
+    expect(texto('Plomos de pesca de fondo 60g 80g')).toMatch(/surfcasting/)
+  })
+
   it('las anillas no reciben el consejo de las grapas', () => {
     const texto = guiaDeEleccion(p('Anillas de pesca de 9 mm', 'minuteria', 'conectores')).map(textoPlanoDeConsejo).join(' ')
     expect(texto).toContain('anillas')

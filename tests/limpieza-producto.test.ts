@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { corregirTexto, limpiarDescripcion } from '@/lib/limpieza-producto'
+import { corregirTexto, limpiarDescripcion, medidasQueNoEstan } from '@/lib/limpieza-producto'
 
 // Ejemplos reales de las fichas publicadas el 2026-12-09.
 describe('corregirTexto', () => {
@@ -74,5 +74,36 @@ describe('limpiarDescripcion', () => {
   it('respeta los párrafos', () => {
     const d = 'Primer párrafo con dato de 20 g.\n\nSegundo párrafo con otro dato. Encuentra más opciones en nuestra sección de [plomos](/categories/plomos).'
     expect(limpiarDescripcion(d)).toBe('Primer párrafo con dato de 20 g.\n\nSegundo párrafo con otro dato.')
+  })
+})
+
+describe('nombres de peces', () => {
+  it('van en minúscula en medio de la frase', () => {
+    expect(limpiarDescripcion('Ideal para la captura de Lucio, Lubina y Black Bass desde orilla.')).toBe(
+      'Ideal para la captura de lucio, lubina y black bass desde orilla.',
+    )
+  })
+
+  it('al principio de frase se quedan con mayúscula', () => {
+    expect(limpiarDescripcion('Vinilo de 10 cm. Lubina y dorada son su objetivo.')).toBe('Vinilo de 10 cm. Lubina y dorada son su objetivo.')
+  })
+})
+
+describe('medidasQueNoEstan', () => {
+  it('encuentra la medida que la fuente no dice', () => {
+    expect(medidasQueNoEstan('12 líderes de fluorocarbono de 0,25-0,35 mm y 20 cm', '12 líderes fluorocarbono 20cm')).toEqual(['0,25 mm', '0,35 mm'])
+  })
+
+  it('acepta la misma medida escrita de otra forma', () => {
+    expect(medidasQueNoEstan('Bobina de 1.000 m y 0,30 mm, plomo de 2,5 g', 'Sedal 1000m 0.30mm plomo 2.5g')).toEqual([])
+  })
+
+  it('acepta un cambio de unidad, pero no un número que solo coincide', () => {
+    expect(medidasQueNoEstan('Caña de 2,1 m y señuelo de 9 cm, plomo de 0,1 kg', 'Caña 210cm señuelo 90mm plomo 100g')).toEqual([])
+    expect(medidasQueNoEstan('Fluorocarbono de 0,35 mm', 'Pack 35 g')).toEqual(['0,35 mm'])
+  })
+
+  it('no mira números sin unidad', () => {
+    expect(medidasQueNoEstan('Pack de 200 anzuelos del número 6', 'Anzuelos carpa')).toEqual([])
   })
 })

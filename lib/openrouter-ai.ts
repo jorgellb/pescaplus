@@ -3,7 +3,7 @@ import type { ProductInput } from '@/lib/products-store'
 import { fishingLabel, getFishingType, FISHING_TYPES, SUBCATEGORIES } from '@/lib/fishing'
 import { recortarPorPalabras } from '@/lib/seo-producto'
 import { guiaDeEleccion, medidasDelProducto, textoPlanoDeConsejo } from '@/lib/ficha-tecnica'
-import { limpiarDescripcion } from '@/lib/limpieza-producto'
+import { limpiarDescripcion, medidasQueNoEstan } from '@/lib/limpieza-producto'
 import { deducirSubcategoria } from '@/lib/subcategoria-auto'
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY
@@ -1084,9 +1084,12 @@ const SEO_INVENTA = /tabla de (?:tallas|tamaños|medidas)|gu[ií]a de tallas|n[u
  * "¡Pescar ha nunca sido tan divertido!" y hasta el marcador `[texto ancla]`
  * del propio prompt. Se prefiere no tocar la ficha antes que empeorarla.
  */
-function seoProblems(p: { title: string; seoTitle: string; description: string; seoDescription: string }): string[] {
+function seoProblems(p: { title: string; seoTitle: string; description: string; seoDescription: string }, fuente?: string): string[] {
   const malos: string[] = []
   const todo = `${p.title} ${p.seoTitle} ${p.description} ${p.seoDescription}`
+
+  const inventadas = fuente ? medidasQueNoEstan(todo, fuente) : []
+  if (inventadas.length) malos.push(`medidas que la ficha no dice (${inventadas.join(', ')}): quítalas, no inventes datos`)
 
   if (SEO_BANNED.test(todo)) malos.push('vocabulario impropio (caza/inglés)')
   if (SEO_PLACEHOLDER.test(todo)) malos.push('ha copiado un marcador del prompt')
@@ -1302,7 +1305,7 @@ Devuelve SOLO JSON válido: {"title": string, "seoTitle": string, "description":
      * se quitan aquí con la misma limpieza que se aplica al leer las fichas.
      */
     cand.description = limpiarDescripcion(cand.description)
-    const fallos = seoProblems(cand)
+    const fallos = seoProblems(cand, `${input.title} ${input.description} ${medidas.map((m) => m.valor).join(' ')}`)
     if (fallos.length === 0) return { ...recortar(cand), generatedBy: 'ai' }
 
     ultimo = cand

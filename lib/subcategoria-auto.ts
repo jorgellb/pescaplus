@@ -97,9 +97,11 @@ const REGLAS: Record<string, { porDefecto: string; reglas: Regla[] }> = {
   plomos: {
     porDefecto: 'fondo',
     reglas: [
-      [/oliva|lapiz|\bpear\b|balance|especial|drop\s*shot|corredizo|tungsten/, 'especiales'],
+      [/oliva|lapiz|\bpear\b|balance|especial|drop\s*shot|corredizo|tungsten|insertable|neko|wacky/, 'especiales'],
       [/\bjigs?\b|lastre|cabeza plomada|jighead|\bbola\b/, 'jig'],
-      [/fondo|surfcast|pyramid|piramid|garra|\bgrip\b|pesa|pesca a fondo/, 'fondo'],
+      // Sin «pesa»: «pesas» es «pesos» y salía antes que lo que dice el tipo
+      // («30 pesas de tungsteno insertables» acababa en fondo, 2026-12-09).
+      [/fondo|surfcast|pyramid|piramid|garra|\bgrip\b|pesca a fondo/, 'fondo'],
     ],
   },
   herramientas: {

@@ -84,11 +84,70 @@ export function limpiarDescripcion(texto: string): string {
   if (!texto) return texto
   const corregido = errata(texto.replace(MARCA_9KM, ' '))
   const parrafos = corregido.split(/\n{2,}/).map((parrafo) => {
-    const frases = parrafo.split(/(?<=[.!?])\s+(?=[¡¿A-ZÁÉÍÓÚÑ*\[])/)
+    const frases = parrafo.split(/(?<=[.!?])\s+(?=[¡¿A-ZÁÉÍÓÚÑ*[])/)
     return frases.filter((f) => !esRelleno(f)).join(' ')
   })
   const resultado = parrafos.map(recomponer).filter(Boolean).join('\n\n')
   if (!resultado) return recomponer(corregido)
   // Mayúscula inicial: quitar «de 9 km» al principio de una frase la puede dejar en minúscula.
-  return resultado.replace(/(^|[.!?]\s+)([a-záéíóúñ])/g, (_, antes: string, letra: string) => antes + letra.toUpperCase())
+  return pecesEnMinuscula(resultado).replace(/(^|[.!?]\s+)([a-záéíóúñ])/g, (_, antes: string, letra: string) => antes + letra.toUpperCase())
+}
+
+/**
+ * «Ideal para la captura de Lucio»: la IA escribe los peces con mayúscula a la
+ * inglesa. En castellano son nombres comunes. Solo en medio de la frase (tras
+ * minúscula, cifra o coma); al principio de frase la mayúscula es la correcta.
+ */
+const PECES = /(?<=[a-záéíóúñ0-9,;:)] )(Black Bass|Lucioperca|Lucio|Lubina|Dorada|Sargo|Trucha|Perca|Carpa|Barbo|Boga|Herrera|Anjova|Caballa|Palomet[oó]n|Pargo|Dent[oó]n|Corvina|Calamar(?:es)?|Sepia|Jurel|Siluro|At[uú]n|Bonito|Llampuga|Serviola|Mero|Robalo|Lenguado|Rodaballo|Congrio|Mojarra|Chopa|Baila|Lisa|Salm[oó]n|Black-?bass)\b/g
+
+function pecesEnMinuscula(texto: string): string {
+  return texto.replace(PECES, (pez) => pez.toLowerCase().replace('black-bass', 'black bass'))
+}
+
+/** «1.000» (miles a la española), «0,30» y «0.30»: el mismo número. */
+function numero(texto: string): number {
+  const t = /^\d{1,3}(?:\.\d{3})+$/.test(texto) ? texto.replace(/\./g, '') : texto.replace(',', '.')
+  return Number(t)
+}
+
+const UNIDAD = '(mm|cm|m|metros?|g|gr|gramos?|kg|lb|libras?|oz)'
+const MEDIDA = new RegExp(`((?:\\d+(?:[.,]\\d+)?\\s*(?:-|–|/|a|y)\\s*)*\\d+(?:[.,]\\d+)?)\\s*${UNIDAD}\\b`, 'gi')
+
+/**
+ * Las medidas de `texto` cuyo número no aparece en `fuente`, tal como están
+ * escritas («0,35 mm»). Es la red contra lo que la IA se inventa: el
+ * 2026-12-09 puso «0,25-0,35 mm» en unos líderes cuyo título no da grosor.
+ * Solo se miran números con unidad: «200 anzuelos» o «número 6» no son medidas
+ * que se puedan inventar mal.
+ */
+export function medidasQueNoEstan(texto: string, fuente: string): string[] {
+  // El número tal cual: «0,30» vale aunque la fuente lo dé sin unidad («Sedal 0.30 300m»).
+  const conocidos = new Set((fuente.match(/\d+(?:[.,]\d+)*/g) ?? []).map(numero))
+  // Y convertido, para «210cm» → «2,1 m» (lo hace también lib/ficha-tecnica.ts).
+  const convertidos = new Set([...medidas(fuente)].map(([n, unidad]) => enBase(n, unidad)))
+  const inventadas: string[] = []
+  for (const [n, unidad, escrito] of medidas(texto)) {
+    const medida = `${escrito} ${unidad}`
+    if (conocidos.has(n) || convertidos.has(enBase(n, unidad)) || inventadas.includes(medida)) continue
+    inventadas.push(medida)
+  }
+  return inventadas
+}
+
+/** Cada número con su unidad: «0,25-0,35 mm» da dos. */
+function* medidas(texto: string): Generator<[number, string, string]> {
+  for (const m of texto.matchAll(MEDIDA)) {
+    const unidad = m[2].toLowerCase()
+    for (const n of m[1].match(/\d+(?:[.,]\d+)*/g) ?? []) yield [numero(n), unidad, n]
+  }
+}
+
+/** A milímetros o gramos, para comparar «2,1 m» con «210cm». */
+function enBase(n: number, unidad: string): string {
+  const u = unidad.replace(/s$/, '')
+  const [dimension, factor] =
+    u === 'mm' ? ['l', 1] : u === 'cm' ? ['l', 10] : u === 'm' || u === 'metro' ? ['l', 1000]
+      : u === 'g' || u === 'gr' || u === 'gramo' ? ['p', 1] : u === 'kg' ? ['p', 1000]
+        : [u, 1]
+  return `${dimension}:${Math.round(n * Number(factor) * 1000) / 1000}`
 }

@@ -126,6 +126,15 @@ describe('polishProductSeo', () => {
     expect((await pulir(await cargar())).generatedBy).toBe('offline')
   })
 
+  it('rechaza una medida que no dice la ficha', async () => {
+    const inventa = { ...buena, seoDescription: `${buena.seoDescription.slice(0, 100)} Línea de 0,35 mm.` }
+    responderCon(inventa, buena)
+    const r = await pulir(await cargar())
+    expect(r.generatedBy).toBe('ai')
+    expect(peticiones).toHaveLength(2)
+    expect(peticiones[1].body.messages?.at(-1)?.content).toMatch(/0,35 mm/)
+  })
+
   it('rechaza las frases hechas de catálogo', async () => {
     const hueca = { ...buena, description: `${buena.description} Lleva tu pesca al siguiente nivel con este carrete.` }
     responderCon(hueca, hueca)
