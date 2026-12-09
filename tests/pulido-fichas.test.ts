@@ -70,6 +70,7 @@ describe('polishProductSeo', () => {
     await pulir(await cargar())
     const prompt = peticiones[0].body.messages?.find((m) => m.role === 'user')?.content ?? ''
     expect(prompt).toContain('Tamaño (serie): 3000')
+    expect(prompt).toMatch(/Las ÚNICAS cifras con unidad que puedes citar/)
     expect(prompt).toContain('Relación de recogida: 5,2:1')
     expect(prompt).toContain('ORIENTACIÓN DE USO')
     // Ya no se le pide el enlace a la categoría, y las muletillas salen solo
@@ -90,6 +91,21 @@ describe('polishProductSeo', () => {
     expect(orientacion).not.toMatch(/\d/)
     // Ni ejemplos con medidas: el «3 m» del ejemplo salía en las cañas.
     expect(prompt).not.toMatch(/"3 m"|carbono 3 m/)
+  })
+
+  it('le dice al modelo qué medidas puede citar, y que ninguna más', async () => {
+    responderCon(buena)
+    const m = await cargar()
+    await m.polishProductSeo({
+      title: 'Caña telescópica ultraligera de fibra de carbono para lago',
+      description: 'Caña.',
+      typeFishing: 'canas',
+      cadena: 'lote',
+      soloTitulo: true,
+    })
+    const prompt = peticiones[0].body.messages?.find((x) => x.role === 'user')?.content ?? ''
+    // Sin longitud en el título, la IA se la inventaba («2,10 m»), 2026-12-09.
+    expect(prompt).toMatch(/El título no da ninguna medida: no escribas ninguna cifra con unidad/)
   })
 
   it('acepta una meta larga: la ficha la recorta por frases al pintarse', async () => {

@@ -1238,7 +1238,12 @@ FICHA ACTUAL:
 - Título: ${input.title}
 - Descripción: ${input.description}
 ${catLabel ? `- Categoría: ${catLabel}${subLabel ? ` › ${subLabel}` : ''}` : ''}
-${medidas.length ? `- Medidas leídas del título: ${medidas.map((m) => `${m.etiqueta}: ${m.valor}`).join('; ')}` : ''}
+${medidas.length ? `- Datos leídos del título: ${medidas.map((m) => `${m.etiqueta}: ${m.valor}`).join('; ')}` : ''}
+- ${
+    medidas.some((m) => /\d/.test(m.valor))
+      ? 'Las ÚNICAS cifras con unidad que puedes citar son las de esos datos'
+      : 'El título no da ninguna medida: no escribas ninguna cifra con unidad'
+  } (m, cm, mm, g, kg, lb), aunque al producto le falte alguna: una caña sin longitud se queda sin longitud.
 ${orientacion.length ? `\nORIENTACIÓN DE USO (solo para que sepas en qué pesca y con qué especies encaja. NO la copies ni la resumas: la ficha ya la enseña aparte):\n${orientacion.map((o) => `- ${o}`).join('\n')}\n` : ''}
 ${SPANISH_RULE}
 
